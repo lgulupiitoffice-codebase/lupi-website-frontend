@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Building2, Quote } from "lucide-react";
+import { Building2 } from "lucide-react";
 import Mayor from "@/assets/Official-Mayor.jpg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";

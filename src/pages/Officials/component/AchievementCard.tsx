@@ -1,21 +1,41 @@
 import { type Variants, motion } from "framer-motion";
-import { CheckCircle2, Sparkles } from "lucide-react";
-import CircularGallery from "./CircularGallery";
+import { Sparkles } from "lucide-react";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
-import Pattern2 from "@/assets/pattern/pattern5.svg";
+import AccordionGallery from "@/components/Gallery/AccordionGallery";
 
 type AchivementCardProps = {
   variants: Variants;
 };
 
 export default function AchievementCard({ variants }: AchivementCardProps) {
-  // Mayor Achievements Data
-  const achievements = [
-    "Digitalization of Public Services & Online Citizen Portal",
-    "Infrastructure Expansion: New Municipal Health Center",
-    "Agricultural Support & Sustainable Farmers Program",
-    "Youth Empowerment & Educational Scholarship Fund",
+  const items = [
+    {
+      image: "https://picsum.photos/id/1015/900/1200",
+      label: "Canyon",
+      link: "#",
+    },
+    {
+      image: "https://picsum.photos/id/1018/900/1200",
+      label: "Ridgeline",
+      link: "#",
+    },
+    {
+      image: "https://picsum.photos/id/1039/900/1200",
+      label: "Falls",
+      link: "#",
+    },
+    {
+      image: "https://picsum.photos/id/1043/900/1200",
+      label: "Harbour",
+      link: "#",
+    },
+    {
+      image: "https://picsum.photos/id/1044/900/1200",
+      label: "Skyline",
+      link: "#",
+    },
   ];
+
   return (
     <motion.div
       variants={variants}
@@ -42,35 +62,35 @@ export default function AchievementCard({ variants }: AchivementCardProps) {
         </p>
 
         {/* Achievements List */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-          {achievements.map((item, idx) => (
-            <div
-              key={idx}
-              className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100"
-            >
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-              <span className="text-xs sm:text-sm font-medium text-slate-700">
-                {item}
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* Circular / Custom Gallery Component Container */}
       <div className="w-full mt-auto rounded-2xl  bg-slate-900 p-4 sm:p-6 text-white overflow-hidden relative min-h-55 flex items-center justify-center">
-        <div className="absolute top-0 inset-x-0">
-          <img
-            src={Pattern2}
-            alt="Pattern 2"
-            className="w-full h-full object-cover"
-          />
-        </div>
         <div className="w-full h-full z-10">
           <p className="text-xs  font-bold uppercase tracking-wider text-slate-900 mb-2 text-center">
             Project Gallery
           </p>
-          <CircularGallery />
+
+          <AccordionGallery
+            items={items}
+            defaultIndex={2}
+            expandRatio={0.52}
+            trigger="hover"
+            accentColor="#ffffff"
+            overlayColor="#00000"
+            textColor="#ffffff"
+            grayscale
+            showLabels
+            duration={0.6}
+            ease="power3.out"
+            parallax={0.5}
+            tilt={8}
+            stagger={0.06}
+            height={460}
+            gap={10}
+            radius={16}
+            orientation="horizontal"
+          />
         </div>
       </div>
     </motion.div>
