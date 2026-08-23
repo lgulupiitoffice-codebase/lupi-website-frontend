@@ -16,6 +16,7 @@ export default function PublicFigure() {
       {/* 3. Text & Content Overlay */}
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6 sm:space-y-8 pointer-events-none">
         {/* LGU Heritage Badge */}
+
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           whileInView={{ opacity: 1, y: 0 }}

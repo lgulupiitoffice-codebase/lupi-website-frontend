@@ -3,10 +3,10 @@ import { Building2, Quote } from "lucide-react";
 import Mayor from "@/assets/Official-Mayor.jpg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
-import { FaAward } from "react-icons/fa6";
 import ViceMayorCard from "./component/ViceMayorCard";
 import CouncilorCard from "./component/CouncilorCard";
 import AchievementCard from "./component/AchievementCard";
+import MayorProfile from "./component/MayorProfile";
 
 export default function Officials() {
   const animate = useInOutAnimation();
@@ -61,6 +61,13 @@ export default function Officials() {
     },
   ];
 
+  const mayorData = {
+    name: "Christopher V. Jacinto",
+    imageMayor: Mayor,
+    quote:
+      " Ang ating layunin ay maghatid ng tapat, mabilis, at de-kalidad na serbisyo para sa bawat pamilyang Lupinian. Samahan ninyo kami sa pagbuo ng mas progresibong bayan.",
+  };
+
   return (
     <section
       id="officials"
@@ -109,47 +116,11 @@ export default function Officials() {
         <div className="w-full mb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Side: Mayor Profile */}
-            <div className="lg:col-span-5 flex flex-col items-center text-center lg:items-start lg:text-left  p-6 sm:p-8 relative overflow-hidden">
-              <motion.div
-                variants={animate.itemVariants}
-                className="relative mb-6 group"
-              >
-                <img
-                  src={Mayor}
-                  alt="Municipal Mayor"
-                  className="w-56 h-72 sm:w-64 sm:h-80 rounded-2xl object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-                <div className="absolute -bottom-3 -right-3  text-emerald-700 rounded-2xl ">
-                  <FaAward className="h-10 w-10" />
-                </div>
-              </motion.div>
+            <MayorProfile
+              mayorData={mayorData}
+              variant={animate.itemVariants}
+            />
 
-              <motion.h3
-                variants={animate.itemVariants}
-                className="text-2xl sm:text-3xl font-extrabold text-slate-900"
-              >
-                Hon. Christopher V. Jacinto
-              </motion.h3>
-              <motion.p
-                variants={animate.itemVariants}
-                className="text-base font-semibold text-emerald-700 mt-1"
-              >
-                Municipal Mayor
-              </motion.p>
-
-              {/* Mayor's Message */}
-              <motion.div
-                variants={animate.itemVariants}
-                className="mt-6 pt-6 border-t border-slate-100 relative"
-              >
-                <Quote className="h-8 w-8 text-emerald-200 absolute -top-4 left-0 z-0" />
-                <p className="text-sm sm:text-base text-slate-600 italic leading-relaxed relative z-10">
-                  "Ang ating layunin ay maghatid ng tapat, mabilis, at
-                  de-kalidad na serbisyo para sa bawat pamilyang Lupinian.
-                  Samahan ninyo kami sa pagbuo ng mas progresibong bayan."
-                </p>
-              </motion.div>
-            </div>
             {/* Right Side: Mayor's Achievements & Interactive Gallery */}
             <AchievementCard variants={animate.itemVariants} />
           </div>
