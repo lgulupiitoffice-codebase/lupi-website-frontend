@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import BackHomeButton from "@/components/Buttons/BackHome";
+import { Link } from "react-router-dom";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -14,10 +16,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen w-full flex items-center justify-center relative bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <BackHomeButton />
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-slate-200/80 border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
         {/* Left Side: Brand Hero Section (Hidden on small screens) */}
-        <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white relative overflow-hidden">
+        <div className="hidden lg:flex flex-col justify-between p-12 bg-linear-to-br from-emerald-600 via-teal-700 to-slate-900 text-white relative overflow-hidden">
           {/* Subtle Background Art */}
           <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-teal-300/20 blur-3xl pointer-events-none" />
@@ -178,12 +181,12 @@ export default function LoginPage() {
                 />
                 <span>Remember me</span>
               </label>
-              <a
-                href="#forgot-password"
+              <Link
+                to="/forgot"
                 className="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
               >
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             {/* Submit Button */}

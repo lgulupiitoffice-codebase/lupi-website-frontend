@@ -18,6 +18,7 @@ import Services from "./pages/public/Services/Services";
 import Announcement from "./pages/public/Announcement/Announcement";
 import Barangays from "@/pages/public/Barangay/BarangayDirectory";
 import Hotlines from "./pages/public/Hotlines/Hotlines";
+import ForgotPasswordPage from "./pages/Auth/ForgotPasswordPage";
 
 function App() {
   const router = createBrowserRouter([
@@ -48,7 +49,10 @@ function App() {
         // auth pages routing
         {
           Component: AuthLayout,
-          children: [{ path: "/login", Component: LogIn }],
+          children: [
+            { path: "/login", Component: LogIn },
+            { path: "/forgot", Component: ForgotPasswordPage },
+          ],
         },
         {
           path: "*",
