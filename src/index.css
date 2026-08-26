@@ -23,6 +23,16 @@
 .gradient-bg {
   @apply bg-linear-to-r from-emerald-500 to-teal-600;
 }
+@layer utilities {
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
+
+  input[type="password"]::-webkit-credentials-auto-fill-button {
+    display: none;
+  }
+}
 @theme {
   --color-primaryColor: #34d399;
   --color-secondaryColor: #5eead4;
