@@ -19,6 +19,7 @@ import Announcement from "./pages/public/Announcement/Announcement";
 import Barangays from "@/pages/public/Barangay/BarangayDirectory";
 import Hotlines from "./pages/public/Hotlines/Hotlines";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import NotFound from "./pages/public/NotFound";
 
 function App() {
   const router = createBrowserRouter([
@@ -32,7 +33,7 @@ function App() {
             { index: true, Component: LupiWebsite },
             { path: "/home", Component: LupiWebsite },
             { path: "/announcements", Component: Announcement },
-            { path: "/barangays", Component: Barangays },
+            { path: "/barangay", Component: Barangays },
             { path: "/sangguniangbayan", Component: SangguniangBayan },
             { path: "/officials", Component: Officials },
             { path: "/employees", Component: Employees },
@@ -56,7 +57,7 @@ function App() {
         },
         {
           path: "*",
-          Component: Contact,
+          Component: NotFound,
         },
         {
           path: "/coming-soon",

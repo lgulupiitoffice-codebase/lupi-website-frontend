@@ -73,7 +73,7 @@ export default function Home() {
       icon: Users,
       label: "Community Members",
       value: "35,000+",
-      link: "/coming-soon",
+      link: "/barangay",
     },
     {
       icon: Landmark,
