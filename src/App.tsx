@@ -9,7 +9,7 @@ import About from "./pages/About/About";
 import SangguniangBayan from "./pages/public/SangguniangBayan/SangguniangBayan";
 import PublicLayout from "./layout/PublicLayout";
 import AuthLayout from "./layout/AuthLayout";
-import LogIn from "@/pages/Auth/LogInPage";
+import LogIn from "@/pages/auth/LogInPage";
 import Employees from "./pages/Employees/Employees";
 import Projects from "@/pages/public/Projects/Projects";
 import Transparency from "./pages/Transparency/Transparency";
@@ -18,7 +18,7 @@ import Services from "./pages/public/Services/Services";
 import Announcement from "./pages/public/Announcement/Announcement";
 import Barangays from "@/pages/public/Barangay/BarangayDirectory";
 import Hotlines from "./pages/public/Hotlines/Hotlines";
-import ForgotPasswordPage from "./pages/Auth/ForgotPasswordPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 
 function App() {
   const router = createBrowserRouter([

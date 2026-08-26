@@ -10,6 +10,7 @@ import {
   KeyRound,
   Sparkles,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -19,7 +20,7 @@ export default function ForgotPasswordPage() {
 
   // Handle Resend Link Timer
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     if (resendCountdown > 0) {
       timer = setInterval(() => {
         setResendCountdown((prev) => prev - 1);
@@ -85,7 +86,7 @@ export default function ForgotPasswordPage() {
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: "out" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         className="w-full max-w-md bg-white rounded-3xl shadow-2xl shadow-slate-200/80 border border-slate-100/80 p-6 sm:p-8 lg:p-10 relative z-10 overflow-hidden"
       >
         {/* Top Header / Branding */}
@@ -99,13 +100,13 @@ export default function ForgotPasswordPage() {
             </span>
           </div>
 
-          <a
-            href="#login"
+          <Link
+            to="/login"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Sign In</span>
-          </a>
+          </Link>
         </div>
 
         {/* Animated Form State Switcher */}
@@ -175,12 +176,12 @@ export default function ForgotPasswordPage() {
               {/* Footer Note */}
               <div className="pt-2 text-center text-xs text-slate-400">
                 Remembered your password?{" "}
-                <a
-                  href="#login"
+                <Link
+                  to="/login"
                   className="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
                 >
                   Sign in here
-                </a>
+                </Link>
               </div>
             </motion.div>
           ) : (
@@ -235,7 +236,7 @@ export default function ForgotPasswordPage() {
                   href="https://mail.google.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer block"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer "
                 >
                   Open Email App
                 </a>
