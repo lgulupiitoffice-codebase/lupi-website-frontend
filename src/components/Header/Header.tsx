@@ -25,7 +25,6 @@ export default function Header() {
     "Government",
     "Barangay",
     "Projects",
-    "Transparency",
     "Hotlines",
     "About",
     "Contact",

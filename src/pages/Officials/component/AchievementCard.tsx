@@ -2,6 +2,10 @@ import { type Variants, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
 import AccordionGallery from "@/components/Gallery/AccordionGallery";
+import Image1 from "@/assets/mayor-webp/mayor-1.webp";
+import Image2 from "@/assets/mayor-webp/mayor-2.webp";
+import Image3 from "@/assets/mayor-webp/mayor-3.webp";
+import Image4 from "@/assets/mayor-webp/mayor-4.webp";
 
 type AchivementCardProps = {
   variants: Variants;
@@ -10,28 +14,19 @@ type AchivementCardProps = {
 export default function AchievementCard({ variants }: AchivementCardProps) {
   const items = [
     {
-      image: "https://picsum.photos/id/1015/900/1200",
-      label: "Canyon",
+      image: Image1,
       link: "#",
     },
     {
-      image: "https://picsum.photos/id/1018/900/1200",
-      label: "Ridgeline",
+      image: Image2,
       link: "#",
     },
     {
-      image: "https://picsum.photos/id/1039/900/1200",
-      label: "Falls",
+      image: Image3,
       link: "#",
     },
     {
-      image: "https://picsum.photos/id/1043/900/1200",
-      label: "Harbour",
-      link: "#",
-    },
-    {
-      image: "https://picsum.photos/id/1044/900/1200",
-      label: "Skyline",
+      image: Image4,
       link: "#",
     },
   ];
