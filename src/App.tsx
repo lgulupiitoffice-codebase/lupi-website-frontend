@@ -20,6 +20,8 @@ import Barangays from "@/pages/public/Barangay/BarangayDirectory";
 import Hotlines from "./pages/public/Hotlines/Hotlines";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import NotFound from "./pages/public/NotFound";
+import AdminLayout from "./layout/AdminLayout";
+import DashboardPage from "./pages/admin/DashboardPage";
 
 function App() {
   const router = createBrowserRouter([
@@ -54,6 +56,10 @@ function App() {
             { path: "/login", Component: LogIn },
             { path: "/forgot", Component: ForgotPasswordPage },
           ],
+        },
+        {
+          Component: AdminLayout,
+          children: [{ path: "/dashboard", Component: DashboardPage }],
         },
         {
           path: "*",

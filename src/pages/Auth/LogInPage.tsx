@@ -2,17 +2,21 @@ import React, { useState } from "react";
 import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import BackHomeButton from "@/components/Buttons/BackHome";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle login authentication logic here
+    if (email === "admin@gmail.com" && password === "admin") {
+      navigate("/dashboard");
+    }
     console.log({ email, password, rememberMe });
   };
 
