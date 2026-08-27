@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Blood from "@/assets/events/blood.jpg";
+import BAdminton from "@/assets/events/badmintom.jpg";
 import {
   Calendar as CalendarIcon,
   ArrowRight,
@@ -12,13 +14,10 @@ import {
   Tag,
   Pin,
   Phone,
+  Maximize2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-
-// Import thumbnail assets
-
-import BAdminton from "@/assets/events/badmintom.jpg";
 import AnnouncementCard from "./components/AnnouncementCard";
 
 export interface AnnouncementItem {
@@ -35,7 +34,10 @@ export interface AnnouncementItem {
   urgent: boolean;
   isPinned: boolean;
   pinnedNote: string;
-  image: string;
+  // Updated to support multiple images
+  images?: string[];
+  // Retained for backward compatibility
+  image?: string;
 }
 
 export default function Announcement() {
@@ -43,6 +45,12 @@ export default function Announcement() {
 
   // Selected date for event modal popup
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  // Active image index per modal view
+  const [activeImgIndex, setActiveImgIndex] = useState<number>(0);
+
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Calendar State (Defaults automatically to the current active month and year)
   const [currentDate, setCurrentDate] = useState(
@@ -53,20 +61,20 @@ export default function Announcement() {
   const announcements: AnnouncementItem[] = [
     {
       id: 1,
-      tag: "Urgent Advisory",
-      title: "Schedule of Municipal Financial Assistance Distribution",
-      dateKey: "2026-07-28", // YYYY-MM-DD
-      contactPerson: "Moana",
-      contactNumber: "09282927482",
-      dateDisplay: "July 28, 2026",
-      time: "8:00 AM - 4:00 PM",
-      location: "Lupi Covered Court",
-      desc: "All qualified beneficiaries are advised to report to the Lupi Covered Court starting at 8:00 AM. Please bring valid IDs and registration stubs.",
-      urgent: true,
+      tag: "Event",
+      title: "Barangay Cluster Blood Donation",
+      dateKey: "2026-08-25",
+      contactPerson: "N/A",
+      contactNumber: "N/A",
+      dateDisplay: "August 25, 2026",
+      time: "8:00 AM - 12:00 PM",
+      location: "Barangay Casay Covered Court",
+      desc: "INVITING THE NEIGHBORING BARANGAYS: Barangay Haguimit • Sagrada • Del Carmen • Tible • Bagangan Sr. & Bagangan Jr. • San Pedro",
+      urgent: false,
       isPinned: true,
       pinnedNote:
-        "Bring 2 valid IDs and original registration stub. Distribution starts strictly at 8:00 AM.",
-      image: "",
+        "Bring a family member or friend along—let’s make this drive a success for Lupi!",
+      images: [Blood], // Pass single or multiple images as an array
     },
     {
       id: 2,
@@ -74,27 +82,25 @@ export default function Announcement() {
       title: "𝟭𝘀𝘁 𝗠𝗔𝗬𝗢𝗥 𝗧𝗢𝗣𝗜 𝗕𝗔𝗗𝗠𝗜𝗡𝗧𝗢𝗡 𝗧𝗢𝗨𝗥𝗡𝗔𝗠𝗘𝗡𝗧",
       dateKey: "2026-09-17",
       contactPerson: "Justine Kieth Llaneta",
-      contactNumber: "𝟶𝟿12-690-7913",
+      contactNumber: "0912-690-7913",
       dateDisplay: "September 17-18, 2026",
       time: "9:00 AM - 3:00 PM",
       location:
         "Multi-Purpose Covered Court, LGU Compound, Poblacion, Lupi, Camarines Sur",
-      desc: `✅Free registration 
-              ✅Team Tie (every team must consist 4 players) 
-              ✅Double elimination
-              ✅Slot draw before matches
-              👕𝗗𝗥𝗘𝗦𝗦 𝗖𝗢𝗗𝗘
-              𝘗𝘳𝘰𝘱𝘦𝘳 𝘴𝘱𝘰𝘳𝘵𝘴 𝘢𝘵𝘵𝘪𝘳𝘦 𝘰𝘯𝘭𝘺 (no sando or slippers)
-              🏸𝙇𝙞𝙢𝙞𝙩𝙚𝙙 𝙨𝙡𝙤𝙩𝙨 𝙤𝙣𝙡𝙮— 𝙧𝙚𝙜𝙞𝙨𝙩𝙚𝙧 𝙚𝙖𝙧𝙡𝙮!
-              `,
+      desc: `✅ Free registration 
+✅ Team Tie (every team must consist 4 players) 
+✅ Double elimination
+✅ Slot draw before matches
+👕 𝗗𝗥𝗘𝗦𝗦 𝗖𝗢𝗗𝗘
+Proper sports attire only (no sando or slippers)
+🏸 𝙇𝙞𝙢𝙞𝙩𝙚𝙙 𝙨𝙡𝙤𝙩𝙨 𝙤𝙣𝙡𝙮— 𝙧𝙚𝙜𝙞𝙨𝙩𝙚𝙧 𝙚𝙖𝙧𝙡𝙮!`,
       urgent: false,
       isPinned: true,
       pinnedNote: `🏸 𝙊𝙉𝙇𝙔 20 𝙎𝙇𝙊𝙏𝙎 𝘼𝙑𝘼𝙄𝙇𝘼𝘽𝙇𝙀
-                  - 10 𝙎𝙡𝙤𝙩𝙨 𝘳𝘦𝘴𝘦𝘳𝘷𝘦𝘥 𝘧𝘰𝘳 𝘵𝘩𝘦 𝘱𝘢𝘳𝘵𝘪𝘤𝘪𝘱𝘢𝘵𝘪𝘯𝘨 𝘴𝘤𝘩𝘰𝘰𝘭𝘴
-                  - 10 𝙎𝙡𝙤𝙩𝙨 𝘰𝘱𝘦𝘯 𝘧𝘰𝘳 𝘰𝘵𝘩𝘦𝘳 𝘦𝘭𝘪𝘨𝘪𝘣𝘭𝘦 𝘓𝘶𝘱𝘪 𝘱𝘭𝘢𝘺𝘦𝘳𝘴/𝘵𝘦𝘢𝘮𝘴`,
-      image: BAdminton,
+- 10 Slots reserved for the participating schools
+- 10 Slots open for other eligible Lupi players/teams`,
+      images: [BAdminton, Blood], // Example: multiple images added here
     },
-
     {
       id: 3,
       tag: "Development",
@@ -110,7 +116,7 @@ export default function Announcement() {
       isPinned: false,
       pinnedNote:
         "Open to all residents, business owners, and local transport operators.",
-      image: "",
+      images: [],
     },
   ];
 
@@ -154,7 +160,6 @@ export default function Announcement() {
     );
   };
 
-  // Format YYYY-MM-DD string for comparison
   const getFormattedDateKey = (dayNumber: number) => {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0");
@@ -162,17 +167,20 @@ export default function Announcement() {
     return `${year}-${month}-${day}`;
   };
 
-  // Find events for selected modal popup
   const activeEvents = announcements.filter(
     (item) => item.dateKey === selectedDate,
   );
 
-  // --- Presentational-only helpers (do not affect state or behavior) ---
   const today = new Date();
   const isCurrentMonthShown =
     today.getFullYear() === currentDate.getFullYear() &&
     today.getMonth() === currentDate.getMonth();
   const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
+
+  const openModalForDate = (dateStr: string) => {
+    setActiveImgIndex(0);
+    setSelectedDate(dateStr);
+  };
 
   return (
     <section
@@ -231,12 +239,11 @@ export default function Announcement() {
           </p>
         </motion.div>
 
-        {/* ================= 1. MODERN FULL-WIDTH CALENDAR ================= */}
+        {/* ================= 1. CALENDAR ================= */}
         <motion.div
           variants={animate.itemVariants}
           className="w-full bg-white/90 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/40 flex flex-col gap-6"
         >
-          {/* Calendar Header Controls */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-linear-to-br from-emerald-500 to-teal-600 text-white rounded-2xl shadow-md shadow-emerald-500/20">
@@ -265,14 +272,14 @@ export default function Announcement() {
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <button
                 onClick={prevMonth}
-                className="p-2.5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all shadow-xs active:scale-95"
+                className="p-2.5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all shadow-xs active:scale-95 cursor-pointer"
                 aria-label="Previous Month"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={nextMonth}
-                className="p-2.5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all shadow-xs active:scale-95"
+                className="p-2.5 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all shadow-xs active:scale-95 cursor-pointer"
                 aria-label="Next Month"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -280,7 +287,7 @@ export default function Announcement() {
             </div>
           </div>
 
-          {/* Weekday Header + Days Grid (animated together per month) */}
+          {/* Grid */}
           <AnimatePresence mode="wait">
             <motion.div
               key={monthKey}
@@ -290,7 +297,6 @@ export default function Announcement() {
               transition={{ duration: 0.25, ease: "easeOut" }}
               className="flex flex-col gap-2 sm:gap-3"
             >
-              {/* Weekday Header Grid */}
               <div className="grid grid-cols-7 gap-2 text-center">
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
                   (day) => (
@@ -304,9 +310,7 @@ export default function Announcement() {
                 )}
               </div>
 
-              {/* Calendar Days Grid */}
               <div className="grid grid-cols-7 gap-2 sm:gap-3">
-                {/* Empty leading slots */}
                 {Array.from({ length: firstDayOfMonth }).map((_, index) => (
                   <div
                     key={`empty-${index}`}
@@ -314,7 +318,6 @@ export default function Announcement() {
                   />
                 ))}
 
-                {/* Day Cells */}
                 {Array.from({ length: daysInMonth }).map((_, dayIndex) => {
                   const dayNum = dayIndex + 1;
                   const formattedDate = getFormattedDateKey(dayNum);
@@ -330,7 +333,9 @@ export default function Announcement() {
                   return (
                     <button
                       key={dayNum}
-                      onClick={() => hasEvent && setSelectedDate(formattedDate)}
+                      onClick={() =>
+                        hasEvent && openModalForDate(formattedDate)
+                      }
                       disabled={!hasEvent}
                       style={{
                         animationDelay: `${Math.min(dayIndex * 10, 200)}ms`,
@@ -361,8 +366,8 @@ export default function Announcement() {
                             {matchedEvent.tag}
                           </span>
                           <span className="relative flex h-2 w-2 shrink-0">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
                           </span>
                         </div>
                       )}
@@ -379,7 +384,6 @@ export default function Announcement() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Calendar Footer Legend */}
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500 font-medium">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <div className="flex items-center gap-1.5">
@@ -401,7 +405,7 @@ export default function Announcement() {
           </div>
         </motion.div>
 
-        {/* ================= 2. BULLETIN ANNOUNCEMENTS - SQUARE CARDS WITH IMAGES ================= */}
+        {/* ================= 2. BULLETIN ANNOUNCEMENTS ================= */}
         <div className="flex flex-col gap-6">
           <motion.div
             variants={animate.itemVariants}
@@ -425,24 +429,25 @@ export default function Announcement() {
             </Link>
           </motion.div>
 
-          {/* Square Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {announcements.map((item) => (
-              <>
-                <AnnouncementCard
-                  key={item.id}
-                  variants={animate.itemVariants}
-                  setSelectedDate={() => setSelectedDate(item.dateKey)}
-                  image={item.image}
-                  title={item.title}
-                  urgent={item.urgent}
-                  tag={item.tag}
-                  isPinned={item.isPinned}
-                  dateDisplay={item.dateDisplay}
-                  desc={item.desc}
-                  pinnedNote={item.pinnedNote}
-                />
-              </>
+              <AnnouncementCard
+                key={item.id}
+                variants={animate.itemVariants}
+                setSelectedDate={() => openModalForDate(item.dateKey)}
+                image={
+                  item.images && item.images.length > 0
+                    ? item.images[0]
+                    : item.image
+                }
+                title={item.title}
+                urgent={item.urgent}
+                tag={item.tag}
+                isPinned={item.isPinned}
+                dateDisplay={item.dateDisplay}
+                desc={item.desc}
+                pinnedNote={item.pinnedNote}
+              />
             ))}
           </div>
         </div>
@@ -468,95 +473,180 @@ export default function Announcement() {
               {/* Close Button */}
               <button
                 onClick={() => setSelectedDate(null)}
-                className="absolute top-4 right-4 z-20 p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-white/80 bg-white/60 backdrop-blur-sm transition-colors"
+                className="absolute top-4 right-4 z-20 p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-white/80 bg-white/60 backdrop-blur-sm transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {activeEvents.length > 0 ? (
-                activeEvents.map((event) => (
-                  <div key={event.id} className="flex flex-col md:flex-row">
-                    {/* Image column */}
-                    <div className="relative w-full md:w-2/5 h-52 md:h-auto shrink-0 bg-slate-100">
-                      <img
-                        src={event.image}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t md:bg-linear-to-r from-slate-950/50 via-transparent to-transparent" />
-                      <div className="absolute top-3 left-3 flex items-center gap-2">
-                        <span
-                          className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md shadow-xs ${
-                            event.urgent
-                              ? "bg-rose-500 text-white"
-                              : "bg-emerald-600 text-white"
-                          }`}
-                        >
-                          {event.tag}
-                        </span>
-                        {event.isPinned && (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-xs">
-                            <Pin className="w-3 h-3 fill-white" />
-                            Pinned
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                activeEvents.map((event) => {
+                  const eventImages =
+                    event.images && event.images.length > 0
+                      ? event.images
+                      : event.image
+                        ? [event.image]
+                        : [];
 
-                    {/* Details column */}
-                    <div className="flex-1 p-6 sm:p-8 space-y-5">
-                      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pr-8">
-                        {event.title}
-                      </h3>
+                  const currentImg = eventImages[activeImgIndex] || "";
 
-                      <div className="grid grid-cols-1  gap-2.5">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                          <CalendarIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="font-semibold">
-                            {event.dateDisplay}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                          <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>{event.time}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                          <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="truncate">{event.location}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                          <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="truncate">{`${event.contactPerson} - ${event.contactNumber}`}</span>
-                        </div>
-                      </div>
+                  return (
+                    <div key={event.id} className="flex flex-col md:flex-row">
+                      {/* Image / Gallery Column */}
+                      <div className="relative w-full md:w-2/5 shrink-0 bg-slate-900 flex flex-col justify-between overflow-hidden group">
+                        <div className="relative w-full h-56 md:h-72 bg-slate-950 flex items-center justify-center">
+                          {eventImages.length > 0 ? (
+                            <>
+                              <img
+                                src={currentImg}
+                                alt={event.title}
+                                onClick={() => setLightboxImage(currentImg)}
+                                className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                              />
 
-                      {/* Detailed Pinned Note inside Modal */}
-                      {event.pinnedNote && (
-                        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-                          <Pin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 fill-amber-600" />
-                          <div>
-                            <p className="font-bold mb-0.5">Pinned Note:</p>
-                            <p>{event.pinnedNote}</p>
+                              {/* Click-to-Expand Overlay Hint */}
+                              <button
+                                onClick={() => setLightboxImage(currentImg)}
+                                className="absolute bottom-3 right-3 p-2 bg-slate-900/60 hover:bg-slate-900/90 text-white rounded-xl backdrop-blur-xs transition-colors cursor-pointer"
+                                title="Click to view full image"
+                              >
+                                <Maximize2 className="w-4 h-4" />
+                              </button>
+
+                              {/* Multi-Image Prev/Next Controls */}
+                              {eventImages.length > 1 && (
+                                <>
+                                  <button
+                                    onClick={() =>
+                                      setActiveImgIndex((prev) =>
+                                        prev === 0
+                                          ? eventImages.length - 1
+                                          : prev - 1,
+                                      )
+                                    }
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/60 text-white hover:bg-slate-900/90 transition-all cursor-pointer"
+                                  >
+                                    <ChevronLeft className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    onClick={() =>
+                                      setActiveImgIndex((prev) =>
+                                        prev === eventImages.length - 1
+                                          ? 0
+                                          : prev + 1,
+                                      )
+                                    }
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/60 text-white hover:bg-slate-900/90 transition-all cursor-pointer"
+                                  >
+                                    <ChevronRight className="w-4 h-4" />
+                                  </button>
+                                </>
+                              )}
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-slate-200 text-slate-400">
+                              <Tag className="w-12 h-12" />
+                            </div>
+                          )}
+
+                          <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+                            <span
+                              className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md shadow-xs ${
+                                event.urgent
+                                  ? "bg-rose-500 text-white"
+                                  : "bg-emerald-600 text-white"
+                              }`}
+                            >
+                              {event.tag}
+                            </span>
+                            {event.isPinned && (
+                              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-xs">
+                                <Pin className="w-3 h-3 fill-white" />
+                                Pinned
+                              </span>
+                            )}
                           </div>
                         </div>
-                      )}
 
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {event.desc}
-                      </p>
+                        {/* Thumbnail Bar for Multiple Images */}
+                        {eventImages.length > 1 && (
+                          <div className="p-2.5 bg-slate-900/90 flex items-center gap-2 overflow-x-auto border-t border-slate-800">
+                            {eventImages.map((imgUrl, idx) => (
+                              <button
+                                key={idx}
+                                onClick={() => setActiveImgIndex(idx)}
+                                className={`relative w-12 h-12 rounded-lg overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
+                                  activeImgIndex === idx
+                                    ? "border-emerald-500 scale-105"
+                                    : "border-transparent opacity-60 hover:opacity-100"
+                                }`}
+                              >
+                                <img
+                                  src={imgUrl}
+                                  alt={`Thumbnail ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
 
-                      <div className="pt-2">
-                        <button
-                          onClick={() => setSelectedDate(null)}
-                          className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-600/25"
-                        >
-                          Close & Continue
-                        </button>
+                      {/* Details column */}
+                      <div className="flex-1 p-6 sm:p-8 space-y-5">
+                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pr-8">
+                          {event.title}
+                        </h3>
+
+                        <div className="grid grid-cols-1 gap-2.5">
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
+                            <CalendarIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="font-semibold">
+                              {event.dateDisplay}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
+                            <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>{event.time}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
+                            <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="truncate">{event.location}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
+                            <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="truncate">{`${event.contactPerson} - ${event.contactNumber}`}</span>
+                          </div>
+                        </div>
+
+                        {event.pinnedNote && (
+                          <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                            <Pin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 fill-amber-600" />
+                            <div>
+                              <p className="font-bold mb-0.5">Pinned Note:</p>
+                              <p className="whitespace-pre-line">
+                                {event.pinnedNote}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                          {event.desc}
+                        </p>
+
+                        <div className="pt-2">
+                          <button
+                            onClick={() => setSelectedDate(null)}
+                            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-600/25 cursor-pointer"
+                          >
+                            Close & Continue
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="text-center py-12 px-6 space-y-3">
                   <Tag className="w-10 h-10 text-slate-300 mx-auto" />
@@ -570,6 +660,35 @@ export default function Announcement() {
                 </div>
               )}
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
           </motion.div>
         )}
       </AnimatePresence>
