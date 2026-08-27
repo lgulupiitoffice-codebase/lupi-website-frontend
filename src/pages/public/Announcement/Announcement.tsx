@@ -2,6 +2,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Blood from "@/assets/events/blood.jpg";
 import BAdminton from "@/assets/events/badmintom.jpg";
+import Football from "@/assets/events/football.jpg";
+
 import {
   Calendar as CalendarIcon,
   ArrowRight,
@@ -103,20 +105,20 @@ Proper sports attire only (no sando or slippers)
     },
     {
       id: 3,
-      tag: "Development",
-      title: "Public Hearing for New Infrastructure & Road Projects",
-      contactPerson: "Juan",
-      contactNumber: "0928397392",
-      dateKey: "2026-08-10",
-      dateDisplay: "August 10, 2026",
+      tag: "Event",
+      title: "TRICENTENNIAL FOOTBALL AND FUTSAL CUP' 2026",
+      contactPerson: "Gerald James Loyola & Glenn Leonardo",
+      contactNumber: "N/A",
+      dateKey: "2026-08-26",
+      dateDisplay: "Septempber 26-27, 2026",
       time: "1:30 PM - 5:00 PM",
-      location: "Municipal Session Hall",
-      desc: "Join us at the Session Hall as we present the upcoming farm-to-market road developments and municipal infrastructure projects.",
+      location: "Colacling National High School",
+      desc: "The Local Government Unit of Lupi in partnership of Central Bicol Regional Football Association through the effort of Lupi- Football Club invites you to participate and register for the upcoming TRICENTENNIAL 9-A-Side FOOTBALL AND FUTSAL CUP 2026 at Colacling National High School, Colacling Lupi, Camarines Sur.",
       urgent: false,
       isPinned: false,
       pinnedNote:
         "Open to all residents, business owners, and local transport operators.",
-      images: [],
+      images: [Football],
     },
   ];
 
