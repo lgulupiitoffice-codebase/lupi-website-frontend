@@ -22,6 +22,7 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import NotFound from "./pages/public/NotFound";
 import AdminLayout from "./layout/AdminLayout";
 import DashboardPage from "./pages/admin/DashboardPage";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const router = createBrowserRouter([
@@ -74,9 +75,12 @@ function App() {
   ]);
 
   return (
-    <div>
-      <RouterProvider router={router} />
-    </div>
+    <>
+      <div>
+        <RouterProvider router={router} />
+      </div>
+      <Toaster position="top-center" />
+    </>
   );
 }
 

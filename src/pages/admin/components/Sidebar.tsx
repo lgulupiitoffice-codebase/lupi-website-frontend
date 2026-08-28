@@ -2,7 +2,7 @@ import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { FaEdit } from "react-icons/fa";
-import { FaChevronRight, FaFolderOpen, FaUser } from "react-icons/fa6";
+import { FaChevronRight, FaFolderOpen, FaUser,  } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom"; // Use "next/link" if using Next.js
 
 // 1. Added 'path' to the menu items
@@ -17,8 +17,8 @@ const menuItems = [
     path: "/projects",
   },
   {
-    id: "projects",
-    label: "Projects",
+    id: "logout",
+    label: "Logout",
     icon: <FaFolderOpen />,
     path: "/projects",
   },

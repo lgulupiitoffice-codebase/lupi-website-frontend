@@ -3,6 +3,7 @@ import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import BackHomeButton from "@/components/Buttons/BackHome";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -15,6 +16,7 @@ export default function LoginPage() {
     e.preventDefault();
     // Handle login authentication logic here
     if (email === "admin@gmail.com" && password === "admin") {
+      toast.success("Successfully Log In!");
       navigate("/dashboard");
     }
     console.log({ email, password, rememberMe });
