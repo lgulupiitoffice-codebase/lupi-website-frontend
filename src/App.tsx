@@ -5,7 +5,7 @@ import ComingSoon from "./components/ComingSoon";
 import RootLayout from "./layout/RootLayout";
 import Officials from "./pages/Officials/Officials";
 import Contact from "./pages/Contact/Contact";
-import About from "./pages/About/About";
+import About from "./pages/public/About/About";
 import SangguniangBayan from "./pages/public/SangguniangBayan/SangguniangBayan";
 import PublicLayout from "./layout/PublicLayout";
 import AuthLayout from "./layout/AuthLayout";
