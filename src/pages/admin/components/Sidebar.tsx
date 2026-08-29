@@ -1,23 +1,77 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaEdit } from "react-icons/fa";
-import { FaChevronRight, FaFolderOpen, FaUser,  } from "react-icons/fa6";
+import { FaChevronRight, FaFolderOpen } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom"; // Use "next/link" if using Next.js
-
+import { MdOutlineDashboard } from "react-icons/md";
+import { FaRegCalendarAlt } from "react-icons/fa";
+import { LuBuilding2 } from "react-icons/lu";
+import { RiCommunityFill } from "react-icons/ri";
+import { FaBuildingUser } from "react-icons/fa6";
+import { FaUserFriends } from "react-icons/fa";
+import { GrServices } from "react-icons/gr";
+import { FaToolbox } from "react-icons/fa";
+import { FaUsers } from "react-icons/fa";
 // 1. Added 'path' to the menu items
 const menuItems = [
-  { id: "dashboard", label: "Editor", icon: <FaEdit />, path: "/editor" },
-  { id: "profile", label: "Profile", icon: <FaUser />, path: "/profile" },
+  {
+    id: "1",
+    label: "Dashboard",
+    icon: <MdOutlineDashboard />,
+    path: "/dashboard",
+  },
+  {
+    id: "2",
+    label: "Announcements",
+    icon: <FaRegCalendarAlt />,
+    path: "/profile",
+  },
 
   {
-    id: "projects",
+    id: "3",
     label: "Projects",
-    icon: <FaFolderOpen />,
+    icon: <LuBuilding2 />,
     path: "/projects",
   },
   {
-    id: "logout",
+    id: "4",
+    label: "Barangay",
+    icon: <RiCommunityFill />,
+    path: "/projects",
+  },
+  {
+    id: "5",
+    label: "Officials",
+    icon: <FaBuildingUser />,
+    path: "/projects",
+  },
+  {
+    id: "6",
+    label: "Sanggunian",
+    icon: <FaUsers />,
+    path: "/projects",
+  },
+  {
+    id: "7",
+    label: "Employees",
+    icon: <FaUserFriends />,
+    path: "/projects",
+  },
+  {
+    id: "8",
+    label: "Services",
+    icon: <GrServices />,
+    path: "/projects",
+  },
+  {
+    id: "9",
+    label: "Jobs",
+    icon: <FaToolbox />,
+    path: "/projects",
+  },
+
+  {
+    id: "10",
     label: "Logout",
     icon: <FaFolderOpen />,
     path: "/projects",
@@ -31,13 +85,13 @@ export default function Sidebar() {
   return (
     <motion.aside
       initial={false}
-      animate={{ width: isExpanded ? "260px" : "80px" }}
-      className="h-screen bg-[#050505] border-r  border-white/5 flex flex-col z-50 transition-all ease-[cubic-bezier(0.175,0.885,0.32,1.275)] fixed left-0"
+      animate={{ width: isExpanded ? "260px" : "90px" }}
+      className="h-screen bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 border-r  border-white/5 flex flex-col z-50 transition-all ease-[cubic-bezier(0.175,0.885,0.32,1.275)] fixed left-0"
     >
       {/* --- Header / Toggle Section --- */}
       <div className="h-20 flex items-center px-6 mb-8 relative">
         <div className="flex items-center gap-4 overflow-hidden">
-          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg  flex items-center justify-center shrink-0">
             <img src={Logo} className="h-10 w-10 object-contain" alt="Logo" />
           </div>
           <AnimatePresence>
@@ -46,9 +100,12 @@ export default function Sidebar() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
-                className="font-bold tracking-tight text-white whitespace-nowrap"
+                className=" tracking-tight text-white whitespace-nowrap flex flex-col"
               >
-                Control Center
+                <span className="poppins-bold text-md">Progresibong Lupi</span>
+                <span className="text-xs text-slate-400 poppins-regular">
+                  Website Management
+                </span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -75,14 +132,14 @@ export default function Sidebar() {
               className={`
                 relative w-full flex items-center group rounded-xl transition-all duration-300
                 ${isExpanded ? "px-4 py-3" : "justify-center py-4"}
-                ${isActive ? "text-white" : "text-zinc-500 hover:text-zinc-300"}
+                ${isActive ? "text-white" : "text-zinc-400 hover:text-zinc-300"}
               `}
             >
               {/* Active Highlight Background */}
               {isActive && (
                 <motion.div
                   layoutId="active-pill"
-                  className="absolute inset-0 bg-white/5 border border-white/5 rounded-xl z-0"
+                  className="absolute inset-0 bg-white/10 border border-white/5 rounded-xl z-0"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
@@ -137,11 +194,9 @@ export default function Sidebar() {
               animate={{ opacity: 1 }}
               className="ml-3 overflow-hidden"
             >
-              <p className="text-xs font-bold text-white truncate">
-                Mark Alvarado
-              </p>
+              <p className="text-xs font-bold text-white truncate">Admin</p>
               <p className="text-[10px] text-zinc-500 truncate uppercase tracking-tighter">
-                Pro Developer
+                System Admin
               </p>
             </motion.div>
           )}
