@@ -25,6 +25,7 @@ import DashboardPage from "./pages/admin/Dashboard/DashboardPage";
 import { Toaster } from "react-hot-toast";
 import AdminAnnouncement from "./pages/admin/Announcement/AdminAnnouncement";
 import AdminProjects from "./pages/admin/Projects/AdminProjects";
+import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
 
 function App() {
   const router = createBrowserRouter([
@@ -68,12 +69,16 @@ function App() {
               Component: DashboardPage,
             },
             {
-              path: "admin-announcement",
+              path: "/admin-announcement",
               Component: AdminAnnouncement,
             },
             {
-              path: "admin-projects",
+              path: "/admin-projects",
               Component: AdminProjects,
+            },
+            {
+              path: "/admin-barangay",
+              Component: AdminBarangay,
             },
           ],
         },
