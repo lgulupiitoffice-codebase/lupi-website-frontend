@@ -21,8 +21,9 @@ import Hotlines from "./pages/public/Hotlines/Hotlines";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import NotFound from "./pages/public/NotFound";
 import AdminLayout from "./layout/AdminLayout";
-import DashboardPage from "./pages/admin/DashboardPage";
+import DashboardPage from "./pages/admin/Dashboard/DashboardPage";
 import { Toaster } from "react-hot-toast";
+import AdminAnnouncement from "./pages/admin/AdminAnnouncement";
 
 function App() {
   const router = createBrowserRouter([
@@ -60,7 +61,13 @@ function App() {
         },
         {
           Component: AdminLayout,
-          children: [{ path: "/admin-dashboard", Component: DashboardPage }],
+          children: [
+            { path: "/admin-dashboard", Component: DashboardPage },
+            {
+              path: "admin-announcement",
+              Component: AdminAnnouncement,
+            },
+          ],
         },
         {
           path: "*",
