@@ -88,7 +88,7 @@ export default function Sidebar() {
       initial={false}
       animate={{ width: isExpanded ? "260px" : "88px" }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="sticky top-0 h-screen bg-gradient-to-tr from-emerald-950 via-emerald-900 to-teal-950 border-r border-slate-200/80 flex flex-col z-50 shadow-xs select-none shrink-0"
+      className="sticky top-0 h-screen bg-linear-to-tr from-emerald-950 via-emerald-900 to-teal-950 border-r border-slate-200/80 flex flex-col z-50 shadow-xs select-none shrink-0"
     >
       {/* Header / Brand Logo Section */}
       <div className="h-20 flex items-center px-5 relative border-b border-slate-100/10">

@@ -290,17 +290,8 @@ export default function AdminAnnouncement() {
   return (
     <section
       id="all-announcements"
-      className="relative flex min-h-screen w-full flex-col bg-slate-50 text-slate-800 overflow-hidden pt-12 pb-20 items-center justify-center"
+      className="relative flex min-h-screen w-full flex-col bg-slate-50 text-slate-800 overflow-hidden pt-15 pb-20 items-center justify-center"
     >
-      {/* Background Decorative Pattern */}
-      <div
-        className="absolute inset-0 z-0 opacity-[0.04] pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M19 19V11h2v8h8v2h-8v8h-2v-8h-8v-2h8z' fill='%200edb91' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
-          backgroundSize: "40px 40px",
-        }}
-      />
-
       <motion.div
         animate={{ scale: [1, 1.15, 1], x: [0, 20, 0], y: [0, -15, 0] }}
         transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }}

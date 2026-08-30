@@ -23,7 +23,8 @@ import NotFound from "./pages/public/NotFound";
 import AdminLayout from "./layout/AdminLayout";
 import DashboardPage from "./pages/admin/Dashboard/DashboardPage";
 import { Toaster } from "react-hot-toast";
-import AdminAnnouncement from "./pages/admin/AdminAnnouncement";
+import AdminAnnouncement from "./pages/admin/Announcement/AdminAnnouncement";
+import AdminProjects from "./pages/admin/Projects/AdminProjects";
 
 function App() {
   const router = createBrowserRouter([
@@ -62,10 +63,17 @@ function App() {
         {
           Component: AdminLayout,
           children: [
-            { path: "/admin-dashboard", Component: DashboardPage },
+            {
+              path: "/admin-dashboard",
+              Component: DashboardPage,
+            },
             {
               path: "admin-announcement",
               Component: AdminAnnouncement,
+            },
+            {
+              path: "admin-projects",
+              Component: AdminProjects,
             },
           ],
         },

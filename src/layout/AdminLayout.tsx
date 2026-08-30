@@ -1,4 +1,4 @@
-import Sidebar from "@/pages/admin/components/Sidebar";
+import Sidebar from "@/components/Sidebar/Sidebar";
 import { Outlet } from "react-router";
 
 export default function AdminLayout() {
