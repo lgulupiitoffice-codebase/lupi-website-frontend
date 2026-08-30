@@ -1,7 +1,6 @@
 import { type Variants, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
-import AccordionGallery from "@/components/Gallery/AccordionGallery";
 import Image1 from "@/assets/mayor-webp/mayor-1.webp";
 import Image2 from "@/assets/mayor-webp/mayor-2.webp";
 import Image3 from "@/assets/mayor-webp/mayor-3.webp";
@@ -65,27 +64,6 @@ export default function AchievementCard({ variants }: AchivementCardProps) {
           <p className="text-xs  font-bold uppercase tracking-wider text-slate-900 mb-2 text-center">
             Project Gallery
           </p>
-
-          <AccordionGallery
-            items={items}
-            defaultIndex={2}
-            expandRatio={0.52}
-            trigger="hover"
-            accentColor="#ffffff"
-            overlayColor="#00000"
-            textColor="#ffffff"
-            grayscale
-            showLabels
-            duration={0.6}
-            ease="power3.out"
-            parallax={0.5}
-            tilt={8}
-            stagger={0.06}
-            height={460}
-            gap={10}
-            radius={16}
-            orientation="horizontal"
-          />
         </div>
       </div>
     </motion.div>

@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 
 // Tourist Spot Data Model for Municipality of Lupi
 export interface TouristSpot {
@@ -136,6 +137,9 @@ export default function TourismSection() {
       id="tourism"
       className="relative min-h-screen w-full overflow-hidden bg-slate-950 lg:py-40 py-20 text-slate-100 flex flex-col justify-center"
     >
+      <div className="absolute inset-x-0 top-0 z-10">
+        <img src={Pattern} className="object-cover " alt="" />
+      </div>
       {/* ================= 1. CLEAR DYNAMIC BACKGROUND IMAGE ================= */}
       <AnimatePresence mode="popLayout">
         <motion.div

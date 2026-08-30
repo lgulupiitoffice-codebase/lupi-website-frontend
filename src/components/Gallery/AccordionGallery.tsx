@@ -14,6 +14,7 @@ export interface AccordionGalleryItem {
   label?: string;
   link?: string;
   alt?: string;
+  onClick?: (item: AccordionGalleryItem, index: number) => void;
 }
 
 export interface AccordionGalleryProps {
@@ -68,7 +69,7 @@ const DEFAULT_ITEMS: AccordionGalleryItem[] = [
 
 const AccordionGallery = ({
   items = DEFAULT_ITEMS,
-  defaultIndex = 2,
+  defaultIndex = 0,
   accentColor = "#ffffff",
   overlayColor = "#060010",
   textColor = "#ffffff",
@@ -238,15 +239,30 @@ const AccordionGallery = ({
     if (trigger === "hover") setActive(i);
   };
 
-  const handleClick = (i: number, e: MouseEvent) => {
+  const handleClick = (
+    i: number,
+    e: MouseEvent,
+    item: AccordionGalleryItem,
+  ) => {
+    e.preventDefault();
     if (i !== active) {
-      e.preventDefault();
       setActive(i);
+    }
+    // Always fire custom onClick callback when clicked
+    if (item.onClick) {
+      item.onClick(item, i);
     }
   };
 
-  const handleKeyDown = (i: number, e: KeyboardEvent) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+  const handleKeyDown = (
+    i: number,
+    e: KeyboardEvent,
+    item: AccordionGalleryItem,
+  ) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (item.onClick) item.onClick(item, i);
+    } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
       setActive((i + 1) % count);
     } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
@@ -284,10 +300,10 @@ const AccordionGallery = ({
               } as CSSProperties
             }
             href={item.link || undefined}
-            onClick={(e) => handleClick(i, e)}
+            onClick={(e) => handleClick(i, e, item)}
             onMouseEnter={() => handleEnter(i)}
             onFocus={() => setActive(i)}
-            onKeyDown={(e) => handleKeyDown(i, e)}
+            onKeyDown={(e) => handleKeyDown(i, e, item)}
             role="listitem"
             tabIndex={0}
             aria-current={isActive ? "true" : undefined}
