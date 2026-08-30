@@ -26,6 +26,7 @@ import { Toaster } from "react-hot-toast";
 import AdminAnnouncement from "./pages/admin/Announcement/AdminAnnouncement";
 import AdminProjects from "./pages/admin/Projects/AdminProjects";
 import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
+import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
 
 function App() {
   const router = createBrowserRouter([
@@ -79,6 +80,10 @@ function App() {
             {
               path: "/admin-barangay",
               Component: AdminBarangay,
+            },
+            {
+              path: "/admin-sanggunian",
+              Component: AdminSanggunian,
             },
           ],
         },

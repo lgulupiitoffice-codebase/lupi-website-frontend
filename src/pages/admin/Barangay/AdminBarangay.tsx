@@ -15,7 +15,6 @@ import {
   Pencil,
   Trash2,
   Upload,
-  Image as ImageIcon,
 } from "lucide-react";
 import StatisticCard from "@/pages/public/Barangay/components/StatisticsCard";
 import BarangayCard from "@/pages/public/Barangay/components/BarangayCard";
@@ -558,9 +557,9 @@ export default function AdminBarangay() {
         initial="hidden"
         whileInView="visible"
         viewport={{ amount: 0.2 }}
-        className="relative bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950 text-white pt-24 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
+        className="relative bg-linear-to-b from-slate-900 via-slate-900 to-emerald-950 text-white pt-24 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-size-[3rem_3rem] pointer-events-none" />
         <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10 space-y-6 text-center">
