@@ -1,7 +1,7 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaChevronRight, FaFolderOpen } from "react-icons/fa6";
+import { FaChevronRight } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom"; // Use "next/link" if using Next.js
 import { MdOutlineDashboard } from "react-icons/md";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -12,6 +12,7 @@ import { FaUserFriends } from "react-icons/fa";
 import { GrServices } from "react-icons/gr";
 import { FaToolbox } from "react-icons/fa";
 import { FaUsers } from "react-icons/fa";
+import { MdLogout } from "react-icons/md";
 // 1. Added 'path' to the menu items
 const menuItems = [
   {
@@ -73,7 +74,7 @@ const menuItems = [
   {
     id: "10",
     label: "Logout",
-    icon: <FaFolderOpen />,
+    icon: <MdLogout />,
     path: "/projects",
   },
 ];
@@ -86,7 +87,7 @@ export default function Sidebar() {
     <motion.aside
       initial={false}
       animate={{ width: isExpanded ? "260px" : "90px" }}
-      className="h-screen bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 border-r  border-white/5 flex flex-col z-50 transition-all ease-[cubic-bezier(0.175,0.885,0.32,1.275)] fixed left-0"
+      className="h-screen bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 border-r  border-white/5 flex flex-col z-50 transition-all ease-[cubic-bezier(0.175,0.885,0.32,1.275)]"
     >
       {/* --- Header / Toggle Section --- */}
       <div className="h-20 flex items-center px-6 mb-8 relative">
@@ -114,7 +115,7 @@ export default function Sidebar() {
         <motion.button
           onClick={() => setIsExpanded(!isExpanded)}
           animate={{ rotate: isExpanded ? 180 : 0 }}
-          className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-zinc-900 border border-white/10 rounded-full flex items-center justify-center text-[10px] text-zinc-400 hover:text-white hover:border-white/30 transition-colors z-50"
+          className="absolute -right-3 top-1/2 cursor-pointer -translate-y-1/2 w-6 h-6 bg-emerald-950 border border-white/10 rounded-full flex items-center justify-center text-[10px] text-zinc-400 hover:text-white hover:border-white/30 transition-colors z-50"
         >
           <FaChevronRight />
         </motion.button>
