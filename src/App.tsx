@@ -60,7 +60,7 @@ function App() {
         },
         {
           Component: AdminLayout,
-          children: [{ path: "/dashboard", Component: DashboardPage }],
+          children: [{ path: "/admin-dashboard", Component: DashboardPage }],
         },
         {
           path: "*",

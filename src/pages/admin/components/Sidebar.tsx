@@ -19,63 +19,63 @@ const menuItems = [
     id: "1",
     label: "Dashboard",
     icon: <MdOutlineDashboard />,
-    path: "/dashboard",
+    path: "/admin-dashboard",
   },
   {
     id: "2",
     label: "Announcements",
     icon: <FaRegCalendarAlt />,
-    path: "/profile",
+    path: "/admin-announcement",
   },
 
   {
     id: "3",
     label: "Projects",
     icon: <LuBuilding2 />,
-    path: "/projects",
+    path: "/admin-projects",
   },
   {
     id: "4",
     label: "Barangay",
     icon: <RiCommunityFill />,
-    path: "/projects",
+    path: "/admin-barangay",
   },
   {
     id: "5",
     label: "Officials",
     icon: <FaBuildingUser />,
-    path: "/projects",
+    path: "/admin-officials",
   },
   {
     id: "6",
     label: "Sanggunian",
     icon: <FaUsers />,
-    path: "/projects",
+    path: "/admin-sanggunian",
   },
   {
     id: "7",
     label: "Employees",
     icon: <FaUserFriends />,
-    path: "/projects",
+    path: "/admin-employees",
   },
   {
     id: "8",
     label: "Services",
     icon: <GrServices />,
-    path: "/projects",
+    path: "/admin-services",
   },
   {
     id: "9",
     label: "Jobs",
     icon: <FaToolbox />,
-    path: "/projects",
+    path: "/admin-jobs",
   },
 
   {
     id: "10",
     label: "Logout",
     icon: <MdLogout />,
-    path: "/projects",
+    path: "/",
   },
 ];
 
