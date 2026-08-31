@@ -27,6 +27,7 @@ import AdminAnnouncement from "./pages/admin/Announcement/AdminAnnouncement";
 import AdminProjects from "./pages/admin/Projects/AdminProjects";
 import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
 import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
+import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
 
 function App() {
   const router = createBrowserRouter([
@@ -84,6 +85,10 @@ function App() {
             {
               path: "/admin-sanggunian",
               Component: AdminSanggunian,
+            },
+            {
+              path: "/admin-employees",
+              Component: AdminEmployees,
             },
           ],
         },

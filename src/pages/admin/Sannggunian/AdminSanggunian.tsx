@@ -327,7 +327,7 @@ export default function AdminSanggunian() {
 
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
             Sangguniang Bayan &{" "}
-            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
               Legislative Portal
             </span>
           </h2>
