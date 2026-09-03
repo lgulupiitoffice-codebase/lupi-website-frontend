@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Building2,
@@ -233,7 +233,7 @@ export default function EmployeeDepartmentManagement() {
                 className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden"
               >
                 <div
-                  className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${dept.accentColor}`}
+                  className={`absolute top-0 left-0 right-0 h-1.5 bg-linear-to-r ${dept.accentColor}`}
                 />
 
                 <div className="space-y-4">
@@ -532,7 +532,7 @@ export default function EmployeeDepartmentManagement() {
                           /* READ-ONLY DISPLAY WITH EDIT BUTTON */
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex items-start gap-3.5">
-                              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200 flex-shrink-0">
+                              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200 shrink-0">
                                 {emp.name.charAt(0)}
                               </div>
 

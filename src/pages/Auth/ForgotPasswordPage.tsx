@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -18,9 +18,13 @@ export default function ForgotPasswordPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
 
-  // Handle Resend Link Timer
+  // OTP State & Refs
+  const [otp, setOtp] = useState<string[]>(["", "", "", ""]);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Timer Effect
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setInterval>;
     if (resendCountdown > 0) {
       timer = setInterval(() => {
         setResendCountdown((prev) => prev - 1);
@@ -29,17 +33,66 @@ export default function ForgotPasswordPage() {
     return () => clearInterval(timer);
   }, [resendCountdown]);
 
+  // Handle OTP Input Changes & Auto-Focus
+  const handleOtpChange = (index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newOtp = [...otp];
+    newOtp[index] = value.substring(value.length - 1);
+    setOtp(newOtp);
+
+    if (value && index < 3) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  // Keyboard Navigation (Backspace & Arrows)
+  const handleOtpKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 3) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  // Clipboard Paste Support for 4-digit OTP
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData("text").trim();
+    if (!/^\d+$/.test(pastedData)) return;
+
+    const digits = pastedData.slice(0, 4).split("");
+    const newOtp = [...otp];
+
+    digits.forEach((digit, idx) => {
+      newOtp[idx] = digit;
+      if (inputRefs.current[idx]) {
+        inputRefs.current[idx]!.value = digit;
+      }
+    });
+
+    setOtp(newOtp);
+    const focusIndex = Math.min(digits.length, 3);
+    inputRefs.current[focusIndex]?.focus();
+  };
+
+  const isOtpComplete = otp.every((digit) => digit !== "");
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
 
     setIsLoading(true);
 
-    // Simulate API network request
     setTimeout(() => {
       setIsLoading(false);
       setIsSubmitted(true);
-      setResendCountdown(30); // 30s countdown for resend
+      setResendCountdown(30);
     }, 1200);
   };
 
@@ -51,6 +104,17 @@ export default function ForgotPasswordPage() {
       setIsLoading(false);
       setResendCountdown(30);
     }, 1000);
+  };
+
+  const handleVerifyOtp = () => {
+    if (!isOtpComplete) return;
+    setIsLoading(true);
+
+    // Simulate OTP Verification Request
+    setTimeout(() => {
+      setIsLoading(false);
+      alert(`OTP Verified Successfully: ${otp.join("")}`);
+    }, 1200);
   };
 
   return (
@@ -131,7 +195,7 @@ export default function ForgotPasswordPage() {
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
                   No worries! Enter the email address associated with your
-                  account and we’ll send you a password reset link.
+                  account and we’ll send you a password reset code.
                 </p>
               </div>
 
@@ -166,7 +230,7 @@ export default function ForgotPasswordPage() {
                     <RefreshCw className="w-5 h-5 animate-spin" />
                   ) : (
                     <>
-                      <span>Send Reset Link</span>
+                      <span>Send Reset Code</span>
                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </>
                   )}
@@ -185,22 +249,22 @@ export default function ForgotPasswordPage() {
               </div>
             </motion.div>
           ) : (
-            /* STEP 2: Email Sent Success Confirmation */
+            /* STEP 2: Enhanced 4-Digit OTP Verification */
             <motion.div
               key="success-message"
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.4, type: "spring", damping: 20 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.4, type: "spring", damping: 22 }}
               className="space-y-6 text-center py-2"
             >
               {/* Success Badge Icon */}
               <div className="relative inline-block">
                 <motion.div
                   initial={{ scale: 0 }}
-                  animate={{ scale: [0, 1.2, 1] }}
-                  transition={{ delay: 0.1, duration: 0.5 }}
-                  className="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto shadow-inner"
+                  animate={{ scale: [0, 1.25, 1] }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                  className="w-16 h-16 rounded-full bg-emerald-100/80 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto shadow-inner shadow-emerald-200/50"
                 >
                   <CheckCircle2 className="w-8 h-8" />
                 </motion.div>
@@ -211,7 +275,7 @@ export default function ForgotPasswordPage() {
                     repeat: Infinity,
                     ease: "linear",
                   }}
-                  className="absolute -top-1 -right-1 text-emerald-500"
+                  className="absolute -top-1 -right-1 text-emerald-500 drop-shadow-xs"
                 >
                   <Sparkles className="w-5 h-5 fill-emerald-100" />
                 </motion.span>
@@ -219,28 +283,81 @@ export default function ForgotPasswordPage() {
 
               {/* Success Message Header */}
               <div className="space-y-2">
-                <h2 className="text-2xl font-extrabold text-slate-900">
+                <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                   Check Your Email
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xs mx-auto">
-                  We sent a password reset link to <br />
-                  <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/60 inline-block mt-1">
+                  We sent a 4-digit code to <br />
+                  <span className="font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80 inline-block mt-1 shadow-2xs">
                     {email}
                   </span>
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="space-y-3 pt-2">
-                <a
-                  href="https://mail.google.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer "
+              {/* OTP Inputs & Action Area */}
+              <div className="space-y-5 pt-2">
+                {/* 4 Animated OTP Input Boxes */}
+                <motion.div
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    hidden: { opacity: 0, y: 10 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        staggerChildren: 0.08,
+                        delayChildren: 0.15,
+                      },
+                    },
+                  }}
+                  className="flex justify-center items-center gap-3 w-full"
                 >
-                  Open Email App
-                </a>
+                  {otp.map((digit, index) => (
+                    <motion.div
+                      key={index}
+                      variants={{
+                        hidden: { opacity: 0, y: 15, scale: 0.8 },
+                        visible: { opacity: 1, y: 0, scale: 1 },
+                      }}
+                    >
+                      <input
+                        ref={(el) => {
+                          inputRefs.current[index] = el;
+                        }}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                        onPaste={handleOtpPaste}
+                        className="w-12 h-14 sm:w-14 sm:h-16 text-center text-xl font-bold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-2xl outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 transition-all duration-200 shadow-2xs hover:border-slate-300"
+                      />
+                    </motion.div>
+                  ))}
+                </motion.div>
 
+                {/* Primary Action Button */}
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleVerifyOtp}
+                  disabled={!isOtpComplete || isLoading}
+                  className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 disabled:hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {isLoading ? (
+                    <RefreshCw className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <span>Verify Code</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </motion.button>
+
+                {/* Resend Action Button */}
                 <button
                   type="button"
                   onClick={handleResend}
@@ -248,20 +365,33 @@ export default function ForgotPasswordPage() {
                   className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isLoading ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
                   ) : resendCountdown > 0 ? (
-                    <span>Resend link in {resendCountdown}s</span>
+                    <span>
+                      Resend code in{" "}
+                      <strong className="text-slate-900">
+                        {resendCountdown}s
+                      </strong>
+                    </span>
                   ) : (
-                    <span>Didn't receive email? Click to resend</span>
+                    <span>
+                      Didn't receive email?{" "}
+                      <strong className="text-emerald-600 underline underline-offset-2">
+                        Click to resend
+                      </strong>
+                    </span>
                   )}
                 </button>
               </div>
 
-              {/* Return link */}
+              {/* Return Link */}
               <div className="pt-4 border-t border-slate-100">
                 <button
-                  onClick={() => setIsSubmitted(false)}
-                  className="text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  onClick={() => {
+                    setIsSubmitted(false);
+                    setOtp(["", "", "", ""]);
+                  }}
+                  className="text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Try another email address</span>
