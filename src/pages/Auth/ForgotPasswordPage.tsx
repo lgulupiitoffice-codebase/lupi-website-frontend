@@ -10,7 +10,7 @@ import {
   KeyRound,
   Sparkles,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -21,6 +21,7 @@ export default function ForgotPasswordPage() {
   // OTP State & Refs
   const [otp, setOtp] = useState<string[]>(["", "", "", ""]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const navigate = useNavigate();
 
   // Timer Effect
   useEffect(() => {
@@ -114,6 +115,7 @@ export default function ForgotPasswordPage() {
     setTimeout(() => {
       setIsLoading(false);
       alert(`OTP Verified Successfully: ${otp.join("")}`);
+      navigate("reset-password")
     }, 1200);
   };
 
