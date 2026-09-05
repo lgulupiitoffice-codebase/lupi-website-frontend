@@ -61,9 +61,7 @@ function App() {
           Component: AuthLayout,
           children: [
             { path: "/login", Component: LogIn },
-            { path: "/forgot", Component: ForgotPasswordPage },
-            { path: "/reset-password", Component: ResetPasswordPage },
-
+            { path: "/forgot-password", Component: ForgotPasswordPage },
           ],
         },
         {

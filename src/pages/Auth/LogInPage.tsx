@@ -152,7 +152,7 @@ export default function LoginPage() {
                 <span>Remember me</span>
               </label>
               <Link
-                to="/forgot"
+                to="/forgot-password"
                 className="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
               >
                 Forgot password?
