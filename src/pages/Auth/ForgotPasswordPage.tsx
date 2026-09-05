@@ -11,11 +11,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import type { AxiosError } from "axios";
+import { getOTP } from "@/axios/auth/getotp";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
 
   // OTP State & Refs
@@ -84,17 +87,38 @@ export default function ForgotPasswordPage() {
 
   const isOtpComplete = otp.every((digit) => digit !== "");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Handle Form Submission to Request OTP
+  const handleGetOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    try {
+      setIsLoading(true);
+      const response = await getOTP(email);
 
-    setIsLoading(true);
-
-    setTimeout(() => {
+      if (!response.otpSent) {
+        toast.error(
+          response.message || "Failed to send OTP. Please try again.",
+        );
+        return;
+      }
+      toast.success(response.message || "OTP sent successfully!");
+      setTimeout(() => {
+        setIsLoading(false);
+        setIsSuccess(true);
+        setResendCountdown(30);
+      }, 1200);
+    } catch (err: unknown) {
+      const error = err as AxiosError<{ message?: string }>;
+      toast.error(
+        error.response?.data.message ||
+          "An error occurred while sending the reset code.",
+      );
+    } finally {
       setIsLoading(false);
-      setIsSubmitted(true);
-      setResendCountdown(30);
-    }, 1200);
+    }
   };
 
   const handleResend = () => {
@@ -115,7 +139,7 @@ export default function ForgotPasswordPage() {
     setTimeout(() => {
       setIsLoading(false);
       alert(`OTP Verified Successfully: ${otp.join("")}`);
-      navigate("reset-password")
+      navigate("reset-password");
     }, 1200);
   };
 
@@ -177,7 +201,7 @@ export default function ForgotPasswordPage() {
 
         {/* Animated Form State Switcher */}
         <AnimatePresence mode="wait">
-          {!isSubmitted ? (
+          {!isSuccess ? (
             /* STEP 1: Request Reset Link Form */
             <motion.div
               key="request-form"
@@ -202,7 +226,7 @@ export default function ForgotPasswordPage() {
               </div>
 
               {/* Form Input */}
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleGetOTP} className="space-y-5">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
                     Email Address
@@ -390,7 +414,7 @@ export default function ForgotPasswordPage() {
               <div className="pt-4 border-t border-slate-100">
                 <button
                   onClick={() => {
-                    setIsSubmitted(false);
+                    setIsSuccess(false);
                     setOtp(["", "", "", ""]);
                   }}
                   className="text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
