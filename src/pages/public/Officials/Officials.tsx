@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Building2 } from "lucide-react";
 import Mayor from "@/assets/Official-Mayor.jpg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
@@ -7,6 +6,7 @@ import ViceMayorCard from "./component/ViceMayorCard";
 import CouncilorCard from "./component/CouncilorCard";
 import AchievementCard from "./component/AchievementCard";
 import MayorProfile from "./component/MayorProfile";
+import SectionHeader from "./component/SectionHeader";
 
 export default function Officials() {
   const animate = useInOutAnimation();
@@ -81,36 +81,7 @@ export default function Officials() {
         className="relative z-10 mx-auto w-full max-w-7xl flex flex-col items-center"
       >
         {/* ================= 1. SECTION HEADER ================= */}
-        <motion.div
-          variants={animate.itemVariants}
-          className="flex flex-col items-center text-center mb-16"
-        >
-          <motion.div
-            variants={animate.itemVariants}
-            className="inline-flex items-center gap-2 rounded-full lg:mt-5 md:mt-5 mt-10 border border-emerald-200 bg-emerald-100/80 px-4 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm backdrop-blur-md mb-3"
-          >
-            <Building2 className="h-4 w-4 text-emerald-600" />
-            <span>Municipal Administration</span>
-          </motion.div>
-
-          <motion.h2
-            variants={animate.itemVariants}
-            className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900"
-          >
-            Meet Our{" "}
-            <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-              Local Leadership
-            </span>
-          </motion.h2>
-
-          <motion.p
-            variants={animate.itemVariants}
-            className="mt-3 max-w-xl text-base text-slate-600 font-medium"
-          >
-            Dedicated leaders serving Lupi with integrity, commitment, and
-            vision.
-          </motion.p>
-        </motion.div>
+        <SectionHeader variants={animate.itemVariants} />
 
         {/* ================= 2. MAYOR SECTION & GALLERY ================= */}
         <div className="w-full mb-20">
