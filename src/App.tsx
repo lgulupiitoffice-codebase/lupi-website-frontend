@@ -10,7 +10,7 @@ import SangguniangBayan from "./pages/public/SangguniangBayan/SangguniangBayan";
 import PublicLayout from "./layout/PublicLayout";
 import AuthLayout from "./layout/AuthLayout";
 import LogIn from "@/pages/auth/LogInPage";
-import Employees from "./pages/Employees/Employees";
+import Employees from "./pages/public/Employees/Employees";
 import Projects from "@/pages/public/Projects/Projects";
 import Transparency from "./pages/public/Transparency/Transparency";
 import JobSection from "./pages/public/Job/JobSection";
