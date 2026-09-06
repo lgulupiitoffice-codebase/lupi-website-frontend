@@ -122,7 +122,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-
   //Handle Form Submission to Verify OTP
   const handleVerifyOtp = async () => {
     if (!isOtpComplete) return;
@@ -145,10 +144,9 @@ export default function ForgotPasswordPage() {
         response.message ||
           "OTP verified successfully! You can now reset your password.",
       );
-      setTimeout(() => {
-        setIsLoading(false);
-        setOtpVerified(true);
-      }, 1200);
+      localStorage.setItem("email", email);
+      setIsLoading(false);
+      setOtpVerified(true);
     } catch (err: unknown) {
       const error = err as AxiosError<{ message?: string }>;
       toast.error(

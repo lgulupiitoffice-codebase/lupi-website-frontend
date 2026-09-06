@@ -13,6 +13,10 @@ import {
   KeyRound,
   ArrowLeft,
 } from "lucide-react";
+import toast from "react-hot-toast";
+import type { AxiosError } from "axios";
+import { resetPassword } from "@/axios/auth/reset-password";
+import { Link } from "react-router-dom";
 
 export default function ResetPasswordForm() {
   const [password, setPassword] = useState("");
@@ -52,17 +56,40 @@ export default function ResetPasswordForm() {
 
   const strength = getStrengthProgress();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passedCount < 4 || !passwordsMatch) return;
+    if (passedCount < 4 || !passwordsMatch) {
+      toast.error("Invalid Password!");
+      return;
+    }
+    const email = localStorage.getItem("email");
+    if (!email) {
+      toast.error("Verified Email is required!");
+      return;
+    }
+    try {
+      setIsLoading(true);
+      const response = await resetPassword(email, confirmPassword);
 
-    setIsLoading(true);
-
-    // Simulate API reset call
-    setTimeout(() => {
+      if (!response.success) {
+        toast.error("An error occured while resetting your password!");
+        return;
+      }
+      toast.success(
+        response.message || "You successfully reset your Password!",
+      );
+      localStorage.removeItem("email");
       setIsLoading(false);
       setIsSuccess(true);
-    }, 1200);
+    } catch (err: unknown) {
+      const error = err as AxiosError<{ message?: string }>;
+      toast.error(
+        error.response?.data.message || "An error occured while submitting!",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+
   };
 
   return (
@@ -327,13 +354,13 @@ export default function ResetPasswordForm() {
 
               {/* Continue Action Button */}
               <div className="pt-2">
-                <a
-                  href="#login"
+                <Link
+                  to="/login"
                   className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-sm font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Proceed to Sign In</span>
                   <ArrowRight className="w-4 h-4" />
-                </a>
+                </Link>
               </div>
             </motion.div>
           )}

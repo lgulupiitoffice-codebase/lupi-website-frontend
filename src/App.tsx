@@ -28,7 +28,6 @@ import AdminProjects from "./pages/admin/Projects/AdminProjects";
 import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
 import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
 import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
-import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 
 function App() {
   const router = createBrowserRouter([
