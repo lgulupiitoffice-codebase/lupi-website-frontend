@@ -4,7 +4,7 @@ import AllAnnouncements from "./pages/public/Announcement/AllAnnouncement";
 import ComingSoon from "./components/ComingSoon";
 import RootLayout from "./layout/RootLayout";
 import Officials from "./pages/Officials/Officials";
-import Contact from "./pages/Contact/Contact";
+import Contact from "./pages/public/Contact/Contact";
 import About from "./pages/public/About/About";
 import SangguniangBayan from "./pages/public/SangguniangBayan/SangguniangBayan";
 import PublicLayout from "./layout/PublicLayout";
