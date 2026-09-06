@@ -2,7 +2,7 @@ import Home from "@/pages/public/Home/Home";
 import { useEffect, useState } from "react";
 import SplashScreen from "@/components/SplashScreen/SplashScreen";
 import Tourism from "./public/Tourism/Tourism2";
-import Weather from "./Weather/Weather";
+import Weather from "./public/Weather/Weather"
 import PublicFigure from "./public/PublicFigure/PublicFigure";
 
 export default function LupiWebsite() {
