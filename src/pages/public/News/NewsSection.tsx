@@ -10,11 +10,9 @@ import {
   FileText,
   ChevronRight,
   Newspaper,
-  Share2,
   X,
   User,
   Building2,
-  Check,
 } from "lucide-react";
 
 interface NewsItem {
@@ -42,7 +40,7 @@ const NEWS_DATA: NewsItem[] = [
       "The Department of Public Works and Highways (DPWH), in coordination with the Local Government Unit (LGU) of Lupi, Camarines Sur, announces ongoing road maintenance and structural reinforcement operations along critical sections of the Maharlika / Andaya Highway.",
       "Heavy machinery and engineering teams are actively rehabilitating box culverts and reinforcing slopes prone to erosion during heavy rainfall. To maintain public safety, continuous single-lane traffic schemes are being implemented in affected barangays.",
       "Motorists and commercial transport operators are advised to expect minor travel delays during peak hours (6:00 AM – 9:00 AM and 4:00 PM – 7:00 PM). LGU traffic enforcers and PNP officers are deployed 24/7 on-site to direct vehicle flow.",
-      "For urgent road emergencies or roadside assistance, please contact the Lupi Disaster Risk Reduction and Management Office (MDRRMO) hotline."
+      "For urgent road emergencies or roadside assistance, please contact the Lupi Disaster Risk Reduction and Management Office (MDRRMO) hotline.",
     ],
     category: "Advisory",
     date: "Sep 05, 2026",
@@ -62,7 +60,7 @@ const NEWS_DATA: NewsItem[] = [
     content: [
       "In observance of National Environmental Month, over 8,000 community volunteers, youth organizations, and LGU officials gathered at Barangay Sooc to participate in the 2026 Tree Planting Initiative across the Bicol Natural Park reserve.",
       "The activity targeted degraded forest boundaries, planting thousands of native hardwood seedlings including Narra, Molave, and White Lauan. The initiative aims to enhance local biodiversity and mitigate soil erosion across watersheds.",
-      "Mayor and local council members expressed gratitude to the DENR and local barangay councils for providing logistical support and ensuring post-planting monitoring programs."
+      "Mayor and local council members expressed gratitude to the DENR and local barangay councils for providing logistical support and ensuring post-planting monitoring programs.",
     ],
     category: "Community",
     date: "Aug 28, 2026",
@@ -80,7 +78,7 @@ const NEWS_DATA: NewsItem[] = [
     content: [
       "The Sangguniang Bayan of Lupi has officially passed Resolution No. 42-2026, granting comprehensive financial subsidies, organic fertilizer grants, and high-yield seed allocations to recognized local farming cooperatives.",
       "This ordinance is structured to cushion local agricultural workers against fluctuating market prices and climate uncertainties while promoting sustainable farming techniques.",
-      "Registration for beneficiary validation is currently ongoing across all barangay halls through the Municipal Agriculture Office (MAO)."
+      "Registration for beneficiary validation is currently ongoing across all barangay halls through the Municipal Agriculture Office (MAO).",
     ],
     category: "Government",
     date: "Aug 20, 2026",
@@ -98,7 +96,7 @@ const NEWS_DATA: NewsItem[] = [
     content: [
       "Construction for the Lupi Civic & Sports Multi-Purpose Gymnasium has officially entered Phase 2, focusing on the installation of structural steel roofing trusses and interior concrete stands.",
       "Once completed, the state-of-the-art complex will serve dual roles: hosting municipal sporting events and serving as a disaster-resilient evacuation facility capable of housing up to 1,200 individuals.",
-      "Completion for Phase 2 is targeted for late Q4 2026."
+      "Completion for Phase 2 is targeted for late Q4 2026.",
     ],
     category: "Infrastructure",
     date: "Aug 12, 2026",
@@ -122,7 +120,6 @@ export default function NewsSection() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedArticle, setSelectedArticle] = useState<NewsItem | null>(null);
-  const [copied, setCopied] = useState(false);
 
   // Lock body scroll when modal opens
   useEffect(() => {
@@ -145,14 +142,6 @@ export default function NewsSection() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const handleShare = (title: string) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   const filteredNews = NEWS_DATA.filter((item) => {
     const matchesCategory =
       selectedCategory === "All" || item.category === selectedCategory;
@@ -167,7 +156,6 @@ export default function NewsSection() {
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen font-sans relative">
       <div className="max-w-7xl mx-auto space-y-10">
-        
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-8">
           <div className="space-y-2">
@@ -180,7 +168,8 @@ export default function NewsSection() {
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl">
               Stay up-to-date with the latest public notices, LGU programs,
-              travel advisories, and community highlights in Lupi, Camarines Sur.
+              travel advisories, and community highlights in Lupi, Camarines
+              Sur.
             </p>
           </div>
 
@@ -209,10 +198,12 @@ export default function NewsSection() {
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Important Advisory
+                      <AlertTriangle className="w-3.5 h-3.5" /> Important
+                      Advisory
                     </span>
                     <span className="inline-flex items-center gap-1 text-slate-400 text-xs">
-                      <Pin className="w-3.5 h-3.5 text-emerald-400" /> Pinned Notice
+                      <Pin className="w-3.5 h-3.5 text-emerald-400" /> Pinned
+                      Notice
                     </span>
                   </div>
 
@@ -231,10 +222,12 @@ export default function NewsSection() {
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400">
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-emerald-400" /> {pinnedNews.date}
+                      <Calendar className="w-4 h-4 text-emerald-400" />{" "}
+                      {pinnedNews.date}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-emerald-400" /> {pinnedNews.readTime}
+                      <Clock className="w-4 h-4 text-emerald-400" />{" "}
+                      {pinnedNews.readTime}
                     </span>
                   </div>
 
@@ -347,14 +340,6 @@ export default function NewsSection() {
                         <span>Read Story</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
-
-                      <button
-                        onClick={() => handleShare(item.title)}
-                        title="Share story"
-                        className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Share2 className="w-4 h-4" />
-                      </button>
                     </div>
                   </div>
                 </article>
@@ -368,7 +353,8 @@ export default function NewsSection() {
                 No announcements found
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Try adjusting your search query or selecting a different category filter.
+                Try adjusting your search query or selecting a different
+                category filter.
               </p>
             </div>
           )}
@@ -419,11 +405,13 @@ export default function NewsSection() {
                     </span>
                     <div className="flex items-center gap-3 text-xs text-slate-200">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-emerald-400" /> {selectedArticle.date}
+                        <Calendar className="w-3.5 h-3.5 text-emerald-400" />{" "}
+                        {selectedArticle.date}
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-emerald-400" /> {selectedArticle.readTime}
+                        <Clock className="w-3.5 h-3.5 text-emerald-400" />{" "}
+                        {selectedArticle.readTime}
                       </span>
                     </div>
                   </div>
@@ -469,23 +457,6 @@ export default function NewsSection() {
                 {/* Modal Footer */}
                 <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-4 shrink-0">
                   <button
-                    onClick={() => handleShare(selectedArticle.title)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-2xs"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 text-emerald-600" />
-                        <span>Link Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Share2 className="w-4 h-4" />
-                        <span>Share Bulletin</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
                     onClick={() => setSelectedArticle(null)}
                     className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-md"
                   >
@@ -496,7 +467,6 @@ export default function NewsSection() {
             </div>
           )}
         </AnimatePresence>
-
       </div>
     </section>
   );
