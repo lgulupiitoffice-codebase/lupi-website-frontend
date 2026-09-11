@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import LupiWebsite from "./pages/LupiWebsite";
-import AllAnnouncements from "./pages/public/Announcement/AllAnnouncement";
+import AllAnnouncements from "./pages/public/Announcement/AllAnnouncement2";
 import ComingSoon from "./components/ComingSoon";
 import RootLayout from "./layout/RootLayout";
 import Officials from "./pages/public/Officials/Officials";
