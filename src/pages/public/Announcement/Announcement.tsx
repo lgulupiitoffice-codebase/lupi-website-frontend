@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Blood from "@/assets/events/blood.jpg";
 import BAdminton from "@/assets/events/badmintom.jpg";
@@ -21,6 +21,7 @@ import {
 import { Link } from "react-router-dom";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import AnnouncementCard from "./components/AnnouncementCard";
+import { getEvents, type Event } from "@/axios/events/event-api";
 
 export interface AnnouncementItem {
   id: number;
@@ -45,6 +46,12 @@ export interface AnnouncementItem {
 export default function Announcement() {
   const animate = useInOutAnimation();
 
+  const [events, setEvents] = useState<Event[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+
+
   // Selected date for event modal popup
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
@@ -60,67 +67,27 @@ export default function Announcement() {
   );
 
   // Announcements and Events Dataset
-  const announcements: AnnouncementItem[] = [
-    {
-      id: 1,
-      tag: "Event",
-      title: "Barangay Cluster Blood Donation",
-      dateKey: "2026-08-25",
-      contactPerson: "N/A",
-      contactNumber: "N/A",
-      dateDisplay: "August 25, 2026",
-      time: "8:00 AM - 12:00 PM",
-      location: "Barangay Casay Covered Court",
-      desc: "INVITING THE NEIGHBORING BARANGAYS: Barangay Haguimit • Sagrada • Del Carmen • Tible • Bagangan Sr. & Bagangan Jr. • San Pedro",
-      urgent: false,
-      isPinned: true,
-      pinnedNote:
-        "Bring a family member or friend along—let’s make this drive a success for Lupi!",
-      images: [Blood], // Pass single or multiple images as an array
-    },
-    {
-      id: 2,
-      tag: "Events",
-      title: "𝟭𝘀𝘁 𝗠𝗔𝗬𝗢𝗥 𝗧𝗢𝗣𝗜 𝗕𝗔𝗗𝗠𝗜𝗡𝗧𝗢𝗡 𝗧𝗢𝗨𝗥𝗡𝗔𝗠𝗘𝗡𝗧",
-      dateKey: "2026-09-17",
-      contactPerson: "Justine Kieth Llaneta",
-      contactNumber: "0912-690-7913",
-      dateDisplay: "September 17-18, 2026",
-      time: "9:00 AM - 3:00 PM",
-      location:
-        "Multi-Purpose Covered Court, LGU Compound, Poblacion, Lupi, Camarines Sur",
-      desc: `✅ Free registration 
-✅ Team Tie (every team must consist 4 players) 
-✅ Double elimination
-✅ Slot draw before matches
-👕 𝗗𝗥𝗘𝗦𝗦 𝗖𝗢𝗗𝗘
-Proper sports attire only (no sando or slippers)
-🏸 𝙇𝙞𝙢𝙞𝙩𝙚𝙙 𝙨𝙡𝙤𝙩𝙨 𝙤𝙣𝙡𝙮— 𝙧𝙚𝙜𝙞𝙨𝙩𝙚𝙧 𝙚𝙖𝙧𝙡𝙮!`,
-      urgent: false,
-      isPinned: true,
-      pinnedNote: `🏸 𝙊𝙉𝙇𝙔 20 𝙎𝙇𝙊𝙏𝙎 𝘼𝙑𝘼𝙄𝙇𝘼𝘽𝙇𝙀
-- 10 Slots reserved for the participating schools
-- 10 Slots open for other eligible Lupi players/teams`,
-      images: [BAdminton, Blood], // Example: multiple images added here
-    },
-    {
-      id: 3,
-      tag: "Event",
-      title: "TRICENTENNIAL FOOTBALL AND FUTSAL CUP' 2026",
-      contactPerson: "Gerald James Loyola & Glenn Leonardo",
-      contactNumber: "N/A",
-      dateKey: "2026-08-26",
-      dateDisplay: "Septempber 26-27, 2026",
-      time: "1:30 PM - 5:00 PM",
-      location: "Colacling National High School",
-      desc: "The Local Government Unit of Lupi in partnership of Central Bicol Regional Football Association through the effort of Lupi- Football Club invites you to participate and register for the upcoming TRICENTENNIAL 9-A-Side FOOTBALL AND FUTSAL CUP 2026 at Colacling National High School, Colacling Lupi, Camarines Sur.",
-      urgent: false,
-      isPinned: false,
-      pinnedNote:
-        "Open to all residents, business owners, and local transport operators.",
-      images: [Football],
-    },
-  ];
+ useEffect(() => {
+    const fetchAnnouncements = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await getEvents();
+
+        setEvents(response.data);
+      } catch (error) {
+        console.error("Failed to fetch announcements:", error);
+        setLoading(true);
+        setError("Failed to load announcements.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAnnouncements();
+  }, []);
+
 
   // Calendar Helper Logic
   const daysInMonth = new Date(
@@ -169,9 +136,9 @@ Proper sports attire only (no sando or slippers)
     return `${year}-${month}-${day}`;
   };
 
-  const activeEvents = announcements.filter(
-    (item) => item.dateKey === selectedDate,
-  );
+  const activeEvents = selectedDate
+    ? events.filter((item) => item.date[0] === selectedDate)
+    : [];
 
   const today = new Date();
   const isCurrentMonthShown =
@@ -183,6 +150,7 @@ Proper sports attire only (no sando or slippers)
     setActiveImgIndex(0);
     setSelectedDate(dateStr);
   };
+ 
 
   return (
     <section
@@ -323,11 +291,11 @@ Proper sports attire only (no sando or slippers)
                 {Array.from({ length: daysInMonth }).map((_, dayIndex) => {
                   const dayNum = dayIndex + 1;
                   const formattedDate = getFormattedDateKey(dayNum);
-                  const hasEvent = announcements.some(
-                    (a) => a.dateKey === formattedDate,
+                  const hasEvent = events.some(
+                    (a) => a.date.includes(formattedDate),
                   );
-                  const matchedEvent = announcements.find(
-                    (a) => a.dateKey === formattedDate,
+                  const matchedEvent = events.find(
+                    (a) => a.date.includes(formattedDate),
                   );
                   const isToday =
                     isCurrentMonthShown && dayNum === today.getDate();
@@ -344,10 +312,9 @@ Proper sports attire only (no sando or slippers)
                       }}
                       className={`cell-in relative h-14 sm:h-16 rounded-2xl flex flex-col items-center justify-between p-2 text-xs sm:text-sm font-bold transition-all duration-300 ${
                         hasEvent
-                          ? `bg-linear-to-br ${
-                              matchedEvent?.urgent
-                                ? "from-rose-500 to-rose-600 shadow-rose-600/20"
-                                : "from-emerald-600 to-teal-600 shadow-emerald-600/20"
+                          ? `bg-linear-to-br 
+                             
+                                from-emerald-600 to-teal-600 shadow-emerald-600/20
                             } text-white shadow-lg hover:scale-105 hover:shadow-xl cursor-pointer`
                           : "bg-slate-50/80 text-slate-700 hover:bg-slate-100/80 cursor-default"
                       } ${
@@ -365,7 +332,6 @@ Proper sports attire only (no sando or slippers)
                       {hasEvent && matchedEvent && (
                         <div className="w-full flex items-center justify-between gap-1 mt-auto">
                           <span className="hidden sm:inline-block truncate text-[10px] font-medium bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md">
-                            {matchedEvent.tag}
                           </span>
                           <span className="relative flex h-2 w-2 shrink-0">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75" />
@@ -402,7 +368,7 @@ Proper sports attire only (no sando or slippers)
               </div>
             </div>
             <span className="font-semibold text-slate-700">
-              {announcements.length} Total Events
+              {events.length} Total Events
             </span>
           </div>
         </motion.div>
@@ -432,21 +398,14 @@ Proper sports attire only (no sando or slippers)
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {announcements.map((item) => (
+            {events.map((item) => (
               <AnnouncementCard
-                key={item.id}
+                key={item._id}
                 variants={animate.itemVariants}
-                setSelectedDate={() => openModalForDate(item.dateKey)}
-                image={
-                  item.images && item.images.length > 0
-                    ? item.images[0]
-                    : item.image
-                }
+                setSelectedDate={() => openModalForDate(item.date[0])}
+                image={item.optimizedImageUrl ?? item.optimizedImageUrl ?? undefined}
                 title={item.title}
-                urgent={item.urgent}
-                tag={item.tag}
-                isPinned={item.isPinned}
-                dateDisplay={item.dateDisplay}
+                dateDisplay={item.date[0]}
                 desc={item.desc}
                 pinnedNote={item.pinnedNote}
               />
@@ -484,16 +443,16 @@ Proper sports attire only (no sando or slippers)
               {activeEvents.length > 0 ? (
                 activeEvents.map((event) => {
                   const eventImages =
-                    event.images && event.images.length > 0
-                      ? event.images
-                      : event.image
-                        ? [event.image]
+                    event.optimizedImageUrl && event.optimizedImageUrl.length > 0
+                      ? event.optimizedImageUrl
+                      : event.optimizedImageUrl
+                        ? [event.optimizedImageUrl]
                         : [];
 
                   const currentImg = eventImages[activeImgIndex] || "";
 
                   return (
-                    <div key={event.id} className="flex flex-col md:flex-row">
+                    <div key={event._id} className="flex flex-col md:flex-row">
                       {/* Image / Gallery Column */}
                       <div className="relative w-full md:w-2/5 shrink-0 bg-slate-900 flex flex-col justify-between overflow-hidden group">
                         <div className="relative w-full h-56 md:h-72 bg-slate-950 flex items-center justify-center">
@@ -551,47 +510,10 @@ Proper sports attire only (no sando or slippers)
                             </div>
                           )}
 
-                          <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-                            <span
-                              className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md shadow-xs ${
-                                event.urgent
-                                  ? "bg-rose-500 text-white"
-                                  : "bg-emerald-600 text-white"
-                              }`}
-                            >
-                              {event.tag}
-                            </span>
-                            {event.isPinned && (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white shadow-xs">
-                                <Pin className="w-3 h-3 fill-white" />
-                                Pinned
-                              </span>
-                            )}
-                          </div>
+                          
                         </div>
 
-                        {/* Thumbnail Bar for Multiple Images */}
-                        {eventImages.length > 1 && (
-                          <div className="p-2.5 bg-slate-900/90 flex items-center gap-2 overflow-x-auto border-t border-slate-800">
-                            {eventImages.map((imgUrl, idx) => (
-                              <button
-                                key={idx}
-                                onClick={() => setActiveImgIndex(idx)}
-                                className={`relative w-12 h-12 rounded-lg overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
-                                  activeImgIndex === idx
-                                    ? "border-emerald-500 scale-105"
-                                    : "border-transparent opacity-60 hover:opacity-100"
-                                }`}
-                              >
-                                <img
-                                  src={imgUrl}
-                                  alt={`Thumbnail ${idx + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                      
                       </div>
 
                       {/* Details column */}
@@ -604,7 +526,7 @@ Proper sports attire only (no sando or slippers)
                           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
                             <CalendarIcon className="w-4 h-4 text-emerald-600 shrink-0" />
                             <span className="font-semibold">
-                              {event.dateDisplay}
+                              {event.date}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
@@ -617,7 +539,7 @@ Proper sports attire only (no sando or slippers)
                           </div>
                           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
                             <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="truncate">{`${event.contactPerson} - ${event.contactNumber}`}</span>
+                            <span className="truncate">{`${event.contact.person} - ${event.contact.number}`}</span>
                           </div>
                         </div>
 

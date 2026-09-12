@@ -20,7 +20,7 @@ export default function AllAnnouncement2() {
         setAnnouncements(response.data);
       } catch (error) {
         console.error("Failed to fetch announcements:", error);
-
+        setLoading(true);
         setError("Failed to load announcements.");
       } finally {
         setLoading(false);
@@ -50,7 +50,7 @@ export default function AllAnnouncement2() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {announcements.map((data) =>
             loading ? (
-              <div className="w-full h-40 border rounded-2xl">
+              <div className="w-40 h-40 border bg-amber-300 rounded-2xl">
                 <h1>{error}</h1>
               </div>
             ) : (

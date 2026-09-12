@@ -18,9 +18,7 @@ type AnnouncementCardProps = {
   image?: string; // Kept for backward compatibility
   images?: string[]; // Array of image URLs for gallery support
   title: string;
-  urgent: boolean;
-  tag: string;
-  isPinned: boolean;
+
   dateDisplay: string;
   desc: string;
   pinnedNote?: string;
@@ -30,19 +28,12 @@ export default function AnnouncementCard({
   variants,
   setSelectedDate,
   image,
-  images = [],
   title,
-  urgent,
-  tag,
-  isPinned,
   dateDisplay,
   desc,
   pinnedNote,
 }: AnnouncementCardProps) {
   // Normalize images into a single unified array
-  const imageList = images.length > 0 ? images : image ? [image] : [];
-  const primaryImage = imageList[0] || "/placeholder.jpg";
-  const hasMultipleImages = imageList.length > 1;
 
   const [isImageOpen, setIsImageOpen] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -51,18 +42,6 @@ export default function AnnouncementCard({
     e.stopPropagation(); // Prevents triggering parent card onClick
     setActiveImageIdx(0);
     setIsImageOpen(true);
-  };
-
-  const handleNextImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveImageIdx((prev) => (prev + 1) % imageList.length);
-  };
-
-  const handlePrevImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveImageIdx(
-      (prev) => (prev - 1 + imageList.length) % imageList.length,
-    );
   };
 
   return (
@@ -80,7 +59,7 @@ export default function AnnouncementCard({
           className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-100 shrink-0 group/img"
         >
           <img
-            src={primaryImage}
+            src={image}
             alt={title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-110"
           />
@@ -91,36 +70,6 @@ export default function AnnouncementCard({
             <span className="p-2.5 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/30 shadow-lg">
               <Maximize2 className="w-5 h-5" />
             </span>
-          </div>
-
-          {/* Badges Overlay */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
-            <span
-              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs backdrop-blur-md ${
-                urgent
-                  ? "bg-rose-500/90 text-white border-rose-400"
-                  : "bg-emerald-600/90 text-white border-emerald-400"
-              }`}
-            >
-              {tag}
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              {/* Multiple Images Indicator Badge */}
-              {hasMultipleImages && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900/80 text-white border border-white/20 backdrop-blur-md shadow-xs">
-                  <Images className="w-3 h-3 text-emerald-400" />
-                  <span>+{imageList.length - 1}</span>
-                </span>
-              )}
-
-              {isPinned && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/90 text-white shadow-xs backdrop-blur-md">
-                  <Pin className="w-3 h-3 fill-white" />
-                  Pinned
-                </span>
-              )}
-            </div>
           </div>
 
           {/* Date Badge on Image */}
@@ -185,31 +134,10 @@ export default function AnnouncementCard({
                 <X className="w-5 h-5" />
               </button>
 
-              {/* Lightbox Navigation Buttons */}
-              {hasMultipleImages && (
-                <>
-                  <button
-                    onClick={handlePrevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="w-6 h-6" />
-                  </button>
-
-                  <button
-                    onClick={handleNextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="w-6 h-6" />
-                  </button>
-                </>
-              )}
-
               {/* Display Current Image */}
               <div className="relative max-w-full max-h-[75vh] flex items-center justify-center">
                 <img
-                  src={imageList[activeImageIdx]}
+                  src={image}
                   alt={`${title} - image ${activeImageIdx + 1}`}
                   className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-2xl"
                 />
@@ -220,34 +148,6 @@ export default function AnnouncementCard({
                 <p className="text-xs sm:text-sm font-medium text-slate-200 line-clamp-1">
                   {title}
                 </p>
-
-                {/* Multiple Images Thumbnail Indicator Bar */}
-                {hasMultipleImages && (
-                  <div className="flex items-center gap-2 mt-1 px-3 py-1.5 rounded-full bg-slate-900/80 border border-white/10 backdrop-blur-md">
-                    <span className="text-[11px] font-semibold text-slate-300 mr-1">
-                      {activeImageIdx + 1} / {imageList.length}
-                    </span>
-                    <div className="flex items-center gap-1.5 overflow-x-auto max-w-xs px-1">
-                      {imageList.map((imgUrl, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setActiveImageIdx(idx)}
-                          className={`relative h-7 w-10 rounded-md overflow-hidden border transition-all cursor-pointer ${
-                            activeImageIdx === idx
-                              ? "border-emerald-400 scale-110 shadow-md"
-                              : "border-transparent opacity-50 hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={imgUrl}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </motion.div>
           </motion.div>
