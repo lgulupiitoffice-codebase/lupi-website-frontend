@@ -6,9 +6,10 @@ export interface Event {
   date: string[];
   desc: string;
   contact: {
+    _id: string;
     person: string;
     number: string;
-  };
+  }[];
   time: string;
   location: string;
   pinnedNote: string;
@@ -39,6 +40,11 @@ export interface EventsResponse {
 
 export const getEvents = async (): Promise<EventsResponse> => {
   const response = await axiosInstance.get<EventsResponse>("/event");
+
+  return response.data;
+};
+export const getEventById = async (id: string): Promise<EventResponse> => {
+  const response = await axiosInstance.get<EventResponse>(`/event/${id}`);
 
   return response.data;
 };

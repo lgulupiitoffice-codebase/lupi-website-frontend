@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Blood from "@/assets/events/blood.jpg";
-import BAdminton from "@/assets/events/badmintom.jpg";
-import Football from "@/assets/events/football.jpg";
 
 import {
   Calendar as CalendarIcon,
@@ -11,17 +8,13 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  MapPin,
-  Clock,
-  Tag,
   Pin,
-  Phone,
-  Maximize2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import AnnouncementCard from "./components/AnnouncementCard";
-import { getEvents, type Event } from "@/axios/events/event-api";
+import { getEventById, getEvents, type Event } from "@/axios/events/event-api";
+import AnnouncementModal from "./components/AnnouncementModal";
 
 export interface AnnouncementItem {
   id: number;
@@ -47,10 +40,11 @@ export default function Announcement() {
   const animate = useInOutAnimation();
 
   const [events, setEvents] = useState<Event[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openEventModal, setOpenEventModal] = useState(false);
+  const [selectedEventID, setSelectedEventID] = useState("");
+  const [selectedEvent, setSelectedEvent] = useState<Event>();
 
   // Selected date for event modal popup
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -67,7 +61,7 @@ export default function Announcement() {
   );
 
   // Announcements and Events Dataset
- useEffect(() => {
+  useEffect(() => {
     const fetchAnnouncements = async () => {
       try {
         setLoading(true);
@@ -88,6 +82,26 @@ export default function Announcement() {
     fetchAnnouncements();
   }, []);
 
+  // Fetched selected event
+  useEffect(() => {
+    if (!selectedEventID) return;
+
+    const fetchSelectedEvent = async () => {
+      try {
+        setError(null);
+
+        const response = await getEventById(selectedEventID);
+
+        setSelectedEvent(response.data);
+        setOpenEventModal(true);
+      } catch (error) {
+        console.error("Failed to fetch selected event:", error);
+        setError("Failed to load event details.");
+      }
+    };
+
+    fetchSelectedEvent();
+  }, [selectedEventID]);
 
   // Calendar Helper Logic
   const daysInMonth = new Date(
@@ -136,21 +150,48 @@ export default function Announcement() {
     return `${year}-${month}-${day}`;
   };
 
-  const activeEvents = selectedDate
-    ? events.filter((item) => item.date[0] === selectedDate)
-    : [];
-
   const today = new Date();
   const isCurrentMonthShown =
     today.getFullYear() === currentDate.getFullYear() &&
     today.getMonth() === currentDate.getMonth();
   const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
 
-  const openModalForDate = (dateStr: string) => {
-    setActiveImgIndex(0);
-    setSelectedDate(dateStr);
+  // Close Modal
+  const handleCloseEventModal = () => {
+    setOpenEventModal(false);
+    setSelectedEvent(undefined);
+    setSelectedEventID("");
   };
- 
+
+  // Format Date
+  const formatEventDate = (date: string) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const normalizeDate = (date: string) => {
+    return date.split("T")[0];
+  };
+
+  const openModalForDate = (date: string) => {
+    const event = events.find((event) =>
+      event.date.some((eventDate) => normalizeDate(eventDate) === date),
+    );
+
+    if (!event) return;
+
+    setSelectedDate(date);
+    setSelectedEventID(event._id);
+  };
+
+  const activeEvents = selectedDate
+    ? events.filter((event) =>
+        event.date.some((date) => normalizeDate(date) === selectedDate),
+      )
+    : [];
 
   return (
     <section
@@ -291,12 +332,15 @@ export default function Announcement() {
                 {Array.from({ length: daysInMonth }).map((_, dayIndex) => {
                   const dayNum = dayIndex + 1;
                   const formattedDate = getFormattedDateKey(dayNum);
-                  const hasEvent = events.some(
-                    (a) => a.date.includes(formattedDate),
+                  const dayEvents = events.filter((event) =>
+                    event.date.some(
+                      (date) => normalizeDate(date) === formattedDate,
+                    ),
                   );
-                  const matchedEvent = events.find(
-                    (a) => a.date.includes(formattedDate),
-                  );
+
+                  const hasEvent = dayEvents.length > 0;
+                  const matchedEvent = dayEvents[0];
+
                   const isToday =
                     isCurrentMonthShown && dayNum === today.getDate();
 
@@ -331,8 +375,7 @@ export default function Announcement() {
 
                       {hasEvent && matchedEvent && (
                         <div className="w-full flex items-center justify-between gap-1 mt-auto">
-                          <span className="hidden sm:inline-block truncate text-[10px] font-medium bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md">
-                          </span>
+                          <span className="hidden sm:inline-block truncate text-[10px] font-medium bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md"></span>
                           <span className="relative flex h-2 w-2 shrink-0">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75" />
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
@@ -400,12 +443,15 @@ export default function Announcement() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((item) => (
               <AnnouncementCard
+                openEventModal={() => {
+                  setSelectedEventID(item._id);
+                }}
                 key={item._id}
-                variants={animate.itemVariants}
-                setSelectedDate={() => openModalForDate(item.date[0])}
-                image={item.optimizedImageUrl ?? item.optimizedImageUrl ?? undefined}
+                image={
+                  item.optimizedImageUrl ?? item.optimizedImageUrl ?? undefined
+                }
                 title={item.title}
-                dateDisplay={item.date[0]}
+                dateDisplay={formatEventDate(item.date[0])}
                 desc={item.desc}
                 pinnedNote={item.pinnedNote}
               />
@@ -415,178 +461,14 @@ export default function Announcement() {
       </motion.div>
 
       {/* ================= 3. POPUP MODAL FOR EVENT DETAILS ================= */}
-      <AnimatePresence>
-        {selectedDate && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedDate(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 10 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 10 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl rounded-3xl bg-white shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto"
-            >
-              {/* Close Button */}
-              <button
-                onClick={() => setSelectedDate(null)}
-                className="absolute top-4 right-4 z-20 p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-white/80 bg-white/60 backdrop-blur-sm transition-colors cursor-pointer"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {activeEvents.length > 0 ? (
-                activeEvents.map((event) => {
-                  const eventImages =
-                    event.optimizedImageUrl && event.optimizedImageUrl.length > 0
-                      ? event.optimizedImageUrl
-                      : event.optimizedImageUrl
-                        ? [event.optimizedImageUrl]
-                        : [];
-
-                  const currentImg = eventImages[activeImgIndex] || "";
-
-                  return (
-                    <div key={event._id} className="flex flex-col md:flex-row">
-                      {/* Image / Gallery Column */}
-                      <div className="relative w-full md:w-2/5 shrink-0 bg-slate-900 flex flex-col justify-between overflow-hidden group">
-                        <div className="relative w-full h-56 md:h-72 bg-slate-950 flex items-center justify-center">
-                          {eventImages.length > 0 ? (
-                            <>
-                              <img
-                                src={currentImg}
-                                alt={event.title}
-                                onClick={() => setLightboxImage(currentImg)}
-                                className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
-                              />
-
-                              {/* Click-to-Expand Overlay Hint */}
-                              <button
-                                onClick={() => setLightboxImage(currentImg)}
-                                className="absolute bottom-3 right-3 p-2 bg-slate-900/60 hover:bg-slate-900/90 text-white rounded-xl backdrop-blur-xs transition-colors cursor-pointer"
-                                title="Click to view full image"
-                              >
-                                <Maximize2 className="w-4 h-4" />
-                              </button>
-
-                              {/* Multi-Image Prev/Next Controls */}
-                              {eventImages.length > 1 && (
-                                <>
-                                  <button
-                                    onClick={() =>
-                                      setActiveImgIndex((prev) =>
-                                        prev === 0
-                                          ? eventImages.length - 1
-                                          : prev - 1,
-                                      )
-                                    }
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/60 text-white hover:bg-slate-900/90 transition-all cursor-pointer"
-                                  >
-                                    <ChevronLeft className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    onClick={() =>
-                                      setActiveImgIndex((prev) =>
-                                        prev === eventImages.length - 1
-                                          ? 0
-                                          : prev + 1,
-                                      )
-                                    }
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-900/60 text-white hover:bg-slate-900/90 transition-all cursor-pointer"
-                                  >
-                                    <ChevronRight className="w-4 h-4" />
-                                  </button>
-                                </>
-                              )}
-                            </>
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-slate-200 text-slate-400">
-                              <Tag className="w-12 h-12" />
-                            </div>
-                          )}
-
-                          
-                        </div>
-
-                      
-                      </div>
-
-                      {/* Details column */}
-                      <div className="flex-1 p-6 sm:p-8 space-y-5">
-                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pr-8">
-                          {event.title}
-                        </h3>
-
-                        <div className="grid grid-cols-1 gap-2.5">
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                            <CalendarIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="font-semibold">
-                              {event.date}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                            <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span>{event.time}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                            <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="truncate">{event.location}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2">
-                            <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="truncate">{`${event.contact.person} - ${event.contact.number}`}</span>
-                          </div>
-                        </div>
-
-                        {event.pinnedNote && (
-                          <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-                            <Pin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 fill-amber-600" />
-                            <div>
-                              <p className="font-bold mb-0.5">Pinned Note:</p>
-                              <p className="whitespace-pre-line">
-                                {event.pinnedNote}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-
-                        <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                          {event.desc}
-                        </p>
-
-                        <div className="pt-2">
-                          <button
-                            onClick={() => setSelectedDate(null)}
-                            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-lg shadow-emerald-600/25 cursor-pointer"
-                          >
-                            Close & Continue
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="text-center py-12 px-6 space-y-3">
-                  <Tag className="w-10 h-10 text-slate-300 mx-auto" />
-                  <h4 className="text-lg font-bold text-slate-800">
-                    No Scheduled Events
-                  </h4>
-                  <p className="text-sm text-slate-500">
-                    There are no public announcements or events scheduled for
-                    this date.
-                  </p>
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
+      <div>
+        {openEventModal && selectedEvent && (
+          <AnnouncementModal
+            event={selectedEvent}
+            closeEventModal={handleCloseEventModal}
+          />
         )}
-      </AnimatePresence>
+      </div>
 
       {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
       <AnimatePresence>
