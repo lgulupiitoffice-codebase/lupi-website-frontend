@@ -38,7 +38,8 @@ export interface AnnouncementItem {
 
 export default function Announcement() {
   const animate = useInOutAnimation();
-
+  const [selectedEvents, setSelectedEvents] = useState<Event[]>([]);
+  const [openEventListModal, setOpenEventListModal] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -161,6 +162,12 @@ export default function Announcement() {
     setOpenEventModal(false);
     setSelectedEvent(undefined);
     setSelectedEventID("");
+    setSelectedDate(null);
+  };
+  const handleCloseEventListModal = () => {
+    setOpenEventListModal(false);
+    setSelectedEvents([]);
+    setSelectedDate(null);
   };
 
   // Format Date
@@ -177,21 +184,24 @@ export default function Announcement() {
   };
 
   const openModalForDate = (date: string) => {
-    const event = events.find((event) =>
+    const matchedEvents = events.filter((event) =>
       event.date.some((eventDate) => normalizeDate(eventDate) === date),
     );
 
-    if (!event) return;
+    if (matchedEvents.length === 0) return;
 
     setSelectedDate(date);
-    setSelectedEventID(event._id);
-  };
 
-  const activeEvents = selectedDate
-    ? events.filter((event) =>
-        event.date.some((date) => normalizeDate(date) === selectedDate),
-      )
-    : [];
+    // One event only → directly open details
+    if (matchedEvents.length === 1) {
+      setSelectedEventID(matchedEvents[0]._id);
+      return;
+    }
+
+    // Multiple events → show event list
+    setSelectedEvents(matchedEvents);
+    setOpenEventListModal(true);
+  };
 
   return (
     <section
@@ -332,14 +342,14 @@ export default function Announcement() {
                 {Array.from({ length: daysInMonth }).map((_, dayIndex) => {
                   const dayNum = dayIndex + 1;
                   const formattedDate = getFormattedDateKey(dayNum);
+
                   const dayEvents = events.filter((event) =>
                     event.date.some(
-                      (date) => normalizeDate(date) === formattedDate,
+                      (eventDate) => normalizeDate(eventDate) === formattedDate,
                     ),
                   );
 
                   const hasEvent = dayEvents.length > 0;
-                  const matchedEvent = dayEvents[0];
 
                   const isToday =
                     isCurrentMonthShown && dayNum === today.getDate();
@@ -373,9 +383,13 @@ export default function Announcement() {
                         {dayNum}
                       </span>
 
-                      {hasEvent && matchedEvent && (
+                      {hasEvent && (
                         <div className="w-full flex items-center justify-between gap-1 mt-auto">
-                          <span className="hidden sm:inline-block truncate text-[10px] font-medium bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md"></span>
+                          <span className="hidden sm:inline-block truncate text-[10px] font-medium bg-white/20 backdrop-blur-xs px-1.5 py-0.5 rounded-md">
+                            {dayEvents.length}{" "}
+                            {dayEvents.length === 1 ? "Event" : "Events"}
+                          </span>
+
                           <span className="relative flex h-2 w-2 shrink-0">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75" />
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
@@ -447,9 +461,7 @@ export default function Announcement() {
                   setSelectedEventID(item._id);
                 }}
                 key={item._id}
-                image={
-                  item.optimizedImageUrl ?? item.optimizedImageUrl ?? undefined
-                }
+                image={item.imageUrl ?? item.optimizedImageUrl ?? undefined}
                 title={item.title}
                 dateDisplay={formatEventDate(item.date[0])}
                 desc={item.desc}
@@ -459,6 +471,117 @@ export default function Announcement() {
           </div>
         </div>
       </motion.div>
+      {/* ================= 3. POPUP MODAL FOR EVENT LIST ================= */}
+
+      <AnimatePresence>
+        {openEventListModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={handleCloseEventListModal}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg max-h-[85vh] overflow-hidden bg-white rounded-3xl shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-slate-100">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
+                    Events
+                  </p>
+
+                  <h3 className="text-xl font-black text-slate-900">
+                    {selectedDate
+                      ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString(
+                          "en-US",
+                          {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          },
+                        )
+                      : "Selected Date"}
+                  </h3>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    {selectedEvents.length}{" "}
+                    {selectedEvents.length === 1 ? "event" : "events"} scheduled
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setOpenEventListModal(false)}
+                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                  aria-label="Close event list"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Event List */}
+              <div className="p-5 overflow-y-auto max-h-[65vh] space-y-3">
+                {selectedEvents.map((event) => (
+                  <button
+                    key={event._id}
+                    onClick={() => {
+                      setOpenEventListModal(false);
+                      setSelectedEventID(event._id);
+                    }}
+                    className="w-full text-left group p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-start gap-4">
+                      {/* Image */}
+                      <div className="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-slate-100">
+                        {event.optimizedImageUrl || event.imageUrl ? (
+                          <img
+                            src={
+                              event.optimizedImageUrl ?? event.imageUrl ?? ""
+                            }
+                            alt={event.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <CalendarIcon className="w-6 h-6 text-slate-400" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Details */}
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-bold text-sm sm:text-base text-slate-900 line-clamp-2 group-hover:text-emerald-700 transition-colors">
+                          {event.title}
+                        </h4>
+
+                        {event.time && (
+                          <p className="mt-1 text-xs text-slate-500">
+                            {event.time}
+                          </p>
+                        )}
+
+                        {event.location && (
+                          <p className="mt-1 text-xs text-slate-500 truncate">
+                            {event.location}
+                          </p>
+                        )}
+                      </div>
+
+                      <ArrowRight className="w-4 h-4 shrink-0 mt-1 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ================= 3. POPUP MODAL FOR EVENT DETAILS ================= */}
       <div>
