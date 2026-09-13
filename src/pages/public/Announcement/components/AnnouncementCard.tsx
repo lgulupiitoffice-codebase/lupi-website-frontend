@@ -1,15 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  CalendarIcon,
-  FileText,
-  Pin,
-  Maximize2,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Images,
-} from "lucide-react";
+import { ArrowRight, CalendarIcon, FileText, Maximize2, X } from "lucide-react";
 import { type Variants, motion, AnimatePresence } from "framer-motion";
 
 type AnnouncementCardProps = {
@@ -21,7 +11,6 @@ type AnnouncementCardProps = {
   dateDisplay: string;
   desc: string;
   pinnedNote?: string;
-  
 };
 
 export default function AnnouncementCard({
@@ -46,9 +35,7 @@ export default function AnnouncementCard({
   return (
     <>
       {/* Main Announcement Card */}
-      <div
-        className="group relative flex flex-col justify-between min-h-95 sm:h-full rounded-3xl bg-white shadow-lg shadow-slate-200/50 border border-slate-200/80 hover:shadow-2xl hover:border-emerald-300 transition-all duration-300 cursor-pointer overflow-hidden"
-      >
+      <div className="group relative flex flex-col justify-between min-h-95 sm:h-full rounded-3xl bg-white shadow-lg shadow-slate-200/50 border border-slate-200/80 hover:shadow-2xl hover:border-emerald-300 transition-all duration-300 cursor-pointer overflow-hidden">
         {/* Image Header */}
         <div
           onClick={handleImageClick}
@@ -96,7 +83,10 @@ export default function AnnouncementCard({
           </div>
 
           {/* Card Footer Action */}
-          <div onClick={openEventModal} className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-600 group-hover:text-emerald-700">
+          <div
+            onClick={openEventModal}
+            className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-600 group-hover:text-emerald-700"
+          >
             <span>View Details</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </div>

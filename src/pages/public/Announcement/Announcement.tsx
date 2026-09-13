@@ -50,9 +50,6 @@ export default function Announcement() {
   // Selected date for event modal popup
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  // Active image index per modal view
-  const [activeImgIndex, setActiveImgIndex] = useState<number>(0);
-
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
