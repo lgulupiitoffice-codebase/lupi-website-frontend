@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { loginApi } from "@/axios/auth/auth-api";
 import axios from "axios";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -13,34 +14,34 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
+  const { setAuth } = useAuth();
 
- const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  try {
-    const response = await loginApi({
-      email,
-      password,
-    });
+    try {
+      const response = await loginApi({
+        email,
+        password,
+      });
 
-    if (response.success) {
-      toast.success(response.message);
+      if (response.success) {
+        setAuth(response.data.accessToken, response.data.user);
 
-      console.log("Logged in user:", response.data.user);
-      console.log("Access token:", response.data.accessToken);
+        toast.success(response.message);
 
-      navigate("/admin-dashboard");
+        navigate("/admin-dashboard");
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message || "Login failed. Please try again.",
+        );
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
     }
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      toast.error(
-        error.response?.data?.message || "Login failed. Please try again.",
-      );
-    } else {
-      toast.error("Something went wrong. Please try again.");
-    }
-  }
-};
+  };
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center relative bg-slate-50 p-4 sm:p-6 lg:p-8">
