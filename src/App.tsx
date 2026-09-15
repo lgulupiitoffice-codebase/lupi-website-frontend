@@ -28,6 +28,7 @@ import AdminProjects from "./pages/admin/Projects/AdminProjects";
 import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
 import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
 import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
+import ProtectedRoute from "./components/Auth/ProtectedRoute";
 
 function App() {
   const router = createBrowserRouter([
@@ -64,31 +65,36 @@ function App() {
           ],
         },
         {
-          Component: AdminLayout,
+          Component: ProtectedRoute,
           children: [
             {
-              path: "/admin-dashboard",
-              Component: DashboardPage,
-            },
-            {
-              path: "/admin-announcement",
-              Component: AdminAnnouncement,
-            },
-            {
-              path: "/admin-projects",
-              Component: AdminProjects,
-            },
-            {
-              path: "/admin-barangay",
-              Component: AdminBarangay,
-            },
-            {
-              path: "/admin-sanggunian",
-              Component: AdminSanggunian,
-            },
-            {
-              path: "/admin-employees",
-              Component: AdminEmployees,
+              Component: AdminLayout,
+              children: [
+                {
+                  path: "/admin-dashboard",
+                  Component: DashboardPage,
+                },
+                {
+                  path: "/admin-announcement",
+                  Component: AdminAnnouncement,
+                },
+                {
+                  path: "/admin-projects",
+                  Component: AdminProjects,
+                },
+                {
+                  path: "/admin-barangay",
+                  Component: AdminBarangay,
+                },
+                {
+                  path: "/admin-sanggunian",
+                  Component: AdminSanggunian,
+                },
+                {
+                  path: "/admin-employees",
+                  Component: AdminEmployees,
+                },
+              ],
             },
           ],
         },
