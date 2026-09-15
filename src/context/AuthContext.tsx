@@ -5,6 +5,11 @@ import {
   type ReactNode,
 } from "react";
 
+import {
+  setAccessToken as saveAccessToken,
+  clearAccessToken,
+} from "@/auth/token-store";
+
 export type UserRole = "admin" | "staff" | "user";
 
 export interface AuthUser {
@@ -31,15 +36,19 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [accessToken, setAccessTokenState] = useState<string | null>(null);
 
   const setAuth = (token: string, authenticatedUser: AuthUser) => {
-    setAccessToken(token);
+    saveAccessToken(token);
+
+    setAccessTokenState(token);
     setUser(authenticatedUser);
   };
 
   const clearAuth = () => {
-    setAccessToken(null);
+    clearAccessToken();
+
+    setAccessTokenState(null);
     setUser(null);
   };
 
