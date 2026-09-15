@@ -67,101 +67,95 @@ export default function Announcement() {
 
   // Announcements and Events Dataset
 
-useEffect(() => {
-  let isMounted = true;
+  useEffect(() => {
+    let isMounted = true;
 
-  const loadEvents = async () => {
-    try {
-      setError(null);
+    const loadEvents = async () => {
+      try {
+        setError(null);
 
-      /*
-       * =====================================================
-       * 1. READ CACHE FIRST
-       * =====================================================
-       */
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
 
-      const cachedEvents = getCachedEvents();
+        const cachedEvents = getCachedEvents();
 
-      if (cachedEvents && isMounted) {
-        // Show cached events immediately
-        setEvents(cachedEvents);
+        if (cachedEvents && isMounted) {
+          // Show cached events immediately
+          setEvents(cachedEvents);
 
-        // No loading spinner when cache exists
-        setLoading(false);
-      } else if (isMounted) {
-        // No cache → show initial loading state
-        setLoading(true);
-      }
-
-      /*
-       * =====================================================
-       * 2. DETERMINE IF REVALIDATION IS NEEDED
-       * =====================================================
-       */
-
-      const shouldRevalidate =
-        !cachedEvents || isEventsCacheStale();
-
-      if (!shouldRevalidate) {
-        setLoading(false);
-        return;
-      }
-
-      /*
-       * =====================================================
-       * 3. REVALIDATE FROM BACKEND
-       * =====================================================
-       */
-
-      const response = await fetchFreshEvents();
-
-      if (!isMounted) return;
-
-      /*
-       * Only update UI if fresh data is different.
-       *
-       * This avoids unnecessary React re-renders.
-       */
-      setEvents((currentEvents) => {
-        const currentData = JSON.stringify(currentEvents);
-        const freshData = JSON.stringify(response.data);
-
-        if (currentData === freshData) {
-          return currentEvents;
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
         }
 
-        return response.data;
-      });
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
 
-      setError(null);
-    } catch (error) {
-      console.error(
-        "Failed to load announcements:",
-        error,
-      );
+        const shouldRevalidate = !cachedEvents || isEventsCacheStale();
 
-      /*
-       * If cache exists, keep showing it.
-       * Only show an error when there is no cached data.
-       */
-      if (!getCachedEvents && isMounted) {
-        setError("Failed to load announcements.");
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshEvents();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setEvents((currentEvents) => {
+          const currentData = JSON.stringify(currentEvents);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentEvents;
+          }
+
+          return response.data;
+        });
+
+        setError(null);
+      } catch (error) {
+        console.error("Failed to load announcements:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedEvents && isMounted) {
+          setError("Failed to load announcements.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
-    }
-  };
+    };
 
-  loadEvents();
+    loadEvents();
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
-
-
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Fetched selected event
   useEffect(() => {
@@ -326,12 +320,12 @@ useEffect(() => {
         >
           <div className="inline-flex mt-5 items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wide mb-3">
             <Bell className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-            <span>Public Updates & Events</span>
+            <span>Public Events</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-            Latest Announcements &{" "}
+            Latest Events &{" "}
             <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-              Municipal Calendar
+              Municipal's Event Calendar
             </span>
           </h2>
           <p className="mt-2 text-sm sm:text-base text-slate-600">
@@ -541,7 +535,7 @@ useEffect(() => {
                   setSelectedEventID(item._id);
                 }}
                 key={item._id}
-                image={ item.optimizedImageUrl ?? item.imageUrl ??  undefined}
+                image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
                 title={item.title}
                 dateDisplay={formatEventDate(item.date[0])}
                 desc={item.desc}
