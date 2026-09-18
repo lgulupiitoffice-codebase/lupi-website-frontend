@@ -5,23 +5,17 @@ import {
   Calendar as CalendarIcon,
   ArrowRight,
   Bell,
-  ChevronLeft,
-  ChevronRight,
   X,
-  Pin,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import AnnouncementCard from "../../public/Announcement/components/AnnouncementCard";
 import {
   fetchFreshEvents,
   getCachedEvents,
-  getEvents,
   isEventsCacheStale,
   getEventById,
   type Event,
 } from "@/axios/events/event-api";
-import AnnouncementModal from "../../public/Announcement/components/AnnouncementModal";
 import { IoAdd } from "react-icons/io5";
 import EditModal from "./components/EditModal";
 

@@ -1,10 +1,8 @@
-import axios, {
-  type AxiosError,
-  type InternalAxiosRequestConfig,
-} from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { getAccessToken, setAccessToken } from "@/auth/token-store";
 import { refreshAccessToken } from "@/axios/auth/refresh-api";
+import { emitAuthEvent } from "@/auth/auth-event";
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -62,6 +60,8 @@ axiosInstance.interceptors.response.use(
 
       return axiosInstance(originalRequest);
     } catch (refreshError) {
+      emitAuthEvent("unauthorized");
+
       return Promise.reject(refreshError);
     }
   },

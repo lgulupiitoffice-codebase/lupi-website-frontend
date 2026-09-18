@@ -5,7 +5,7 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
-
+import { subscribeToAuthEvent } from "@/auth/auth-event";
 import {
   setAccessToken as saveAccessToken,
   clearAccessToken,
@@ -50,6 +50,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(authenticatedUser);
   };
 
+   useEffect(() => {
+    const unsubscribe = subscribeToAuthEvent(() => {
+      clearAuth();
+    });
+
+    return unsubscribe;
+  }, []);
+
   const clearAuth = () => {
     clearAccessToken();
 
@@ -80,6 +88,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     restoreSession();
   }, []);
+
+ 
 
   return (
     <AuthContext.Provider
