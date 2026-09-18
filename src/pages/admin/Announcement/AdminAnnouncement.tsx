@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import {
-  Calendar as CalendarIcon,
-  ArrowRight,
-  Bell,
-  X,
-} from "lucide-react";
+import { Calendar as CalendarIcon, ArrowRight, Bell, X } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import AnnouncementCard from "../../public/Announcement/components/AnnouncementCard";
 import {
@@ -174,31 +169,12 @@ export default function Announcement() {
     fetchSelectedEvent();
   }, [selectedEventID]);
 
-  // Calendar Helper Logic
-  const daysInMonth = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth() + 1,
-    0,
-  ).getDate();
-
-  const firstDayOfMonth = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth(),
-    1,
-  ).getDay();
-
   const getFormattedDateKey = (dayNumber: number) => {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0");
     const day = String(dayNumber).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
-
-  const today = new Date();
-  const isCurrentMonthShown =
-    today.getFullYear() === currentDate.getFullYear() &&
-    today.getMonth() === currentDate.getMonth();
-  const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
 
   // Close Modal
   const handleCloseEventModal = () => {
@@ -220,30 +196,6 @@ export default function Announcement() {
       day: "numeric",
       year: "numeric",
     });
-  };
-
-  const normalizeDate = (date: string) => {
-    return date.split("T")[0];
-  };
-
-  const openModalForDate = (date: string) => {
-    const matchedEvents = events.filter((event) =>
-      event.date.some((eventDate) => normalizeDate(eventDate) === date),
-    );
-
-    if (matchedEvents.length === 0) return;
-
-    setSelectedDate(date);
-
-    // One event only → directly open details
-    if (matchedEvents.length === 1) {
-      setSelectedEventID(matchedEvents[0]._id);
-      return;
-    }
-
-    // Multiple events → show event list
-    setSelectedEvents(matchedEvents);
-    setOpenEventListModal(true);
   };
 
   return (
@@ -325,19 +277,23 @@ export default function Announcement() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {events.map((item) => (
-              <AnnouncementCard
-                openEventModal={() => {
-                  setSelectedEventID(item._id);
-                }}
-                key={item._id}
-                image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
-                title={item.title}
-                dateDisplay={formatEventDate(item.date[0])}
-                desc={item.desc}
-                pinnedNote={item.pinnedNote}
-              />
-            ))}
+            {events.map((item) =>
+              loading ? (
+                <div className="w-full h-30 rounded-2xl bg-amber-100"></div>
+              ) : (
+                <AnnouncementCard
+                  openEventModal={() => {
+                    setSelectedEventID(item._id);
+                  }}
+                  key={item._id}
+                  image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
+                  title={item.title}
+                  dateDisplay={formatEventDate(item.date[0])}
+                  desc={item.desc}
+                  pinnedNote={item.pinnedNote}
+                />
+              ),
+            )}
           </div>
         </div>
       </motion.div>
