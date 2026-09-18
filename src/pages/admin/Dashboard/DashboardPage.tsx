@@ -151,7 +151,7 @@ export default function DashboardPage() {
       {/* Hero Banner with Emergency Hotlines */}
       <motion.div
         variants={animate.itemVariants}
-        className="w-full relative rounded-3xl overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-850 to-teal-900 shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
+        className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
       >
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -224,7 +224,7 @@ export default function DashboardPage() {
           <motion.div
             variants={animate.itemVariants}
             key={idx}
-            className="group relative rounded-2xl bg-white border border-slate-200/80 hover:border-emerald-300 p-5 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between h-44"
+            className="group relative rounded-2xl  bg-white border border-slate-200/80 hover:border-emerald-300 p-5 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between h-44"
           >
             {/* Top row with icon & status badge */}
             <div className="flex items-center justify-between">

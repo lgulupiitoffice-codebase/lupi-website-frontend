@@ -12,6 +12,7 @@ import {
 } from "@/auth/token-store";
 import { refreshAccessToken } from "@/axios/auth/refresh-api";
 import { getMeApi } from "@/axios/auth/me-api";
+import { logoutApi, logoutAllApi } from "@/axios/auth/logout-api";
 
 export type UserRole = "admin" | "staff" | "user";
 
@@ -30,6 +31,8 @@ interface AuthContextType {
   isInitializing: boolean;
   setAuth: (accessToken: string, user: AuthUser) => void;
   clearAuth: () => void;
+  logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -50,7 +53,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(authenticatedUser);
   };
 
-   useEffect(() => {
+  useEffect(() => {
     const unsubscribe = subscribeToAuthEvent(() => {
       clearAuth();
     });
@@ -89,7 +92,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     restoreSession();
   }, []);
 
- 
+  const logout = async (): Promise<void> => {
+    try {
+      await logoutApi();
+    } finally {
+      clearAuth();
+    }
+  };
+
+  const logoutAll = async (): Promise<void> => {
+    try {
+      await logoutAllApi();
+    } finally {
+      clearAuth();
+    }
+  };
 
   return (
     <AuthContext.Provider
@@ -100,6 +117,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isInitializing,
         setAuth,
         clearAuth,
+        logout,
+        logoutAll
       }}
     >
       {children}

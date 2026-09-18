@@ -13,6 +13,7 @@ import {
 import { LuBuilding2 } from "react-icons/lu";
 import { RiCommunityFill } from "react-icons/ri";
 import { GrServices } from "react-icons/gr";
+import { useAuth } from "@/context/AuthContext";
 
 interface MenuItem {
   id: string;
@@ -78,17 +79,24 @@ const mainMenuItems: MenuItem[] = [
     path: "/admin-jobs",
   },
 ];
+type SidebarProps = {
+  openLogoutModal : () => void;
+}
 
-export default function Sidebar() {
+export default function Sidebar({openLogoutModal} : SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const location = useLocation();
+  const { logout } = useAuth();
+  const handleLogout = async () => {
+    await logout();
+  };
 
   return (
     <motion.aside
       initial={false}
       animate={{ width: isExpanded ? "260px" : "88px" }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="sticky top-0 h-screen bg-linear-to-tr from-emerald-950 via-emerald-900 to-teal-950 border-r border-slate-200/80 flex flex-col z-50 shadow-xs select-none shrink-0"
+      className="sticky top-0 h-screen background-emerald border-slate-200/80 flex flex-col z-50 shadow-xs select-none shrink-0"
     >
       {/* Header / Brand Logo Section */}
       <div className="h-20 flex items-center px-5 relative border-b border-slate-100/10">
@@ -227,8 +235,8 @@ export default function Sidebar() {
         </div>
 
         {/* Dedicated Logout Action */}
-        <Link
-          to="/"
+        <button
+          onClick={openLogoutModal}
           className={`
             relative w-full flex items-center rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors duration-200 group border border-transparent hover:border-red-500/20
             ${isExpanded ? "px-3.5 py-2.5" : "justify-center py-3"}
@@ -254,7 +262,7 @@ export default function Sidebar() {
               Logout
             </div>
           )}
-        </Link>
+        </button>
       </div>
     </motion.aside>
   );
