@@ -29,6 +29,7 @@ import AdminBarangay from "./pages/admin/Barangay/AdminBarangay";
 import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
 import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
+import PublicRoute from "./components/Auth/PublicRoute";
 
 function App() {
   const router = createBrowserRouter([
@@ -37,31 +38,41 @@ function App() {
       children: [
         // public pages routing
         {
-          Component: PublicLayout,
+          Component: PublicRoute,
           children: [
-            { index: true, Component: LupiWebsite },
-            { path: "/home", Component: LupiWebsite },
-            { path: "/announcements", Component: Announcement },
-            { path: "/barangay", Component: Barangays },
-            { path: "/sangguniangbayan", Component: SangguniangBayan },
-            { path: "/officials", Component: Officials },
-            { path: "/employees", Component: Employees },
-            { path: "/projects", Component: Projects },
-            { path: "/transparency", Component: Transparency },
-            { path: "/jobs", Component: JobSection },
-            { path: "/services", Component: Services },
-            { path: "/about", Component: About },
-            { path: "/hotlines", Component: Hotlines },
-            { path: "/all", Component: AllAnnouncements },
-            { path: "/contact", Component: Contact },
+            {
+              Component: PublicLayout,
+              children: [
+                { index: true, Component: LupiWebsite },
+                { path: "/home", Component: LupiWebsite },
+                { path: "/announcements", Component: Announcement },
+                { path: "/barangay", Component: Barangays },
+                { path: "/sangguniangbayan", Component: SangguniangBayan },
+                { path: "/officials", Component: Officials },
+                { path: "/employees", Component: Employees },
+                { path: "/projects", Component: Projects },
+                { path: "/transparency", Component: Transparency },
+                { path: "/jobs", Component: JobSection },
+                { path: "/services", Component: Services },
+                { path: "/about", Component: About },
+                { path: "/hotlines", Component: Hotlines },
+                { path: "/all", Component: AllAnnouncements },
+                { path: "/contact", Component: Contact },
+              ],
+            },
           ],
         },
         // auth pages routing
         {
-          Component: AuthLayout,
+          Component: PublicRoute,
           children: [
-            { path: "/login", Component: LogIn },
-            { path: "/forgot-password", Component: ForgotPasswordPage },
+            {
+              Component: AuthLayout,
+              children: [
+                { path: "/login", Component: LogIn },
+                { path: "/forgot-password", Component: ForgotPasswordPage },
+              ],
+            },
           ],
         },
         {
