@@ -1,28 +1,16 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 
-interface ProtectedRouteProps {
-  allowedRoles?: Array<"admin" | "staff" | "user">;
-}
-
-export default function ProtectedRoute({
-  allowedRoles,
-}: ProtectedRouteProps) {
-  const { user, isAuthenticated } = useAuth();
+export default function ProtectedRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated || !user) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location.pathname }}
-      />
-    );
+  if (isInitializing) {
+    return null;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/unauthorized" replace />;
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   return <Outlet />;

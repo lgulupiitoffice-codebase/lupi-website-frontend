@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useState,
+  useEffect,
   type ReactNode,
 } from "react";
 
@@ -9,6 +10,8 @@ import {
   setAccessToken as saveAccessToken,
   clearAccessToken,
 } from "@/auth/token-store";
+import { refreshAccessToken } from "@/axios/auth/refresh-api";
+import { getMeApi } from "@/axios/auth/me-api";
 
 export type UserRole = "admin" | "staff" | "user";
 
@@ -24,6 +27,7 @@ interface AuthContextType {
   user: AuthUser | null;
   accessToken: string | null;
   isAuthenticated: boolean;
+  isInitializing: boolean;
   setAuth: (accessToken: string, user: AuthUser) => void;
   clearAuth: () => void;
 }
@@ -37,6 +41,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessToken, setAccessTokenState] = useState<string | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   const setAuth = (token: string, authenticatedUser: AuthUser) => {
     saveAccessToken(token);
@@ -51,6 +56,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAccessTokenState(null);
     setUser(null);
   };
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        const newAccessToken = await refreshAccessToken();
+
+        // Save token FIRST
+        saveAccessToken(newAccessToken);
+        setAccessTokenState(newAccessToken);
+
+        // Then get current user
+        const response = await getMeApi();
+
+        setUser(response.data.user);
+      } catch {
+        clearAccessToken();
+        setAccessTokenState(null);
+        setUser(null);
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -58,6 +87,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         user,
         accessToken,
         isAuthenticated: !!accessToken,
+        isInitializing,
         setAuth,
         clearAuth,
       }}
