@@ -32,6 +32,8 @@ axiosInstance.interceptors.request.use(
     return Promise.reject(error);
   },
 );
+// Shared refresh promise
+let refreshPromise: Promise<string> | null = null;
 
 // Response interceptor
 axiosInstance.interceptors.response.use(
@@ -52,7 +54,11 @@ axiosInstance.interceptors.response.use(
     originalRequest._retry = true;
 
     try {
-      const newAccessToken = await refreshAccessToken();
+      if (!refreshPromise) {
+        refreshPromise = refreshAccessToken();
+      }
+
+      const newAccessToken = await refreshPromise;
 
       setAccessToken(newAccessToken);
 
@@ -63,6 +69,8 @@ axiosInstance.interceptors.response.use(
       emitAuthEvent("unauthorized");
 
       return Promise.reject(refreshError);
+    } finally {
+      refreshPromise = null;
     }
   },
 );
