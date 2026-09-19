@@ -1,9 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { Calendar as CalendarIcon, ArrowRight, Bell, X } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  ArrowRight,
+  Bell,
+  X,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Trash2,
+  Clock,
+  MapPin,
+  Sparkles,
+} from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import AnnouncementCard from "../../public/Announcement/components/AnnouncementCard";
 import {
   fetchFreshEvents,
   getCachedEvents,
@@ -28,9 +40,7 @@ export interface AnnouncementItem {
   urgent: boolean;
   isPinned: boolean;
   pinnedNote: string;
-  // Updated to support multiple images
   images?: string[];
-  // Retained for backward compatibility
   image?: string;
 }
 
@@ -45,18 +55,21 @@ export default function Announcement() {
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
 
+  // Search & Pagination States for Main Table
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+
   // Selected date for event modal popup
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  // Calendar State (Defaults automatically to the current active month and year)
+  // Calendar State (Defaults automatically to current active month and year)
   const [currentDate, setCurrentDate] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
-
-  // Announcements and Events Dataset
 
   useEffect(() => {
     let isMounted = true;
@@ -65,30 +78,14 @@ export default function Announcement() {
       try {
         setError(null);
 
-        /*
-         * =====================================================
-         * 1. READ CACHE FIRST
-         * =====================================================
-         */
-
         const cachedEvents = getCachedEvents();
 
         if (cachedEvents && isMounted) {
-          // Show cached events immediately
           setEvents(cachedEvents);
-
-          // No loading spinner when cache exists
           setLoading(false);
         } else if (isMounted) {
-          // No cache → show initial loading state
           setLoading(true);
         }
-
-        /*
-         * =====================================================
-         * 2. DETERMINE IF REVALIDATION IS NEEDED
-         * =====================================================
-         */
 
         const shouldRevalidate = !cachedEvents || isEventsCacheStale();
 
@@ -97,21 +94,10 @@ export default function Announcement() {
           return;
         }
 
-        /*
-         * =====================================================
-         * 3. REVALIDATE FROM BACKEND
-         * =====================================================
-         */
-
         const response = await fetchFreshEvents();
 
         if (!isMounted) return;
 
-        /*
-         * Only update UI if fresh data is different.
-         *
-         * This avoids unnecessary React re-renders.
-         */
         setEvents((currentEvents) => {
           const currentData = JSON.stringify(currentEvents);
           const freshData = JSON.stringify(response.data);
@@ -126,11 +112,6 @@ export default function Announcement() {
         setError(null);
       } catch (error) {
         console.error("Failed to load announcements:", error);
-
-        /*
-         * If cache exists, keep showing it.
-         * Only show an error when there is no cached data.
-         */
         if (!getCachedEvents && isMounted) {
           setError("Failed to load announcements.");
         }
@@ -169,6 +150,45 @@ export default function Announcement() {
     fetchSelectedEvent();
   }, [selectedEventID]);
 
+  // Filtered Events based on search bar query
+  const filteredEvents = useMemo(() => {
+    if (!searchQuery.trim()) return events;
+    const query = searchQuery.toLowerCase();
+    return events.filter(
+      (item) =>
+        item.title?.toLowerCase().includes(query) ||
+        item.desc?.toLowerCase().includes(query) ||
+        item.pinnedNote?.toLowerCase().includes(query),
+    );
+  }, [events, searchQuery]);
+
+  // Handle Search Input Change (resets to Page 1)
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setCurrentPage(1);
+  };
+
+  // Pagination Calculations
+  const totalPages = Math.ceil(filteredEvents.length / itemsPerPage) || 1;
+  const paginatedEvents = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredEvents.slice(start, start + itemsPerPage);
+  }, [filteredEvents, currentPage, itemsPerPage]);
+
+  // Action handlers
+  const handleEditEvent = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedEventID(id);
+  };
+
+  const handleDeleteEvent = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (confirm("Are you sure you want to delete this announcement?")) {
+      // TODO: Mag-add dito ng backend API delete call if available
+      setEvents((prev) => prev.filter((item) => item._id !== id));
+    }
+  };
+
   const getFormattedDateKey = (dayNumber: number) => {
     const year = currentDate.getFullYear();
     const month = String(currentDate.getMonth() + 1).padStart(2, "0");
@@ -176,23 +196,23 @@ export default function Announcement() {
     return `${year}-${month}-${day}`;
   };
 
-  // Close Modal
   const handleCloseEventModal = () => {
     setOpenEventModal(false);
     setSelectedEvent(undefined);
     setSelectedEventID("");
     setSelectedDate(null);
   };
+
   const handleCloseEventListModal = () => {
     setOpenEventListModal(false);
     setSelectedEvents([]);
     setSelectedDate(null);
   };
 
-  // Format Date
   const formatEventDate = (date: string) => {
+    if (!date) return "N/A";
     return new Date(date).toLocaleDateString("en-US", {
-      month: "long",
+      month: "short",
       day: "numeric",
       year: "numeric",
     });
@@ -232,7 +252,7 @@ export default function Announcement() {
         initial="hidden"
         whileInView="visible"
         viewport={{ amount: 0.15 }}
-        className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-12"
+        className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-8"
       >
         {/* Section Header */}
         <motion.div
@@ -255,64 +275,280 @@ export default function Announcement() {
           </p>
         </motion.div>
 
-        {/* ================= 2. BULLETIN ANNOUNCEMENTS ================= */}
-        <div className="flex flex-col gap-6">
+        {/* ================= EVENTS SECTION ================= */}
+        <div className="flex flex-col gap-4">
           <motion.div
             variants={animate.itemVariants}
-            className="flex justify-between items-center"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Official Bulletins
+                Official Events
               </h3>
               <p className="text-xs text-slate-500">
-                Pinned notices and municipal advisories
+                Manage municipal events
               </p>
             </div>
 
-            <button className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 transition-colors bg-emerald-50 hover:bg-emerald-100/80 px-4 py-2 rounded-xl">
-              <span>Add Announcement</span>
-              <IoAdd className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            <div className="flex items-center gap-3">
+              {/* Search Bar */}
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  placeholder="Search announcements..."
+                  className="w-full pl-10 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-xs"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => {
+                      setSearchQuery("");
+                      setCurrentPage(1);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Add Button */}
+              <button className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all px-4 py-2.5 rounded-xl cursor-pointer shadow-xs shrink-0">
+                <span>Add New</span>
+                <IoAdd className="w-4 h-4 transition-transform group-hover:rotate-90 duration-200" />
+              </button>
+            </div>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {events.map((item) =>
-              loading ? (
-                <div className="w-full h-30 rounded-2xl bg-amber-100"></div>
-              ) : (
-                <AnnouncementCard
-                  openEventModal={() => {
-                    setSelectedEventID(item._id);
-                  }}
-                  key={item._id}
-                  image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
-                  title={item.title}
-                  dateDisplay={formatEventDate(item.date[0])}
-                  desc={item.desc}
-                  pinnedNote={item.pinnedNote}
-                />
-              ),
-            )}
+          {/* TABLE CONTAINER */}
+          <div className="w-full bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-175">
+                <thead>
+                  <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th className="py-4 px-6">Announcement / Event</th>
+                    <th className="py-4 px-4">Date</th>
+                    <th className="py-4 px-4">Pinned Note</th>
+                    <th className="py-4 px-6 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {loading ? (
+                    /* Loading Skeleton State */
+                    Array.from({ length: 4 }).map((_, index) => (
+                      <tr key={index} className="animate-pulse">
+                        <td className="py-4 px-6">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-12 h-12 rounded-xl bg-slate-200 shrink-0" />
+                            <div className="space-y-2 flex-1">
+                              <div className="h-4 bg-slate-200 rounded w-3/4" />
+                              <div className="h-3 bg-slate-100 rounded w-1/2" />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="h-4 bg-slate-200 rounded w-24" />
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="h-4 bg-slate-200 rounded w-20" />
+                        </td>
+                        <td className="py-4 px-6 text-right">
+                          <div className="h-8 w-16 bg-slate-200 rounded-lg ml-auto" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : paginatedEvents.length > 0 ? (
+                    paginatedEvents.map((item) => (
+                      <tr
+                        key={item._id}
+                        onClick={() => setSelectedEventID(item._id)}
+                        className="group hover:bg-emerald-50/40 transition-colors duration-150 cursor-pointer"
+                      >
+                        {/* Event Thumbnail & Title/Desc */}
+                        <td className="py-4 px-6 max-w-[320px]">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-12 h-12 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs relative">
+                              {item.optimizedImageUrl || item.imageUrl ? (
+                                <img
+                                  src={
+                                    item.optimizedImageUrl ??
+                                    item.imageUrl ??
+                                    ""
+                                  }
+                                  alt={item.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                                  <CalendarIcon className="w-5 h-5" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
+                                {item.title}
+                              </h4>
+                              {item.desc ? (
+                                <p className="text-xs text-slate-500 truncate mt-0.5">
+                                  {item.desc}
+                                </p>
+                              ) : (
+                                <span className="text-xs text-slate-400 italic">
+                                  No description
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Date */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/60">
+                            <CalendarIcon className="w-3.5 h-3.5 text-slate-400" />
+                            {formatEventDate(item.date?.[0])}
+                          </span>
+                        </td>
+
+                        {/* Pinned Note / Tag */}
+                        <td className="py-4 px-4 whitespace-nowrap">
+                          {item.pinnedNote ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-lg">
+                              {item.pinnedNote}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-400 italic">
+                              None
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Action Buttons */}
+                        <td className="py-4 px-6 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => handleEditEvent(e, item._id)}
+                              className="p-2 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors duration-150 cursor-pointer"
+                              title="Edit Announcement"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteEvent(e, item._id)}
+                              className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150 cursor-pointer"
+                              title="Delete Announcement"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    /* Empty State */
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-12 text-center text-slate-400 text-sm"
+                      >
+                        {searchQuery
+                          ? `No announcements found matching "${searchQuery}"`
+                          : "No announcements available at the moment."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Controls */}
+            <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+              <div>
+                Showing{" "}
+                <strong className="text-slate-900 font-semibold">
+                  {filteredEvents.length > 0
+                    ? (currentPage - 1) * itemsPerPage + 1
+                    : 0}
+                </strong>{" "}
+                to{" "}
+                <strong className="text-slate-900 font-semibold">
+                  {Math.min(currentPage * itemsPerPage, filteredEvents.length)}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-slate-900 font-semibold">
+                  {filteredEvents.length}
+                </strong>{" "}
+                entries
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
+                  disabled={currentPage === 1}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1 px-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`min-w-7 h-7 rounded-md font-semibold text-xs transition-all cursor-pointer ${
+                          currentPage === page
+                            ? "bg-emerald-600 text-white shadow-2xs"
+                            : "text-slate-600 hover:bg-slate-200/60"
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) =>
+                      Math.min(prev + 1, totalPages),
+                    )
+                  }
+                  disabled={
+                    currentPage === totalPages || filteredEvents.length === 0
+                  }
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>
-      {/* ================= 3. POPUP MODAL FOR EVENT LIST ================= */}
 
+      {/* POPUP MODAL FOR EVENT LIST TABLE */}
       <AnimatePresence>
         {openEventListModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
             onClick={handleCloseEventListModal}
           >
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.97 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-lg max-h-[85vh] overflow-hidden bg-white rounded-3xl shadow-2xl"
             >
@@ -322,20 +558,17 @@ export default function Announcement() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
                     Events
                   </p>
-
                   <h3 className="text-xl font-black text-slate-900">
                     {selectedDate
-                      ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString(
-                          "en-US",
-                          {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          },
-                        )
+                      ? new Date(
+                          `${selectedDate}T00:00:00`,
+                        ).toLocaleDateString("en-US", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                       : "Selected Date"}
                   </h3>
-
                   <p className="text-xs text-slate-500 mt-1">
                     {selectedEvents.length}{" "}
                     {selectedEvents.length === 1 ? "event" : "events"} scheduled
@@ -363,7 +596,6 @@ export default function Announcement() {
                     className="w-full text-left group p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-all cursor-pointer"
                   >
                     <div className="flex items-start gap-4">
-                      {/* Image */}
                       <div className="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-slate-100">
                         {event.optimizedImageUrl || event.imageUrl ? (
                           <img
@@ -380,18 +612,15 @@ export default function Announcement() {
                         )}
                       </div>
 
-                      {/* Details */}
                       <div className="min-w-0 flex-1">
                         <h4 className="font-bold text-sm sm:text-base text-slate-900 line-clamp-2 group-hover:text-emerald-700 transition-colors">
                           {event.title}
                         </h4>
-
                         {event.time && (
                           <p className="mt-1 text-xs text-slate-500">
                             {event.time}
                           </p>
                         )}
-
                         {event.location && (
                           <p className="mt-1 text-xs text-slate-500 truncate">
                             {event.location}
@@ -409,7 +638,7 @@ export default function Announcement() {
         )}
       </AnimatePresence>
 
-      {/* ================= 3. POPUP MODAL FOR EVENT DETAILS ================= */}
+      {/* EDIT MODAL FOR EVENT DETAILS */}
       <div>
         {openEventModal && selectedEvent && (
           <EditModal
@@ -419,7 +648,7 @@ export default function Announcement() {
         )}
       </div>
 
-      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      {/* LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW */}
       <AnimatePresence>
         {lightboxImage && (
           <motion.div
