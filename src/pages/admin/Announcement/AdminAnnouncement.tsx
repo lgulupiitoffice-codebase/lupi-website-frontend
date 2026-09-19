@@ -11,9 +11,6 @@ import {
   ChevronRight,
   Pencil,
   Trash2,
-  Clock,
-  MapPin,
-  Sparkles,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import {
@@ -217,6 +214,7 @@ export default function Announcement() {
       year: "numeric",
     });
   };
+  
 
   return (
     <section

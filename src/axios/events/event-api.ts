@@ -205,3 +205,42 @@ export const refreshEventsCache = async (): Promise<Event[]> => {
   return response.data;
 };
 
+/* =========================================================
+   UPDATE EVENT
+========================================================= */
+
+export const updateEvent = async (
+  id: string,
+  formData: FormData,
+): Promise<EventResponse> => {
+  const response = await axiosInstance.patch<EventResponse>(
+    `/event/${id}`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   DELETE EVENT
+========================================================= */
+
+export interface DeleteEventResponse {
+  success: boolean;
+  message?: string;
+}
+
+export const deleteEvent = async (
+  id: string,
+): Promise<DeleteEventResponse> => {
+  const response = await axiosInstance.delete<DeleteEventResponse>(
+    `/event/${id}`,
+  );
+
+  return response.data;
+};
