@@ -19,9 +19,12 @@ import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
 type AddModalProps = {
   closeModal: () => void;
-   onEventCreated: () => void;
+  onEventCreated: () => void;
 };
-export default function AddModal({ closeModal, onEventCreated }: AddModalProps) {
+export default function AddModal({
+  closeModal,
+  onEventCreated,
+}: AddModalProps) {
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const [location, setLocation] = useState("");
@@ -136,7 +139,8 @@ export default function AddModal({ closeModal, onEventCreated }: AddModalProps) 
 
       const response = await createEvent(formData);
 
-      toast.success("Event created:" + response);
+      toast.success("Event created");
+      console.log(response);
       onEventCreated();
       closeModal();
     } catch (error) {
@@ -471,10 +475,11 @@ export default function AddModal({ closeModal, onEventCreated }: AddModalProps) 
               </div>
               <div className="">
                 <button
+                  disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  Create Event
+                  {isSubmitting ? " Creating Event" : " Create Event"}
                 </button>
               </div>
             </div>
