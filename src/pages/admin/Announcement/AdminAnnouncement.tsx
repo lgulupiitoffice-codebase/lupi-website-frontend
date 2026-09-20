@@ -19,11 +19,14 @@ import {
   isEventsCacheStale,
   getEventById,
   type Event,
+  deleteEvent,
 } from "@/axios/events/event-api";
 import { IoAdd } from "react-icons/io5";
 import EditModal from "./components/EditModal";
 import LightBoxImage from "./components/LightBoxImage";
 import AddModal from "./components/AddModal";
+import DeleteModal from "./components/DeleteModal";
+import toast from "react-hot-toast";
 
 export interface AnnouncementItem {
   id: number;
@@ -54,6 +57,10 @@ export default function Announcement() {
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteEventId, setDeleteEventId] = useState("");
+  const [deleteEventTitle, setDeleteEventTitle] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Search & Pagination States for Main Table
   const [searchQuery, setSearchQuery] = useState("");
@@ -65,57 +72,11 @@ export default function Announcement() {
 
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-const fetchEvents = async () => {
-  try {
-    setError(null);
-
-    const response = await fetchFreshEvents();
-
-    setEvents((currentEvents) => {
-      const currentData = JSON.stringify(currentEvents);
-      const freshData = JSON.stringify(response.data);
-
-      if (currentData === freshData) {
-        return currentEvents;
-      }
-
-      return response.data;
-    });
-  } catch (error) {
-    console.error("Failed to load announcements:", error);
-
-    setError("Failed to load announcements.");
-  } finally {
-    setLoading(false);
-  }
-};
-
-useEffect(() => {
-  let isMounted = true;
-
-  const loadEvents = async () => {
+  const fetchEvents = async () => {
     try {
       setError(null);
 
-      const cachedEvents = getCachedEvents();
-
-      if (cachedEvents && isMounted) {
-        setEvents(cachedEvents);
-        setLoading(false);
-      } else if (isMounted) {
-        setLoading(true);
-      }
-
-      const shouldRevalidate =
-        !cachedEvents || isEventsCacheStale();
-
-      if (!shouldRevalidate) {
-        return;
-      }
-
       const response = await fetchFreshEvents();
-
-      if (!isMounted) return;
 
       setEvents((currentEvents) => {
         const currentData = JSON.stringify(currentEvents);
@@ -127,28 +88,72 @@ useEffect(() => {
 
         return response.data;
       });
-
-      setError(null);
     } catch (error) {
       console.error("Failed to load announcements:", error);
 
-      if (isMounted) {
-        setError("Failed to load announcements.");
-      }
+      setError("Failed to load announcements.");
     } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
   };
 
-  loadEvents();
+  useEffect(() => {
+    let isMounted = true;
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
- 
+    const loadEvents = async () => {
+      try {
+        setError(null);
+
+        const cachedEvents = getCachedEvents();
+
+        if (cachedEvents && isMounted) {
+          setEvents(cachedEvents);
+          setLoading(false);
+        } else if (isMounted) {
+          setLoading(true);
+        }
+
+        const shouldRevalidate = !cachedEvents || isEventsCacheStale();
+
+        if (!shouldRevalidate) {
+          return;
+        }
+
+        const response = await fetchFreshEvents();
+
+        if (!isMounted) return;
+
+        setEvents((currentEvents) => {
+          const currentData = JSON.stringify(currentEvents);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentEvents;
+          }
+
+          return response.data;
+        });
+
+        setError(null);
+      } catch (error) {
+        console.error("Failed to load announcements:", error);
+
+        if (isMounted) {
+          setError("Failed to load announcements.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadEvents();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Fetched selected event
   useEffect(() => {
@@ -205,12 +210,16 @@ useEffect(() => {
     setSelectedEventID(id);
   };
 
-  const handleDeleteEvent = (e: React.MouseEvent, id: string) => {
+  const handleDeleteEvent = (
+    e: React.MouseEvent,
+    id: string,
+    title: string,
+  ) => {
     e.stopPropagation();
-    if (confirm("Are you sure you want to delete this announcement?")) {
-      // TODO: Mag-add dito ng backend API delete call if available
-      setEvents((prev) => prev.filter((item) => item._id !== id));
-    }
+
+    setDeleteEventId(id);
+    setDeleteEventTitle(title);
+    setOpenDeleteModal(true);
   };
 
   const handleCloseEventModal = () => {
@@ -233,6 +242,40 @@ useEffect(() => {
       day: "numeric",
       year: "numeric",
     });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteEventId) return;
+
+    try {
+      setIsDeleting(true);
+
+      const response = await deleteEvent(deleteEventId);
+
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete event.");
+      }
+
+      // Remove immediately from UI
+      setEvents((prev) => prev.filter((event) => event._id !== deleteEventId));
+
+      setOpenDeleteModal(false);
+      setDeleteEventId("");
+      setDeleteEventTitle("");
+
+      // Revalidate cache/backend data
+      await fetchEvents();
+
+      toast.success(response.message || "Event deleted successfully.");
+    } catch (error) {
+      console.error("Failed to delete event:", error);
+
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete event.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -427,9 +470,11 @@ useEffect(() => {
                         <td className="py-4 px-4 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/60">
                             <CalendarIcon className="w-3.5 h-3.5 text-slate-400" />
-                          {item.date.map((data, idx) =>(
-                            <span key={idx}>{`${formatEventDate(data) + ","}`}</span>
-                          ))}
+                            {item.date.map((data, idx) => (
+                              <span
+                                key={idx}
+                              >{`${formatEventDate(data) + ","}`}</span>
+                            ))}
                           </span>
                         </td>
 
@@ -459,7 +504,9 @@ useEffect(() => {
                             </button>
                             <button
                               type="button"
-                              onClick={(e) => handleDeleteEvent(e, item._id)}
+                              onClick={(e) =>
+                                handleDeleteEvent(e, item._id, item.title)
+                              }
                               className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150 cursor-pointer"
                               title="Delete Announcement"
                             >
@@ -660,7 +707,28 @@ useEffect(() => {
       </AnimatePresence>
 
       {/* ADD MODAL FOR EVENT DETAILS */}
-      <div>{openAddModal && <AddModal onEventCreated={fetchEvents} closeModal={handleOpenModal} />}</div>
+      <div>
+        {openAddModal && (
+          <AddModal onEventCreated={fetchEvents} closeModal={handleOpenModal} />
+        )}
+      </div>
+      {/* DELETE MODAL CONFIRMATION */}
+      <AnimatePresence>
+        {openDeleteModal && (
+          <DeleteModal
+            isDeleting={isDeleting}
+            event={deleteEventTitle}
+            setDeleteEvent={() => {
+              if (isDeleting) return;
+
+              setOpenDeleteModal(false);
+              setDeleteEventId("");
+              setDeleteEventTitle("");
+            }}
+            handleConfirmDelete={handleConfirmDelete}
+          />
+        )}
+      </AnimatePresence>
 
       {/* EDIT MODAL FOR EVENT DETAILS */}
       <div>

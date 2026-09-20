@@ -12,7 +12,6 @@ import {
   Share2,
   Check,
   FileText,
-  Sparkles,
 } from "lucide-react";
 import type { Event } from "@/axios/events/event-api";
 
@@ -149,7 +148,6 @@ export default function AnnouncementModal({
                 />
               ) : (
                 <div className="w-full h-full bg-linear-to-br from-emerald-600 via-teal-700 to-slate-900 flex items-center justify-center">
-                  <Sparkles className="w-16 h-16 text-emerald-300/30" />
                 </div>
               )}
               {/* Gradient Scrim for Contrast */}
@@ -158,7 +156,6 @@ export default function AnnouncementModal({
               {/* Title Header Badge & Text Overlay */}
               <div className="absolute bottom-5 left-6 right-6 space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-white text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-sm">
-                  <Sparkles className="w-3.5 h-3.5" /> Official Event
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight tracking-tight drop-shadow-sm">
                   {event.title}
