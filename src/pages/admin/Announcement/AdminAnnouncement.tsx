@@ -56,8 +56,12 @@ export default function Announcement() {
   const [openEventModal, setOpenEventModal] = useState(false);
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
+
   const [openAddModal, setOpenAddModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+
+  const [openUpdateModal, setOpenUpdateModal] = useState(false);
+
   const [deleteEventId, setDeleteEventId] = useState("");
   const [deleteEventTitle, setDeleteEventTitle] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -736,6 +740,7 @@ export default function Announcement() {
           <EditModal
             event={selectedEvent}
             closeEventModal={handleCloseEventModal}
+            onEventUpdated={fetchEvents}
           />
         )}
       </div>

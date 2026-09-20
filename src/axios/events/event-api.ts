@@ -229,11 +229,6 @@ export const updateEvent = async (
   const response = await axiosInstance.patch<EventResponse>(
     `/event/${id}`,
     formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
   );
 
   return response.data;

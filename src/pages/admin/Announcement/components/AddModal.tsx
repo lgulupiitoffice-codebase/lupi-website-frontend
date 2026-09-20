@@ -158,7 +158,7 @@ export default function AddModal({
         className="inset-0 bg-slate-950/40 backdrop-blur-sm z-80 flex justify-center fixed items-center"
       >
         <div className="w-[60vw] max-h-[80vh] overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden bg-slate-50 rounded-2xl shadow-xl relative pb-6">
-          <div className="sticky w-full top-0 background-emerald py-6 px-6">
+          <div className="sticky w-full top-0 background-emerald z-80 py-6 px-6">
             <button
               onClick={closeModal}
               className="h-8 w-8 rounded-full hover:text-red-600 hover::scale-2 transition duration-300  cursor-pointer absolute flex justify-center items-center top-2 right-2"
