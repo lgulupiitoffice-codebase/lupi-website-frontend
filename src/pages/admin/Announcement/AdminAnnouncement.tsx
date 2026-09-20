@@ -65,64 +65,90 @@ export default function Announcement() {
 
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+const fetchEvents = async () => {
+  try {
+    setError(null);
 
-  useEffect(() => {
-    let isMounted = true;
+    const response = await fetchFreshEvents();
 
-    const loadEvents = async () => {
-      try {
-        setError(null);
+    setEvents((currentEvents) => {
+      const currentData = JSON.stringify(currentEvents);
+      const freshData = JSON.stringify(response.data);
 
-        const cachedEvents = getCachedEvents();
-
-        if (cachedEvents && isMounted) {
-          setEvents(cachedEvents);
-          setLoading(false);
-        } else if (isMounted) {
-          setLoading(true);
-        }
-
-        const shouldRevalidate = !cachedEvents || isEventsCacheStale();
-
-        if (!shouldRevalidate) {
-          setLoading(false);
-          return;
-        }
-
-        const response = await fetchFreshEvents();
-
-        if (!isMounted) return;
-
-        setEvents((currentEvents) => {
-          const currentData = JSON.stringify(currentEvents);
-          const freshData = JSON.stringify(response.data);
-
-          if (currentData === freshData) {
-            return currentEvents;
-          }
-
-          return response.data;
-        });
-
-        setError(null);
-      } catch (error) {
-        console.error("Failed to load announcements:", error);
-        if (!getCachedEvents && isMounted) {
-          setError("Failed to load announcements.");
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+      if (currentData === freshData) {
+        return currentEvents;
       }
-    };
 
-    loadEvents();
+      return response.data;
+    });
+  } catch (error) {
+    console.error("Failed to load announcements:", error);
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    setError("Failed to load announcements.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+useEffect(() => {
+  let isMounted = true;
+
+  const loadEvents = async () => {
+    try {
+      setError(null);
+
+      const cachedEvents = getCachedEvents();
+
+      if (cachedEvents && isMounted) {
+        setEvents(cachedEvents);
+        setLoading(false);
+      } else if (isMounted) {
+        setLoading(true);
+      }
+
+      const shouldRevalidate =
+        !cachedEvents || isEventsCacheStale();
+
+      if (!shouldRevalidate) {
+        return;
+      }
+
+      const response = await fetchFreshEvents();
+
+      if (!isMounted) return;
+
+      setEvents((currentEvents) => {
+        const currentData = JSON.stringify(currentEvents);
+        const freshData = JSON.stringify(response.data);
+
+        if (currentData === freshData) {
+          return currentEvents;
+        }
+
+        return response.data;
+      });
+
+      setError(null);
+    } catch (error) {
+      console.error("Failed to load announcements:", error);
+
+      if (isMounted) {
+        setError("Failed to load announcements.");
+      }
+    } finally {
+      if (isMounted) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadEvents();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
+ 
 
   // Fetched selected event
   useEffect(() => {
@@ -634,7 +660,7 @@ export default function Announcement() {
       </AnimatePresence>
 
       {/* ADD MODAL FOR EVENT DETAILS */}
-      <div>{openAddModal && <AddModal closeModal={handleOpenModal} />}</div>
+      <div>{openAddModal && <AddModal onEventCreated={fetchEvents} closeModal={handleOpenModal} />}</div>
 
       {/* EDIT MODAL FOR EVENT DETAILS */}
       <div>

@@ -1,3 +1,4 @@
+import { createEvent } from "@/axios/events/event-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Calendar,
@@ -14,20 +15,66 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
 type AddModalProps = {
   closeModal: () => void;
+   onEventCreated: () => void;
 };
-export default function AddModal({ closeModal }: AddModalProps) {
+export default function AddModal({ closeModal, onEventCreated }: AddModalProps) {
+  const [title, setTitle] = useState("");
+  const [time, setTime] = useState("");
+  const [location, setLocation] = useState("");
+  const [desc, setDesc] = useState("");
+  const [pinnedNote, setPinnedNote] = useState("");
+  const [contentInfo, setContentInfo] = useState("");
+
+  const [contacts, setContacts] = useState([
+    {
+      person: "",
+      number: "",
+    },
+  ]);
+
+  const [links, setLinks] = useState([
+    {
+      title: "",
+      link: "",
+    },
+  ]);
+
+  const [image, setImage] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [dateList, setDateList] = useState([""]);
   const [dynamicLink, setDynamicLink] = useState(["title"]);
 
+  const handleAddContact = () => {
+    setContacts((prev) => [
+      ...prev,
+      {
+        person: "",
+        number: "",
+      },
+    ]);
+  };
+  const handleRemoveContact = (index: number) => {
+    setContacts((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleAddLink = () => {
-    setDynamicLink((prev) => [...prev, "title"]);
-  }
+    setLinks((prev) => [
+      ...prev,
+      {
+        title: "",
+        link: "",
+      },
+    ]);
+  };
+
   const handleRemoveLink = (index: number) => {
-    setDynamicLink((prev) => prev.filter((_, i) => i !== index));
-  }
+    setLinks((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const handleAddDate = () => {
     setDateList((prev) => [...prev, ""]);
@@ -36,6 +83,68 @@ export default function AddModal({ closeModal }: AddModalProps) {
     setDateList((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Submit
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    try {
+      setIsSubmitting(true);
+
+      const formData = new FormData();
+
+      formData.append("title", title);
+      formData.append("time", time);
+      formData.append("location", location);
+      formData.append("desc", desc);
+      formData.append("pinnedNote", pinnedNote);
+
+      formData.append(
+        "content",
+        JSON.stringify({
+          info: contentInfo,
+        }),
+      );
+
+      formData.append(
+        "date",
+        JSON.stringify(dateList.filter((date) => date !== "")),
+      );
+
+      formData.append(
+        "contact",
+        JSON.stringify(
+          contacts.filter(
+            (contact) => contact.person !== "" || contact.number !== "",
+          ),
+        ),
+      );
+
+      formData.append(
+        "links",
+        JSON.stringify(
+          links.filter((link) => link.title !== "" || link.link !== ""),
+        ),
+      );
+
+      formData.append("published", "true");
+
+      if (image) {
+        formData.append("image", image);
+      }
+      console.log("Image state:", image);
+      console.log("FormData image:", formData.get("image"));
+
+      const response = await createEvent(formData);
+
+      toast.success("Event created:" + response);
+      onEventCreated();
+      closeModal();
+    } catch (error) {
+      toast.error("Failed to create event:" + error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   return (
     <AnimatePresence>
       <motion.div
@@ -66,7 +175,10 @@ export default function AddModal({ closeModal }: AddModalProps) {
             </p>
           </div>
 
-          <form className="w-full h-full mt-5 flex flex-col gap-2 py-3 px-8">
+          <form
+            onSubmit={handleSubmit}
+            className="w-full h-full mt-5 flex flex-col gap-2 py-3 px-8"
+          >
             <div className="flex gap-2 w-full">
               {/* Title Input */}
               <div className="space-y-2 w-full">
@@ -77,6 +189,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                 <input
                   type="text"
                   placeholder="Enter event title"
+                  onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -89,6 +202,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                 <input
                   type="text"
                   placeholder="e.g 8:00-10:00 AM"
+                  onChange={(e) => setTime(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -115,7 +229,13 @@ export default function AddModal({ closeModal }: AddModalProps) {
                   <div key={index} className="flex items-center gap-2 w-full ">
                     <input
                       type="date"
-                      value={d}
+                      onChange={(e) => {
+                        setDateList((prev) =>
+                          prev.map((date, i) =>
+                            i === index ? e.target.value : date,
+                          ),
+                        );
+                      }}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                     />
                     {dateList.length > 1 && (
@@ -139,6 +259,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                 <input
                   type="text"
                   placeholder="Event venue or online link"
+                  onChange={(e) => setLocation(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -150,6 +271,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                 </label>
                 <textarea
                   rows={3}
+                  onChange={(e) => setDesc(e.target.value)}
                   placeholder="Describe your event..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -162,6 +284,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                 </label>
                 <input
                   type="text"
+                  onChange={(e) => setPinnedNote(e.target.value)}
                   placeholder="Important note highlighted at the top"
                   className="w-full px-4 py-3 rounded-xl bg-amber-50/60 border border-amber-200 text-amber-900 placeholder-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all font-medium text-sm"
                 />
@@ -187,7 +310,7 @@ export default function AddModal({ closeModal }: AddModalProps) {
                   </label>
                   <button
                     type="button"
-                    onClick={handleAddLink}
+                    onClick={handleAddContact}
                     className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -204,14 +327,22 @@ export default function AddModal({ closeModal }: AddModalProps) {
                       <div className="flex items-center justify-between gap-2">
                         <input
                           type="text"
-                         
                           placeholder="Name (e.g. Juan Dela Cruz)"
+                          onChange={(e) => {
+                            setContacts((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, person: e.target.value }
+                                  : item,
+                              ),
+                            );
+                          }}
                           className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                         />
                         {dynamicLink.length > 1 && (
                           <button
                             type="button"
-                            onClick={() => handleRemoveLink(idx)}
+                            onClick={() => handleRemoveContact(idx)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
                             title="Remove Link"
                           >
@@ -220,15 +351,24 @@ export default function AddModal({ closeModal }: AddModalProps) {
                         )}
                       </div>
                       <input
-                        type="url"
+                        type="string"
                         placeholder="098-3932-2930"
+                        onChange={(e) => {
+                          setContacts((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, number: e.target.value }
+                                : item,
+                            ),
+                          );
+                        }}
                         className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       />
                     </div>
                   ))}
                 </div>
               </div>
-               {/* Dynamic Link & Title Fields */}
+              {/* Dynamic Link & Title Fields */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -254,8 +394,16 @@ export default function AddModal({ closeModal }: AddModalProps) {
                       <div className="flex items-center justify-between gap-2">
                         <input
                           type="text"
-                         
                           placeholder="Link Title (e.g. Documentation)"
+                          onChange={(e) => {
+                            setLinks((prev) =>
+                              prev.map((link, i) =>
+                                i === idx
+                                  ? { ...link, title: e.target.value }
+                                  : link,
+                              ),
+                            );
+                          }}
                           className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                         />
                         {dynamicLink.length > 1 && (
@@ -272,39 +420,63 @@ export default function AddModal({ closeModal }: AddModalProps) {
                       <input
                         type="url"
                         placeholder="https://example.com"
+                        onChange={(e) => {
+                          setLinks((prev) =>
+                            prev.map((link, i) =>
+                              i === idx
+                                ? { ...link, link: e.target.value }
+                                : link,
+                            ),
+                          );
+                        }}
                         className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                       />
                     </div>
                   ))}
                 </div>
               </div>
-                {/* Media Upload Area */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-emerald-600" />
-                Cover Image
-              </label>
-              <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
-                <input
-                  type="file"
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                />
-                <div className="flex flex-col items-center justify-center space-y-2">
-                  <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
-                    <UploadCloud className="w-5 h-5" />
+              {/* Media Upload Area */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <UploadCloud className="w-4 h-4 text-emerald-600" />
+                  Cover Image
+                </label>
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+                  <input
+                    type="file"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+
+                      console.log("Selected image:", file);
+
+                      setImage(file);
+                    }}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-2">
+                    <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
+                      <UploadCloud className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs text-slate-600">
+                      <span className="font-semibold text-emerald-700">
+                        Click to upload
+                      </span>{" "}
+                      or drag and drop
+                    </div>
+                    <p className="text-[10px] text-slate-400">
+                      SVG, PNG, JPG or GIF (max. 800x400px)
+                    </p>
                   </div>
-                  <div className="text-xs text-slate-600">
-                    <span className="font-semibold text-emerald-700">
-                      Click to upload
-                    </span>{" "}
-                    or drag and drop
-                  </div>
-                  <p className="text-[10px] text-slate-400">
-                    SVG, PNG, JPG or GIF (max. 800x400px)
-                  </p>
                 </div>
               </div>
-            </div>
+              <div className="">
+                <button
+                  type="submit"
+                  className="py-3 w-full bg-emerald-900 cursor-pointer text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                >
+                  Create Event
+                </button>
+              </div>
             </div>
           </form>
         </div>

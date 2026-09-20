@@ -11,9 +11,6 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
 const axiosInstance = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL}/api`,
   timeout: 300000,
-  headers: {
-    "Content-Type": "application/json",
-  },
   withCredentials: true,
 });
 

@@ -107,6 +107,19 @@ const setEventsCache = (data: Event[]) => {
     console.error("Failed to save events cache:", error);
   }
 };
+/* =========================================================
+   CREATE EVENT API
+========================================================= */
+export const createEvent = async (
+  formData: FormData,
+): Promise<EventResponse> => {
+  const response = await axiosInstance.post<EventResponse>(
+    "/event",
+    formData,
+  );
+
+  return response.data;
+};
 
 /* =========================================================
    CACHE API
