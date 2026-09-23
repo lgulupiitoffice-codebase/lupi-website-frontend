@@ -30,6 +30,7 @@ import AdminSanggunian from "./pages/admin/Sannggunian/AdminSanggunian";
 import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicRoute from "./components/Auth/PublicRoute";
+import NewsSection from "./pages/public/News/NewsSection";
 
 function App() {
   const router = createBrowserRouter([
@@ -45,7 +46,9 @@ function App() {
               children: [
                 { index: true, Component: LupiWebsite },
                 { path: "/home", Component: LupiWebsite },
-                { path: "/announcements", Component: Announcement },
+                { path: "/events", Component: Announcement },
+                { path: "/news", Component: NewsSection },
+
                 { path: "/barangay", Component: Barangays },
                 { path: "/sangguniangbayan", Component: SangguniangBayan },
                 { path: "/officials", Component: Officials },

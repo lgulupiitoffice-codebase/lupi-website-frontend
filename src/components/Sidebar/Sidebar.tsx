@@ -86,10 +86,7 @@ type SidebarProps = {
 export default function Sidebar({openLogoutModal} : SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const location = useLocation();
-  const { logout } = useAuth();
-  const handleLogout = async () => {
-    await logout();
-  };
+
 
   return (
     <motion.aside

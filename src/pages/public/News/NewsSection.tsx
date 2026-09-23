@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import TreePlanting from "@/assets/news/mayor-2.jpg";
+import SB from "@/assets/news/image_lupi30.jpg";
+import Multipurpose from "@/assets/news/image_lupi6.jpg";
+import Municipal from "@/assets/logos-webp/LGU-NEW.webp";
 import {
   Search,
   Calendar,
@@ -67,8 +71,7 @@ const NEWS_DATA: NewsItem[] = [
     readTime: "4 min read",
     author: "Environment Office",
     department: "MENRO Lupi",
-    image:
-      "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=800",
+    image: TreePlanting,
   },
   {
     id: "3",
@@ -85,8 +88,7 @@ const NEWS_DATA: NewsItem[] = [
     readTime: "3 min read",
     author: "Office of the Secretary",
     department: "Sangguniang Bayan",
-    image:
-      "https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?auto=format&fit=crop&q=80&w=800",
+    image: SB,
   },
   {
     id: "4",
@@ -103,8 +105,7 @@ const NEWS_DATA: NewsItem[] = [
     readTime: "5 min read",
     author: "Project Management Team",
     department: "Lupi Infrastructure Office",
-    image:
-      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&q=80&w=800",
+    image: Multipurpose,
   },
 ];
 
@@ -154,7 +155,7 @@ export default function NewsSection() {
   const pinnedNews = NEWS_DATA.find((item) => item.isPinned);
 
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen font-sans relative">
+    <section className="py-25 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen font-sans relative">
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-8">
@@ -191,7 +192,7 @@ export default function NewsSection() {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative rounded-3xl bg-slate-900 text-white overflow-hidden shadow-xl border border-slate-800"
+            className="relative rounded-3xl background-emerald text-white overflow-hidden shadow-xl border border-slate-800"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 z-10">
@@ -219,38 +220,16 @@ export default function NewsSection() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400">
-                  <div className="flex items-center gap-4">
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-emerald-400" />{" "}
-                      {pinnedNews.date}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-emerald-400" />{" "}
-                      {pinnedNews.readTime}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => setSelectedArticle(pinnedNews)}
-                    className="inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer group"
-                  >
-                    <span>Read Full Notice</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </button>
-                </div>
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400"></div>
               </div>
 
-              <div
-                onClick={() => setSelectedArticle(pinnedNews)}
-                className="lg:col-span-5 relative min-h-60 lg:min-h-full cursor-pointer group overflow-hidden"
-              >
+              <div className="lg:col-span-5 relative min-h-60 lg:min-h-full cursor-pointer group overflow-hidden">
                 <img
-                  src={pinnedNews.image}
+                  src={Municipal}
                   alt={pinnedNews.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-linear-to-t lg:bg-linear-to-r from-slate-900 via-slate-900/40 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t lg:bg-linear-to-r from-emerald-950 via-emerald-900/40 to-transparent" />
               </div>
             </div>
           </motion.div>

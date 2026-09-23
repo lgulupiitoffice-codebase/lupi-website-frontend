@@ -25,9 +25,6 @@ export default function LupiWebsite() {
       <Home />
       <PublicFigure />
       <Tourism />
-      <NewsSection />
-      <PasalubongSection />
-      <Weather />
     </div>
   );
 }

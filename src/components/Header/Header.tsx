@@ -21,7 +21,8 @@ export default function Header() {
 
   const navItems = [
     "Home",
-    "Announcements",
+    "Events",
+    "News",
     "Government",
     "Barangay",
     "Projects",
