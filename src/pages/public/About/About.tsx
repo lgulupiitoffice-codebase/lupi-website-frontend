@@ -12,6 +12,16 @@ import {
   Target,
   Eye,
 } from "lucide-react";
+import Image1 from "@/assets/gallery/webp/imag_lupi.webp";
+import Image2 from "@/assets/gallery/webp/image_lupi.webp";
+import Image3 from "@/assets/gallery/webp/image_lupi1.webp";
+import Image4 from "@/assets/gallery/webp/image_lupi11.webp";
+import Image5 from "@/assets/gallery/webp/image_lupi12.webp";
+import Image6 from "@/assets/gallery/webp/image_lupi14.webp";
+import Image7 from "@/assets/gallery/webp/image_lupi15.webp";
+
+
+
 
 export default function About() {
   const [activeTab, setActiveTab] = useState("all");
@@ -39,43 +49,43 @@ export default function About() {
   const heroGallery = [
     {
       id: 1,
-      src: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
+      src: Image1,
       alt: "Lupi Local Leader",
       pos: "top-[10%] left-[2%] lg:left-[4%] w-24 h-32 sm:w-32 sm:h-40 md:w-36 md:h-48 -rotate-6",
     },
     {
       id: 2,
-      src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
+      src: Image2,
       alt: "Lupi Nature",
       pos: "top-[4%] left-[18%] lg:left-[20%] w-28 h-36 sm:w-36 sm:h-44 md:w-40 md:h-52 rotate-2",
     },
     {
       id: 3,
-      src: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=80",
+      src: Image3,
       alt: "Cultural Festival",
       pos: "top-[2%] left-[40%] md:left-[42%] -translate-x-1/2 w-32 h-40 sm:w-40 sm:h-48 md:w-44 md:h-56 -rotate-2",
     },
     {
       id: 4,
-      src: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80",
+      src: Image4,
       alt: "Town Celebration",
       pos: "top-[4%] right-[18%] lg:right-[20%] w-28 h-36 sm:w-36 sm:h-44 md:w-40 md:h-52 rotate-3",
     },
     {
       id: 5,
-      src: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=600&q=80",
+      src: Image5,
       alt: "Community Gathering",
       pos: "top-[12%] right-[2%] lg:right-[4%] w-24 h-32 sm:w-32 sm:h-40 md:w-36 md:h-48 rotate-6",
     },
     {
       id: 6,
-      src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80",
+      src: Image6,
       alt: "Agricultural Yield",
       pos: "bottom-[8%] left-[8%] lg:left-[12%] w-24 h-32 sm:w-32 sm:h-40 md:w-36 md:h-44 rotate-3",
     },
     {
       id: 7,
-      src: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=600&q=80",
+      src: Image7,
       alt: "Rainforest Canopy",
       pos: "bottom-[6%] right-[8%] lg:right-[12%] w-24 h-32 sm:w-32 sm:h-40 md:w-36 md:h-44 -rotate-3",
     },
@@ -194,6 +204,19 @@ export default function About() {
     {
       q: "How many barangays comprise the municipality?",
       a: "Lupi is politically subdivided into 38 barangays, centered around Poblacion as its seat of local government.",
+    },
+  ];
+  const mission = [
+    {
+      heading: "With Divine Inspiration,",
+      desc: "the Municipality of Lupi shall promote peace and order, ensure the delivery of essential and quality services to its constituency, improve the capability of its local officials & functionaries and increase productivity of its people through enhanced collaboration with the civil society towards the attainment of equitable development achievable through the following strategies;",
+      content: [
+        "Adopting a sustainable agri-industrial development through business opportunities and investment",
+        "Efficient delivery of the basic services to the constituents",
+        "Ensuring people’s participation in planning, implementing and decision-making",
+        "Develop and promote eco-tourism and ensure balanced ecosystem",
+        "Conserving and protecting our environment and natural resources",
+      ],
     },
   ];
 
@@ -361,26 +384,18 @@ export default function About() {
                 <span>Our Mission</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                Uplifting Livelihoods & Protecting Heritage
+                {mission[0].heading}
               </h3>
               <p className="text-slate-600 leading-relaxed text-base sm:text-lg">
-                To serve all 38 barangays through transparent governance,
-                sustainable agricultural programs, robust infrastructure, and
-                protection of the Bicol National Park watershed.
+                {mission[0].desc}
               </p>
               <ul className="space-y-2 pt-2 text-slate-700 text-sm">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>
-                    Empowering local farmers and coconut agricultural trade
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>
-                    Preserving eco-tourism sanctuaries and river systems
-                  </span>
-                </li>
+                {mission[0].content.map((data, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>{data}</span>
+                  </li>
+                ))}
               </ul>
             </motion.div>
 
@@ -397,27 +412,14 @@ export default function About() {
                 <span>Our Vision</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                A Thriving Agri-Eco Model Municipality
+                An Eco Agri-Farm Tourism
               </h3>
               <p className="text-slate-600 leading-relaxed text-base sm:text-lg">
-                To become a premiere model municipality in Camarines Sur
-                recognized for empowered communities, ecological preservation,
-                and sustainable economic growth.
+                “An Eco Agri-Farm Tourism haven in Camarines Sur with
+                God-loving, healthy and empowered community with a strong and
+                progressive economy in an ecologically-balanced, functional
+                environment under a dynamic and transparent governance”
               </p>
-              <ul className="space-y-2 pt-2 text-slate-700 text-sm">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-600" />
-                  <span>
-                    Harmonious blend of modern infrastructure and nature
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-600" />
-                  <span>
-                    Safe, resilient, and culturally vibrant communities
-                  </span>
-                </li>
-              </ul>
             </motion.div>
           </div>
         </section>

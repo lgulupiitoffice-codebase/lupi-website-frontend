@@ -13,7 +13,6 @@ import {
 import { LuBuilding2 } from "react-icons/lu";
 import { RiCommunityFill } from "react-icons/ri";
 import { GrServices } from "react-icons/gr";
-import { useAuth } from "@/context/AuthContext";
 
 interface MenuItem {
   id: string;
