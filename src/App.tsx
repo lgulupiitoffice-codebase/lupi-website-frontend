@@ -89,7 +89,7 @@ function App() {
                   Component: DashboardPage,
                 },
                 {
-                  path: "/admin-announcement",
+                  path: "/admin-event",
                   Component: AdminAnnouncement,
                 },
                 {

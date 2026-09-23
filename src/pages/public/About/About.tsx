@@ -20,9 +20,6 @@ import Image5 from "@/assets/gallery/webp/image_lupi12.webp";
 import Image6 from "@/assets/gallery/webp/image_lupi14.webp";
 import Image7 from "@/assets/gallery/webp/image_lupi15.webp";
 
-
-
-
 export default function About() {
   const [activeTab, setActiveTab] = useState("all");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -99,8 +96,7 @@ export default function About() {
       date: "October 17",
       category: "Religious & Cultural",
       tag: "Grand Feast Day",
-      image:
-        "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80",
+      image: Image4,
       description:
         "Commemorating the founding of Lupi in 1726 under Saint Peter Baptist with street dancing, colorful river processions, and grand parish traditions.",
       highlights: [
@@ -116,8 +112,7 @@ export default function About() {
       date: "May / Annual Harvest",
       category: "Agricultural",
       tag: "Harvest Thanksgiving",
-      image:
-        "https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=1000&q=80",
+      image: Image3,
       description:
         "Honoring Lupi's fertile lands, rich copra yields, and sweet pineapple harvests through agricultural trade fairs and folk dance performances.",
       highlights: [
@@ -133,8 +128,7 @@ export default function About() {
       date: "Summer Eco-Month",
       category: "Eco-Tourism",
       tag: "Nature & Adventure",
-      image:
-        "https://images.unsplash.com/photo-1511497584788-876761c11930?auto=format&fit=crop&w=1000&q=80",
+      image: Image1,
       description:
         "Celebrating Lupi's role as the guardian gateway to Bicol National Park with canopy walks, tree planting drives, and river regattas.",
       highlights: [
@@ -150,8 +144,7 @@ export default function About() {
       date: "Whole Month of May",
       category: "Tradition",
       tag: "Heritage Procession",
-      image:
-        "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=80",
+      image: Image2,
       description:
         "A cherished Bicolano devotion observed across all 38 barangays with floral offerings, evening serenades, and traditional pageantry.",
       highlights: [

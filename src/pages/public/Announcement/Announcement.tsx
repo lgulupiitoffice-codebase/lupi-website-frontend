@@ -512,10 +512,10 @@ export default function Announcement() {
           >
             <div>
               <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                Official Bulletins
+                Official Events
               </h3>
               <p className="text-xs text-slate-500">
-                Pinned notices and municipal advisories
+                Official municipal events
               </p>
             </div>
 

@@ -192,6 +192,7 @@ export default function AddModal({
                 </label>
                 <input
                   type="text"
+                  required
                   placeholder="Enter event title"
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
@@ -205,6 +206,7 @@ export default function AddModal({
                 </label>
                 <input
                   type="text"
+                  required
                   placeholder="e.g 8:00-10:00 AM"
                   onChange={(e) => setTime(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
@@ -233,6 +235,7 @@ export default function AddModal({
                   <div key={index} className="flex items-center gap-2 w-full ">
                     <input
                       type="date"
+                      required
                       onChange={(e) => {
                         setDateList((prev) =>
                           prev.map((date, i) =>
@@ -262,6 +265,7 @@ export default function AddModal({
                 </label>
                 <input
                   type="text"
+                  required
                   placeholder="Event venue or online link"
                   onChange={(e) => setLocation(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
@@ -301,6 +305,7 @@ export default function AddModal({
                 </label>
                 <textarea
                   rows={2}
+                  required
                   placeholder="Additional extended context..."
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />

@@ -31,9 +31,9 @@ const mainMenuItems: MenuItem[] = [
   },
   {
     id: "2",
-    label: "Announcements",
+    label: "Events",
     icon: <FaRegCalendarAlt />,
-    path: "/admin-announcement",
+    path: "/admin-event",
   },
   {
     id: "3",
