@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import SplashScreen from "@/components/SplashScreen/SplashScreen";
 import Tourism from "./public/Tourism/Tourism2";
 import PublicFigure from "./public/PublicFigure/PublicFigure";
+import Weather from "./public/Weather/Weather";
 
 export default function LupiWebsite() {
   const [showSplash, setShowSplash] = useState(true);
@@ -22,6 +23,7 @@ export default function LupiWebsite() {
       <Home />
       <PublicFigure />
       <Tourism />
+      <Weather/>
     </div>
   );
 }

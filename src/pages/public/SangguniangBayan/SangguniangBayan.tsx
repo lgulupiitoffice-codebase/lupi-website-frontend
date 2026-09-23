@@ -12,15 +12,23 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
 } from "lucide-react";
+import SB from "@/assets/officials/sb.jpg";
+import Agravante from "@/assets/officials/agravante.jpg";
+import Riego from "@/assets/officials/riego.jpg";
+import Diamante from "@/assets/officials/diamante.jpg";
+import Ambo from "@/assets/officials/ambo.jpg";
+import Marvida from "@/assets/officials/marvida.jpg";
+import Unknown from "@/assets/officials/unknown.jpg";
+
+import Sarol from "@/assets/officials/sarol.jpg";
+
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 
 // Types
 export interface Official {
   id: number;
   name: string;
-  position: string;
   committee: string;
   image: string;
 }
@@ -57,43 +65,70 @@ export default function SangguniangBayan() {
   const officials: Official[] = [
     {
       id: 1,
-      name: "Hon. Maria Clara Santos",
-      position: "Municipal Vice Mayor & Presiding Officer",
+      name: "Hon. Noel A. Agravante",
       committee: "Chairperson, Committee on Rules & Legal Matters",
-      image:
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
+      image: Agravante,
     },
     {
       id: 2,
-      name: "Hon. Juan Dela Cruz Jr.",
-      position: "SB Member (1st Councilor)",
+      name: "Hon. Ivan Joseph N. Riego.",
       committee: "Chairperson, Committee on Appropriations & Finance",
-      image:
-        "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
+      image: Riego,
     },
     {
       id: 3,
-      name: "Hon. Roberto Reyes",
-      position: "SB Member (2nd Councilor)",
+      name: "Hon. Eleanor P. Sarol",
       committee: "Chairperson, Committee on Infrastructure & Public Works",
-      image:
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400",
+      image: Sarol,
     },
+
     {
       id: 4,
-      name: "Hon. Elena Agoncillo",
-      position: "SB Member (3rd Councilor)",
+      name: "Hon. Josie S. Acero",
       committee: "Chairperson, Committee on Health & Social Welfare",
-      image:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
+      image: Unknown,
     },
     {
       id: 5,
-      name: "Hon. Gabriel Mendoza",
-      position: "SB Member (4th Councilor)",
+      name: "Hon. James King S. Marvida",
       committee: "Chairperson, Committee on Agriculture & Environment",
-      image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400",
+      image: Marvida,
+    },
+    {
+      id: 6,
+      name: "Hon. Maricel A. Macalindong",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Unknown,
+    },
+    {
+      id: 7,
+      name: "Hon. Ambrosio L. Abergos",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Ambo,
+    },
+    {
+      id: 8,
+      name: "Hon. Jodel A. Bautista",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Unknown,
+    },
+    {
+      id: 9,
+      name: "Hon. Marilyn D. Diamante",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Diamante,
+    },
+    {
+      id: 10,
+      name: "Hon. Rodel V. Ramos",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Unknown,
+    },
+    {
+      id: 6,
+      name: "Hon. Diana Deseweh A. Nesortado",
+      committee: "Chairperson, Committee on Agriculture & Environment",
+      image: Unknown,
     },
   ];
 
@@ -253,6 +288,12 @@ export default function SangguniangBayan() {
       {/* Background Soft Lighting Gradients */}
       <div className="absolute top-0 right-1/4 w-160 h-120 bg-emerald-200/40 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-140 h-140 bg-teal-100/50 rounded-full blur-3xl pointer-events-none" />
+      <div
+        style={{ backgroundImage: `url(${SB})` }}
+        className="w-full lg:block hidden h-120 absolute -top-5 "
+      >
+        <div className="inset-0 absolute bg-slate-100/60"></div>
+      </div>
 
       <motion.div
         variants={animate.containerVariants}
@@ -266,7 +307,7 @@ export default function SangguniangBayan() {
           variants={animate.itemVariants}
           className="text-center max-w-3xl mx-auto space-y-4"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full lg:mt-0 md:mt-0 mt-5 bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full lg:mt-20 md:mt-0 mt-5 bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
             <Building2 className="w-4 h-4 text-emerald-600" />
             <span>Legislative Branch of Lupi</span>
           </div>
@@ -288,7 +329,7 @@ export default function SangguniangBayan() {
         {/* Vice Mayor Message Banner */}
         <motion.div
           variants={animate.itemVariants}
-          className="rounded-3xl bg-linear-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-8 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col lg:flex-row items-center gap-8"
+          className="rounded-3xl background-emerald  text-white p-8 sm:p-10 shadow-2xl relative overflow-hidden flex flex-col lg:flex-row items-center gap-8"
         >
           <div className="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -305,15 +346,12 @@ export default function SangguniangBayan() {
 
           <div className="space-y-3 text-center lg:text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
               <span>Message from the Presiding Officer</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black">
               {officials[0].name}
             </h3>
-            <p className="text-xs text-emerald-300 font-semibold">
-              {officials[0].position}
-            </p>
+
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl italic">
               &ldquo;Welcome to our public legislative repository. Here, every
               citizen has direct access to the ordinances and resolutions
@@ -361,9 +399,7 @@ export default function SangguniangBayan() {
                 <h4 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-600 transition-colors leading-tight">
                   {member.name}
                 </h4>
-                <p className="text-[11px] font-bold text-emerald-700 mt-0.5">
-                  {member.position}
-                </p>
+
                 <p className="text-[10px] text-slate-500 mt-2 line-clamp-2">
                   {member.committee}
                 </p>
