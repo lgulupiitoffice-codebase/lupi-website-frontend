@@ -7,16 +7,20 @@ import CouncilorCard from "./component/CouncilorCard";
 import AchievementCard from "./component/AchievementCard";
 import MayorProfile from "./component/MayorProfile";
 import SectionHeader from "./component/SectionHeader";
+import ViceMayor from "../../../assets/officials/agravante.jpg";
+import Councilor1 from "@/assets/officials/diamante.jpg";
+import Councilor2 from "@/assets/officials/ambo.jpg";
+import Councilor3 from "@/assets/officials/marvida.jpg";
+import Councilor4 from "@/assets/officials/sarol.jpg";
 
 export default function Officials() {
   const animate = useInOutAnimation();
 
   // Vice Mayor Data
   const viceMayor = {
-    name: "Hon. Maria Clara Santos",
+    name: "Hon. Noel Agravante",
     title: "Municipal Vice Mayor",
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800",
+    image: ViceMayor,
     message:
       "Working hand-in-hand with the council to legislate programs that uplift every Lupinian family.",
   };
@@ -24,39 +28,23 @@ export default function Officials() {
   // Councilors with full name + official title
   const councilorItems = [
     {
-      image:
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Juan Dela Cruz",
+      image: Councilor1,
+      name: "Hon. Diamante",
       title: "Sangguniang Bayan Member",
     },
     {
-      image:
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Elena G. Torres",
+      image: Councilor2,
+      name: "Hon. Ambo Abergos",
       title: "Sangguniang Bayan Member",
     },
     {
-      image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Ricardo P. Dalisay",
+      image: Councilor3,
+      name: "Hon. King Marvida",
       title: "Sangguniang Bayan Member",
     },
     {
-      image:
-        "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Sofia M. Aquino",
-      title: "Sangguniang Bayan Member",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Mark Anthony Ramos",
-      title: "Sangguniang Bayan Member",
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800",
-      name: "Hon. Angela K. Mendoza",
+      image: Councilor4,
+      name: "Hon. Lenlen Sarol",
       title: "Sangguniang Bayan Member",
     },
   ];

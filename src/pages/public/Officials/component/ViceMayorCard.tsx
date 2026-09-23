@@ -1,46 +1,116 @@
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { Quote, ShieldCheck, Mail, Phone } from "lucide-react"; // Ensure lucide-react is installed
+
+type ViceMayorData = {
+  image: string;
+  name: string;
+  title: string;
+  message: string;
+  honorific?: string; // e.g. "Hon."
+  badgeText?: string; // Default: "Presiding Officer"
+  email?: string;
+  phone?: string;
+};
+
 type CardProps = {
-    pattern?: any;
-    viceMayor: {
-        image: string;
-        name: string;
-        title: string;
-        message: string;
-    };
-    variants?: any;
-  };
-export default function ViceMayorCard({viceMayor, variants, pattern}: CardProps) {
-    return(
-          <motion.div
-          variants={variants}
-          className="w-full max-w-2xl mx-auto mb-20 text-center"
-        >
-          <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 flex flex-col items-center relative overflow-hidden">
-                   <div className= "absolute bottom-0 inset-x-0">
-                  <img src={pattern} alt="Pattern 2" className="w-full h-full object-cover -scale-y-100" />
-                </div>
-            <div className="relative mb-4">
-              <img
-                src={viceMayor.image}
-                alt={viceMayor.name}
-                className="lg:w-65 lg:h-65 w-60 h-60 rounded-2xl object-cover shadow-md border-4 border-emerald-50"
-              />
-            </div>
+  viceMayor: ViceMayorData;
+  pattern?: string;
+  variants?: Variants;
+};
 
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-600 bg-teal-50 px-3 py-1 rounded-full mb-2">
-              Presiding Officer
-            </span>
-            <h3 className="text-2xl font-bold text-slate-900">
-              {viceMayor.name}
-            </h3>
-            <p className="text-sm font-semibold text-teal-700 mt-0.5 mb-4">
-              {viceMayor.title}
-            </p>
+export default function ViceMayorCard({ viceMayor, variants, pattern }: CardProps) {
+  const honorific = viceMayor.honorific ?? "Hon.";
+  const badgeText = viceMayor.badgeText ?? "Presiding Officer";
 
-            <p className="text-sm text-slate-600 italic max-w-lg leading-relaxed">
-              "{viceMayor.message}"
-            </p>
+  return (
+    <motion.div
+      variants={variants}
+      className="w-full max-w-2xl mx-auto mb-16 text-center"
+    >
+      <div className="group relative bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl shadow-emerald-950/5 flex flex-col items-center overflow-hidden">
+        {/* Top Accent Gradient Bar */}
+        <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emerald-900 via-emerald-600 to-amber-500" />
+
+        {/* Background Pattern Overlay */}
+        {pattern && (
+          <div className="absolute bottom-0 inset-x-0 opacity-15 pointer-events-none select-none">
+            <img
+              src={pattern}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover -scale-y-100"
+            />
           </div>
-        </motion.div>
-    );
+        )}
+
+        {/* Featured Profile Image with Double Ring & Seal */}
+        <div className="relative z-10 mb-5">
+          <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-2xl p-1 bg-gradient-to-b from-emerald-600 to-amber-400 shadow-lg">
+            <img
+              src={viceMayor.image}
+              alt={`${honorific} ${viceMayor.name}`}
+              className="w-full h-full object-cover object-top rounded-xl bg-emerald-50"
+              loading="lazy"
+            />
+          </div>
+
+          {/* Official Verification Badge */}
+          <div className="absolute -bottom-2 -right-2 bg-emerald-950 text-amber-400 p-2 rounded-full shadow-md border-2 border-white">
+            <ShieldCheck size={20} className="stroke-[2.5]" />
+          </div>
+        </div>
+
+        {/* Role & Title Tag */}
+        <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1 rounded-full mb-3">
+          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+          {badgeText}
+        </div>
+
+        {/* Official Name */}
+        <h3 className="relative z-10 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          <span className="text-slate-500 font-normal text-xl block sm:inline mr-1.5">
+            {honorific}
+          </span>
+          {viceMayor.name}
+        </h3>
+
+        {/* Designation */}
+        <p className="relative z-10 text-sm sm:text-base font-semibold text-emerald-800 mt-1 mb-6">
+          {viceMayor.title}
+        </p>
+
+        {/* Executive Statement / Message Block */}
+        <div className="relative z-10 bg-slate-50/80 border border-slate-200/60 rounded-2xl p-5 sm:p-6 max-w-xl w-full">
+          <Quote className="w-6 h-6 text-emerald-700/30 mb-2 mx-auto rotate-180" />
+          <p className="text-sm sm:text-base text-slate-700 italic leading-relaxed font-serif">
+            "{viceMayor.message}"
+          </p>
+        </div>
+
+        {/* Optional Direct Contact Triggers */}
+        {(viceMayor.email || viceMayor.phone) && (
+          <div className="relative z-10 flex items-center justify-center gap-3 mt-6 pt-2 border-t border-slate-100 w-full max-w-xs">
+            {viceMayor.email && (
+              <a
+                href={`mailto:${viceMayor.email}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors"
+              >
+                <Mail size={15} />
+                <span>Contact Office</span>
+              </a>
+            )}
+            {viceMayor.phone && (
+              <a
+                href={`tel:${viceMayor.phone}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors"
+              >
+                <Phone size={15} />
+                <span>Call Hotline</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
 }

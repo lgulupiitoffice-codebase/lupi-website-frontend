@@ -226,7 +226,7 @@ export default function Home() {
             </Link>
 
             <Link
-              to="/announcements"
+              to="/news"
               className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20 hover:border-white/40 transition-all"
             >
               Latest News
