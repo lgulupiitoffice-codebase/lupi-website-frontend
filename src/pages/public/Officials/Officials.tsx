@@ -29,22 +29,22 @@ export default function Officials() {
   const councilorItems = [
     {
       image: Councilor1,
-      name: "Hon. Diamante",
+      name: "Hon. Marilyn D. Diamante",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor2,
-      name: "Hon. Ambo Abergos",
+      name: "Hon. Ambrosio L. Abergos",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor3,
-      name: "Hon. King Marvida",
+      name: "Hon. James King N. Marvida",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor4,
-      name: "Hon. Lenlen Sarol",
+      name: "Hon. Eleonor P. Sarol",
       title: "Sangguniang Bayan Member",
     },
   ];

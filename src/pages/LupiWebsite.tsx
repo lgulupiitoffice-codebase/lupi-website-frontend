@@ -18,6 +18,7 @@ export default function LupiWebsite() {
   if (showSplash) {
     return <SplashScreen />;
   }
+  
   return (
     <div className="w-screen">
       <Home />

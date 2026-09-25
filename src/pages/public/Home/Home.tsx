@@ -15,6 +15,7 @@ import { useRef, useState, useEffect } from "react";
 import Pattern from "@/assets/pattern/pattern7.svg";
 import HeroVideo from "@/assets/LGU-Video.mp4";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import Voice from "@/assets/voice/lupi_voiceover.m4a";
 
 function StatValue({ value }: { value: string }) {
   const ref = useRef(null);
@@ -94,6 +95,15 @@ export default function Home() {
     { icon: Building2, label: "38 Barangays" },
     { icon: Waves, label: "Coastal Municipality, Camarines Sur" },
   ];
+
+  const voice = new Audio(Voice);
+
+  const playVoice = () =>{
+    voice.play();
+  }
+  useEffect(() =>{
+    playVoice();
+  }, []);
 
   return (
     <section
