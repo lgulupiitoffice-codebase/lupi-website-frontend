@@ -48,7 +48,7 @@ export default function LoginPage() {
       <BackHomeButton />
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl shadow-slate-200/80 border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
         {/* Left Side: Brand Hero Section (Hidden on small screens) */}
-        <div className="hidden lg:flex flex-col justify-between p-12 bg-linear-to-br from-emerald-600 via-teal-700 to-slate-900 text-white relative overflow-hidden">
+        <div className="hidden lg:flex flex-col justify-between p-12 background-emerald text-white relative overflow-hidden">
           {/* Subtle Background Art */}
           <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-teal-300/20 blur-3xl pointer-events-none" />

@@ -16,6 +16,9 @@ import StatisticCard from "./components/StatisticsCard";
 import BarangayCard from "./components/BarangayCard";
 import BarangayModal from "./components/BarangayModal";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import Image1 from "@/assets/gallery/webp/image_lupi11.webp";
+import Image2 from "@/assets/gallery/webp/image_lupi8.webp";
+import Image3 from "@/assets/gallery/webp/image_lupi1.webp";
 
 // ==========================================
 // 1. DATA MODEL & CMS TYPES (Section 13)
@@ -99,8 +102,7 @@ const MOCK_BARANGAYS: BarangayItem[] = [
       "Established as the administrative center of Lupi during early township development, Poblacion has historically hosted the municipal hall and primary public market.",
     logoUrl:
       "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
-    coverImageUrl:
-      "https://images.unsplash.com/photo-1577495508048-b635879837f1?q=80&w=1200&auto=format&fit=crop",
+    coverImageUrl: Image1,
     population: 3420,
     households: 780,
     areaKm2: 4.2,
@@ -191,8 +193,7 @@ const MOCK_BARANGAYS: BarangayItem[] = [
         title: "Plaza Rehabilitation & Solar Lighting",
         description:
           "Installation of energy-efficient solar street lamps and beautification of the civic plaza.",
-        imageUrl:
-          "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=600&auto=format&fit=crop",
+        imageUrl: Image2,
         status: "Completed",
         date: "May 2026",
       },
@@ -220,8 +221,7 @@ const MOCK_BARANGAYS: BarangayItem[] = [
       "Named after the patron saint of farmers, San Isidro has historically been the primary agricultural basket of the municipality.",
     logoUrl:
       "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
-    coverImageUrl:
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1200&auto=format&fit=crop",
+    coverImageUrl: Image3,
     population: 2150,
     households: 490,
     areaKm2: 8.5,
@@ -283,7 +283,7 @@ const MOCK_BARANGAYS: BarangayItem[] = [
     logoUrl:
       "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
     coverImageUrl:
-      "https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1200&auto=format&fit=crop",
+      Image3,
     population: 1840,
     households: 395,
     areaKm2: 12.1,
