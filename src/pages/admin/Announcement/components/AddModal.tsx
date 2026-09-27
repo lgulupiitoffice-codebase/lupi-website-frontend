@@ -14,7 +14,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
 type AddModalProps = {
@@ -47,10 +47,10 @@ export default function AddModal({
   ]);
 
   const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [dateList, setDateList] = useState([""]);
-  const [dynamicLink, setDynamicLink] = useState(["title"]);
 
   const handleAddContact = () => {
     setContacts((prev) => [
@@ -149,6 +149,14 @@ export default function AddModal({
       setIsSubmitting(false);
     }
   };
+  // revoke image preview
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
   return (
     <AnimatePresence>
       <motion.div
@@ -306,6 +314,7 @@ export default function AddModal({
                 <textarea
                   rows={2}
                   required
+                  onChange={(e) => setContentInfo(e.target.value)}
                   placeholder="Additional extended context..."
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -328,7 +337,7 @@ export default function AddModal({
                 </div>
 
                 <div className="space-y-3">
-                  {dynamicLink.map((item, idx) => (
+                  {contacts.map((item, idx) => (
                     <div
                       key={idx}
                       className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative group"
@@ -348,7 +357,7 @@ export default function AddModal({
                           }}
                           className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                         />
-                        {dynamicLink.length > 1 && (
+                        {contacts.length > 1 && (
                           <button
                             type="button"
                             onClick={() => handleRemoveContact(idx)}
@@ -395,7 +404,7 @@ export default function AddModal({
                 </div>
 
                 <div className="space-y-3">
-                  {dynamicLink.map((item, idx) => (
+                  {links.map((item, idx) => (
                     <div
                       key={idx}
                       className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative group"
@@ -415,7 +424,7 @@ export default function AddModal({
                           }}
                           className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                         />
-                        {dynamicLink.length > 1 && (
+                        {links.length > 1 && (
                           <button
                             type="button"
                             onClick={() => handleRemoveLink(idx)}
@@ -457,11 +466,22 @@ export default function AddModal({
                       const file = e.target.files?.[0] ?? null;
 
                       console.log("Selected image:", file);
-
+                      if (!file) return;
                       setImage(file);
+                      setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
+                  <div className="w-full flex justify-center mb-2">
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        className=" h-20 rounded-md"
+                        alt=""
+                      />
+                    )}
+                  </div>
+
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
                       <UploadCloud className="w-5 h-5" />

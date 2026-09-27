@@ -57,6 +57,7 @@ export default function AddModal({
   );
 
   const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [dateList, setDateList] = useState(
@@ -299,7 +300,7 @@ export default function AddModal({
                 </label>
                 <textarea
                   rows={2}
-                  value={contentInfo}
+                  defaultValue={event.desc}
                   onChange={(e) => setContentInfo(e.target.value)}
                   placeholder="Additional extended context..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
@@ -327,6 +328,7 @@ export default function AddModal({
                 </label>
                 <textarea
                   rows={2}
+                  onChange={(e) => setContentInfo(e.target.value)}
                   placeholder="Additional extended context..."
                   className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -358,7 +360,6 @@ export default function AddModal({
                         <input
                           type="text"
                           defaultValue={contact.person}
-                          placeholder="Name (e.g. Juan Dela Cruz)"
                           onChange={(e) => {
                             setContacts((prev) =>
                               prev.map((item, i) =>
@@ -482,11 +483,22 @@ export default function AddModal({
                       const file = e.target.files?.[0] ?? null;
 
                       console.log("Selected image:", file);
-
+                      if(!file) return;
                       setImage(file);
+                      setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
+                  <div className="w-full flex justify-center mb-2">
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        className=" h-20 rounded-md"
+                        alt=""
+                      />
+                    )}
+                  </div>
+
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
                       <UploadCloud className="w-5 h-5" />
