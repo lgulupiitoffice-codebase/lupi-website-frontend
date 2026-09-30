@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp,
@@ -15,20 +15,22 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import {
+  fetchFreshProjects,
+  getCachedProjects,
+  isProjectCacheStale,
+  type Projects,
+} from "@/axios/project/project-api";
 
-export interface ProjectItem {
-  id: number;
-  name: string;
-  category: string;
-  description: string;
-  contractor: string;
-  cost: number;
-  status: "Completed" | "On-going" | "Planning";
-  completionDate: string;
-}
+
 
 export default function Projects() {
   const animate = useInOutAnimation();
+
+  // State of data
+  const [projects, setProjects] = useState<Projects[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,88 +38,109 @@ export default function Projects() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  // Municipal Project Dataset
-  const projectsData: ProjectItem[] = [
-    {
-      id: 1,
-      name: "Farm-to-Market Road Concrete Paving Phase II",
-      category: "Infrastructure",
-      description:
-        "2.5 km concrete road expansion connecting rural agricultural barangays to the main economic hub.",
-      contractor: "Aang Construction & Supply Inc.",
-      cost: 14500000,
-      status: "Completed",
-      completionDate: "May 14, 2026",
-    },
-    {
-      id: 2,
-      name: "Municipal Disaster Risk Reduction & Rescue Center",
-      category: "Public Safety",
-      description:
-        "State-of-the-art 2-story command center equipped with emergency response logistics and staging area.",
-      contractor: "Vanguard Builders Corp.",
-      cost: 28000000,
-      status: "On-going",
-      completionDate: "Target: Nov 2026",
-    },
-    {
-      id: 3,
-      name: "Barangay Health Station & Dental Clinic Modernization",
-      category: "Healthcare",
-      description:
-        "Upgrade of medical diagnostics equipment and expansion of patient treatment capacity.",
-      contractor: "Apex Medical Infrastructure",
-      cost: 6200000,
-      status: "Completed",
-      completionDate: "March 20, 2026",
-    },
-    {
-      id: 4,
-      name: "Central Drainage System & Flood Mitigation Network",
-      category: "Infrastructure",
-      description:
-        "Reinforced concrete box culverts installation along main arterial roads to prevent localized flooding.",
-      contractor: "HydroTech Engineering Services",
-      cost: 18900000,
-      status: "On-going",
-      completionDate: "Target: Dec 2026",
-    },
-    {
-      id: 5,
-      name: "Municipal Solar-Powered Street Lighting Project",
-      category: "Energy",
-      description:
-        "Installation of 350 eco-friendly smart solar LED lighting poles along national highway corridors.",
-      contractor: "EcoBright Solutions Philippines",
-      cost: 9800000,
-      status: "Completed",
-      completionDate: "January 10, 2026",
-    },
-    {
-      id: 6,
-      name: "Public Market Commercial Complex Renovation",
-      category: "Commerce",
-      description:
-        "Comprehensive overhaul of wet market sections, sanitation systems, and modern stall layouts.",
-      contractor: "Tri-Core Structural Developers",
-      cost: 32500000,
-      status: "Planning",
-      completionDate: "Target: Q2 2027",
-    },
-  ];
+   // Fetch of Projects
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProjects = async () => {
+      try {
+        setError(null);
+
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedProjects = getCachedProjects();
+
+        if (cachedProjects && isMounted) {
+          // Show cached events immediately
+          setProjects(cachedProjects);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedProjects || isProjectCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshProjects();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setProjects((currentProjects) => {
+          const currentData = JSON.stringify(currentProjects);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentProjects;
+          }
+
+          return response.data;
+        });
+
+        setError(null);
+      } catch (error) {
+        console.error("Failed to load projects:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedProjects && isMounted) {
+          setError("Failed to load projects.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Aggregated Analytics
   const analytics = useMemo(() => {
-    const total = projectsData.length;
-    const completed = projectsData.filter(
+    const total = projects.length;
+    const completed = projects.filter(
       (p) => p.status === "Completed",
     ).length;
-    const ongoing = projectsData.filter((p) => p.status === "On-going").length;
-    const planning = projectsData.filter((p) => p.status === "Planning").length;
-    const totalInvestment = projectsData.reduce((sum, p) => sum + p.cost, 0);
+    const ongoing = projects.filter((p) => p.status === "On-going").length;
+    const planning = projects.filter((p) => p.status === "Planning").length;
+    const totalInvestment = projects.reduce((sum, p) => sum + p.cost, 0);
 
     return { total, completed, ongoing, planning, totalInvestment };
-  }, [projectsData]);
+  }, [projects]);
 
   // 3D Bar Colors & Heights
   const chartData = [
@@ -152,9 +175,9 @@ export default function Projects() {
 
   // Filter & Search Logic
   const filteredProjects = useMemo(() => {
-    return projectsData.filter((item) => {
+    return projects.filter((item) => {
       const matchesSearch =
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.contractor.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.description.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -163,7 +186,7 @@ export default function Projects() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [searchTerm, statusFilter, projectsData]);
+  }, [searchTerm, statusFilter, projects]);
 
   // Pagination
   const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
@@ -172,6 +195,7 @@ export default function Projects() {
     return filteredProjects.slice(start, start + itemsPerPage);
   }, [filteredProjects, currentPage]);
 
+  // 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-PH", {
       style: "currency",
@@ -179,6 +203,16 @@ export default function Projects() {
       maximumFractionDigits: 0,
     }).format(amount);
   };
+
+ // Format Date
+  const formatEventDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+ 
 
   return (
     <>
@@ -490,9 +524,9 @@ export default function Projects() {
                 <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
                   <AnimatePresence mode="wait">
                     {paginatedProjects.length > 0 ? (
-                      paginatedProjects.map((project) => (
+                      filteredProjects.map((project) => (
                         <motion.tr
-                          key={project.id}
+                          key={project._id}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
@@ -506,7 +540,7 @@ export default function Projects() {
                                 {project.category}
                               </span>
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
-                                {project.name}
+                                {project.projectName}
                               </h4>
                               <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                                 {project.description}
@@ -549,9 +583,7 @@ export default function Projects() {
                           </td>
 
                           {/* Completion Date */}
-                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
-                            {project.completionDate}
-                          </td>
+                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">{formatEventDate(project.completionDate)}</td>
                         </motion.tr>
                       ))
                     ) : (

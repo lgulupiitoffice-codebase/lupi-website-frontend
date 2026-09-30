@@ -65,7 +65,7 @@ export default function Announcement() {
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
 
-  // Announcements and Events Dataset
+  // Events Dataset
 
   useEffect(() => {
     let isMounted = true;
@@ -134,14 +134,14 @@ export default function Announcement() {
 
         setError(null);
       } catch (error) {
-        console.error("Failed to load announcements:", error);
+        console.error("Failed to load events:", error);
 
         /*
          * If cache exists, keep showing it.
          * Only show an error when there is no cached data.
          */
         if (!getCachedEvents && isMounted) {
-          setError("Failed to load announcements.");
+          setError("Failed to load events.");
         }
       } finally {
         if (isMounted) {
