@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp,
@@ -16,10 +16,16 @@ import {
   Plus,
   Pencil,
   Trash2,
-  X,
-  AlertTriangle,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import {
+  fetchFreshProjects,
+  getCachedProjects,
+  isProjectCacheStale,
+  type Projects,
+} from "@/axios/project/project-api";
+import toast from "react-hot-toast";
+import AddModal from "./components/AddModal";
 
 export interface ProjectItem {
   id: number;
@@ -32,91 +38,126 @@ export interface ProjectItem {
   completionDate: string;
 }
 
-const initialProjects: ProjectItem[] = [
-  {
-    id: 1,
-    name: "Farm-to-Market Road Concrete Paving Phase II",
-    category: "Infrastructure",
-    description:
-      "2.5 km concrete road expansion connecting rural agricultural barangays to the main economic hub.",
-    contractor: "Aang Construction & Supply Inc.",
-    cost: 14500000,
-    status: "Completed",
-    completionDate: "May 14, 2026",
-  },
-  {
-    id: 2,
-    name: "Municipal Disaster Risk Reduction & Rescue Center",
-    category: "Public Safety",
-    description:
-      "State-of-the-art 2-story command center equipped with emergency response logistics and staging area.",
-    contractor: "Vanguard Builders Corp.",
-    cost: 28000000,
-    status: "On-going",
-    completionDate: "Target: Nov 2026",
-  },
-  {
-    id: 3,
-    name: "Barangay Health Station & Dental Clinic Modernization",
-    category: "Healthcare",
-    description:
-      "Upgrade of medical diagnostics equipment and expansion of patient treatment capacity.",
-    contractor: "Apex Medical Infrastructure",
-    cost: 6200000,
-    status: "Completed",
-    completionDate: "March 20, 2026",
-  },
-  {
-    id: 4,
-    name: "Central Drainage System & Flood Mitigation Network",
-    category: "Infrastructure",
-    description:
-      "Reinforced concrete box culverts installation along main arterial roads to prevent localized flooding.",
-    contractor: "HydroTech Engineering Services",
-    cost: 18900000,
-    status: "On-going",
-    completionDate: "Target: Dec 2026",
-  },
-  {
-    id: 5,
-    name: "Municipal Solar-Powered Street Lighting Project",
-    category: "Energy",
-    description:
-      "Installation of 350 eco-friendly smart solar LED lighting poles along national highway corridors.",
-    contractor: "EcoBright Solutions Philippines",
-    cost: 9800000,
-    status: "Completed",
-    completionDate: "January 10, 2026",
-  },
-  {
-    id: 6,
-    name: "Public Market Commercial Complex Renovation",
-    category: "Commerce",
-    description:
-      "Comprehensive overhaul of wet market sections, sanitation systems, and modern stall layouts.",
-    contractor: "Tri-Core Structural Developers",
-    cost: 32500000,
-    status: "Planning",
-    completionDate: "Target: Q2 2027",
-  },
-];
 
-const emptyProjectForm: Omit<ProjectItem, "id"> = {
-  name: "",
-  category: "Infrastructure",
-  description: "",
-  contractor: "",
-  cost: 0,
-  status: "Planning",
-  completionDate: "",
-};
 
 export default function AdminProjects() {
   const animate = useInOutAnimation();
 
-  // Dynamic State Data
-  const [projectsData, setProjectsData] =
-    useState<ProjectItem[]>(initialProjects);
+  // State of data
+  const [projects, setProjects] = useState<Projects[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // State of modal
+  const [openAddModal, setOpenAddModal] = useState(false);
+ 
+  const fetchProjects = async () => {
+    try {
+
+      const response = await fetchFreshProjects();
+
+      setProjects((currentProjects) => {
+        const currentData = JSON.stringify(currentProjects);
+        const freshData = JSON.stringify(response.data);
+
+        if (currentData === freshData) {
+          return currentProjects;
+        }
+
+        return response.data;
+      });
+    } catch (error) {
+      console.error("Failed to load announcements:", error);
+
+    } finally {
+      setLoading(false);
+    }
+  };
+  // Fetch of Projects
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProjects = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedProjects = getCachedProjects();
+
+        if (cachedProjects && isMounted) {
+          // Show cached events immediately
+          setProjects(cachedProjects);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedProjects || isProjectCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshProjects();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setProjects((currentProjects) => {
+          const currentData = JSON.stringify(currentProjects);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentProjects;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load projects:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedProjects && isMounted) {
+          toast.error("Failed to load projects.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProjects();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
@@ -124,34 +165,23 @@ export default function AdminProjects() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  // Modal Control States
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<ProjectItem | null>(
-    null,
-  );
-  const [deletingProject, setDeletingProject] = useState<ProjectItem | null>(
-    null,
-  );
+ 
 
-  // Form State for Add / Edit Modals
-  const [formData, setFormData] =
-    useState<Omit<ProjectItem, "id">>(emptyProjectForm);
+ 
 
   // Aggregated Analytics
   const analytics = useMemo(() => {
-    const total = projectsData.length;
-    const completed = projectsData.filter(
-      (p) => p.status === "Completed",
-    ).length;
-    const ongoing = projectsData.filter((p) => p.status === "On-going").length;
-    const planning = projectsData.filter((p) => p.status === "Planning").length;
-    const totalInvestment = projectsData.reduce(
+    const total = projects.length;
+    const completed = projects.filter((p) => p.status === "Completed").length;
+    const ongoing = projects.filter((p) => p.status === "On-going").length;
+    const planning = projects.filter((p) => p.status === "Planning").length;
+    const totalInvestment = projects.reduce(
       (sum, p) => sum + Number(p.cost || 0),
       0,
     );
 
     return { total, completed, ongoing, planning, totalInvestment };
-  }, [projectsData]);
+  }, [projects]);
 
   // 3D Bar Data
   const chartData = [
@@ -192,9 +222,9 @@ export default function AdminProjects() {
 
   // Filter & Search Logic
   const filteredProjects = useMemo(() => {
-    return projectsData.filter((item) => {
+    return projects.filter((item) => {
       const matchesSearch =
-        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.contractor.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.description.toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -203,7 +233,7 @@ export default function AdminProjects() {
 
       return matchesSearch && matchesStatus;
     });
-  }, [searchTerm, statusFilter, projectsData]);
+  }, [searchTerm, statusFilter, projects]);
 
   // Pagination
   const totalPages = Math.ceil(filteredProjects.length / itemsPerPage) || 1;
@@ -220,56 +250,18 @@ export default function AdminProjects() {
     }).format(amount);
   };
 
-  // Handlers
-  const handleOpenAdd = () => {
-    setFormData(emptyProjectForm);
-    setIsAddOpen(true);
-  };
-
-  const handleOpenEdit = (project: ProjectItem) => {
-    setEditingProject(project);
-    setFormData({
-      name: project.name,
-      category: project.category,
-      description: project.description,
-      contractor: project.contractor,
-      cost: project.cost,
-      status: project.status,
-      completionDate: project.completionDate,
+  // Format Date
+  const formatEventDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
-  const handleSaveAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newProject: ProjectItem = {
-      ...formData,
-      id: Date.now(),
-      cost: Number(formData.cost),
-    };
-    setProjectsData((prev) => [newProject, ...prev]);
-    setIsAddOpen(false);
-  };
-
-  const handleSaveEdit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingProject) return;
-
-    setProjectsData((prev) =>
-      prev.map((item) =>
-        item.id === editingProject.id
-          ? { ...formData, id: editingProject.id, cost: Number(formData.cost) }
-          : item,
-      ),
-    );
-    setEditingProject(null);
-  };
-
-  const handleConfirmDelete = () => {
-    if (!deletingProject) return;
-    setProjectsData((prev) =>
-      prev.filter((item) => item.id !== deletingProject.id),
-    );
-    setDeletingProject(null);
+   // Action handlers
+  const handleOpenModal = () => {
+    setOpenAddModal(!openAddModal);
   };
 
   return (
@@ -551,10 +543,7 @@ export default function AdminProjects() {
                 </div>
 
                 {/* Add New Project Button */}
-                <button
-                  onClick={handleOpenAdd}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
-                >
+                <button onClick={handleOpenModal} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap">
                   <Plus className="w-4 h-4" />
                   <span>Add Project</span>
                 </button>
@@ -579,7 +568,7 @@ export default function AdminProjects() {
                     {paginatedProjects.length > 0 ? (
                       paginatedProjects.map((project) => (
                         <motion.tr
-                          key={project.id}
+                          key={project._id}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
@@ -592,7 +581,7 @@ export default function AdminProjects() {
                                 {project.category}
                               </span>
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
-                                {project.name}
+                                {project.projectName}
                               </h4>
                               <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                                 {project.description}
@@ -632,21 +621,19 @@ export default function AdminProjects() {
                           </td>
 
                           <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
-                            {project.completionDate}
+                            {formatEventDate(project.completionDate)}
                           </td>
 
                           {/* Action Buttons */}
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={() => handleOpenEdit(project)}
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit Project"
                               >
                                 <Pencil className="w-4 h-4" />
                               </button>
                               <button
-                                onClick={() => setDeletingProject(project)}
                                 className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
                                 title="Delete Project"
                               >
@@ -710,254 +697,13 @@ export default function AdminProjects() {
         </motion.div>
       </section>
 
-      {/* ================= MODALS (ADD / EDIT / DELETE) ================= */}
-      <AnimatePresence>
-        {/* ADD / EDIT MODAL */}
-        {(isAddOpen || editingProject !== null) && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                setIsAddOpen(false);
-                setEditingProject(null);
-              }}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
-            />
-
-            {/* Modal Box */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-8 z-10 overflow-hidden"
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  {editingProject
-                    ? "Edit Project Details"
-                    : "Add New Municipal Project"}
-                </h3>
-                <button
-                  onClick={() => {
-                    setIsAddOpen(false);
-                    setEditingProject(null);
-                  }}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form
-                onSubmit={editingProject ? handleSaveEdit : handleSaveAdd}
-                className="mt-5 space-y-4"
-              >
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                    Project Title
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                    placeholder="e.g. Barangay Health Center Renovation"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                      Category
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.category}
-                      onChange={(e) =>
-                        setFormData({ ...formData, category: e.target.value })
-                      }
-                      placeholder="e.g. Infrastructure, Healthcare"
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                      Status
-                    </label>
-                    <select
-                      value={formData.status}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          status: e.target.value as
-                            | "Completed"
-                            | "On-going"
-                            | "Planning",
-                        })
-                      }
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
-                    >
-                      <option value="Planning">Planning</option>
-                      <option value="On-going">On-going</option>
-                      <option value="Completed">Completed</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                      Contractor
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.contractor}
-                      onChange={(e) =>
-                        setFormData({ ...formData, contractor: e.target.value })
-                      }
-                      placeholder="Contractor company name"
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                      Budget / Cost (PHP)
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="0"
-                      value={formData.cost}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          cost: Number(e.target.value),
-                        })
-                      }
-                      placeholder="1000000"
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                    Completion Target / Date
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.completionDate}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        completionDate: e.target.value,
-                      })
-                    }
-                    placeholder="e.g. Target: Dec 2026 or Oct 12, 2026"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    placeholder="Brief description of project scope..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                  />
-                </div>
-
-                <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAddOpen(false);
-                      setEditingProject(null);
-                    }}
-                    className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
-                  >
-                    {editingProject ? "Save Changes" : "Create Project"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-
-        {/* DELETE CONFIRMATION MODAL */}
-        {deletingProject !== null && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDeletingProject(null)}
-              className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-8 z-10 text-center"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-
-              <h3 className="text-lg font-extrabold text-slate-900">
-                Delete Project?
-              </h3>
-              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                Are you sure you want to delete{" "}
-                <strong className="text-slate-800">
-                  "{deletingProject.name}"
-                </strong>
-                ? This action will update the analytics immediately.
-              </p>
-
-              <div className="mt-6 flex items-center justify-center gap-3">
-                <button
-                  onClick={() => setDeletingProject(null)}
-                  className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleConfirmDelete}
-                  className="w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/20 transition-all cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+     
+       {/* ADD MODAL FOR EVENT DETAILS */}
+            <div>
+              {openAddModal && (
+                <AddModal onProjectCreated={fetchProjects} closeModal={handleOpenModal} />
+              )}
+            </div>
     </>
   );
 }
