@@ -10,18 +10,17 @@ import {
   X,
   Pin,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import AnnouncementCard from "./components/AnnouncementCard";
 import {
   fetchFreshEvents,
   getCachedEvents,
-  getEvents,
   isEventsCacheStale,
   getEventById,
   type Event,
 } from "@/axios/events/event-api";
 import AnnouncementModal from "./components/AnnouncementModal";
+import toast from "react-hot-toast";
 
 export interface AnnouncementItem {
   id: number;
@@ -49,7 +48,6 @@ export default function Announcement() {
   const [openEventListModal, setOpenEventListModal] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [openEventModal, setOpenEventModal] = useState(false);
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
@@ -72,7 +70,6 @@ export default function Announcement() {
 
     const loadEvents = async () => {
       try {
-        setError(null);
 
         /*
          * =====================================================
@@ -132,16 +129,16 @@ export default function Announcement() {
           return response.data;
         });
 
-        setError(null);
       } catch (error) {
         console.error("Failed to load events:", error);
+        toast.error("Failed to load events:");
 
         /*
          * If cache exists, keep showing it.
          * Only show an error when there is no cached data.
          */
         if (!getCachedEvents && isMounted) {
-          setError("Failed to load events.");
+          toast.error("Failed to load events.");
         }
       } finally {
         if (isMounted) {
@@ -163,7 +160,6 @@ export default function Announcement() {
 
     const fetchSelectedEvent = async () => {
       try {
-        setError(null);
 
         const response = await getEventById(selectedEventID);
 
@@ -171,7 +167,7 @@ export default function Announcement() {
         setOpenEventModal(true);
       } catch (error) {
         console.error("Failed to fetch selected event:", error);
-        setError("Failed to load event details.");
+        toast.error("Failed to load event details.");
       }
     };
 
@@ -518,18 +514,16 @@ export default function Announcement() {
                 Official municipal events
               </p>
             </div>
-
-            <Link
-              to="/all"
-              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 transition-colors bg-emerald-50 hover:bg-emerald-100/80 px-4 py-2 rounded-xl"
-            >
-              <span>View All Bulletins</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Link>
+         
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((item) => (
+              (loading ? (
+                <div className="w-full h-30 rounded-2xl bg-amber-200">
+
+                </div>
+              ): (
               <AnnouncementCard
                 openEventModal={() => {
                   setSelectedEventID(item._id);
@@ -540,7 +534,8 @@ export default function Announcement() {
                 dateDisplay={formatEventDate(item.date[0])}
                 desc={item.desc}
                 pinnedNote={item.pinnedNote}
-              />
+              />)
+              )
             ))}
           </div>
         </div>
