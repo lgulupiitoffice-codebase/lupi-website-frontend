@@ -21,15 +21,13 @@ import {
   isProjectCacheStale,
   type Projects,
 } from "@/axios/project/project-api";
-
-
+import toast from "react-hot-toast";
 
 export default function Projects() {
   const animate = useInOutAnimation();
 
   // State of data
   const [projects, setProjects] = useState<Projects[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Search & Filter State
@@ -38,14 +36,12 @@ export default function Projects() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-   // Fetch of Projects
+  // Fetch of Projects
   useEffect(() => {
     let isMounted = true;
 
     const loadProjects = async () => {
       try {
-        setError(null);
-
         /*
          * =====================================================
          * 1. READ CACHE FIRST
@@ -103,8 +99,6 @@ export default function Projects() {
 
           return response.data;
         });
-
-        setError(null);
       } catch (error) {
         console.error("Failed to load projects:", error);
 
@@ -113,7 +107,7 @@ export default function Projects() {
          * Only show an error when there is no cached data.
          */
         if (!getCachedProjects && isMounted) {
-          setError("Failed to load projects.");
+          toast.error("Failed to load projects.");
         }
       } finally {
         if (isMounted) {
@@ -132,9 +126,7 @@ export default function Projects() {
   // Aggregated Analytics
   const analytics = useMemo(() => {
     const total = projects.length;
-    const completed = projects.filter(
-      (p) => p.status === "Completed",
-    ).length;
+    const completed = projects.filter((p) => p.status === "Completed").length;
     const ongoing = projects.filter((p) => p.status === "On-going").length;
     const planning = projects.filter((p) => p.status === "Planning").length;
     const totalInvestment = projects.reduce((sum, p) => sum + p.cost, 0);
@@ -195,7 +187,7 @@ export default function Projects() {
     return filteredProjects.slice(start, start + itemsPerPage);
   }, [filteredProjects, currentPage]);
 
-  // 
+  //
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-PH", {
       style: "currency",
@@ -204,7 +196,7 @@ export default function Projects() {
     }).format(amount);
   };
 
- // Format Date
+  // Format Date
   const formatEventDate = (date: Date) => {
     return new Date(date).toLocaleDateString("en-US", {
       month: "long",
@@ -212,7 +204,6 @@ export default function Projects() {
       year: "numeric",
     });
   };
- 
 
   return (
     <>
@@ -524,68 +515,79 @@ export default function Projects() {
                 <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
                   <AnimatePresence mode="wait">
                     {paginatedProjects.length > 0 ? (
-                      filteredProjects.map((project) => (
-                        <motion.tr
-                          key={project._id}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="hover:bg-slate-50 transition-colors group"
-                        >
-                          {/* Project Name & Description */}
-                          <td className="py-4 px-5 max-w-xs">
-                            <div className="flex flex-col gap-1">
-                              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
-                                {project.category}
-                              </span>
-                              <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
-                                {project.projectName}
-                              </h4>
-                              <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                                {project.description}
-                              </p>
-                            </div>
-                          </td>
+                      filteredProjects.map((project) =>
+                        loading ? (
+                          <tr className="hover:bg-slate-50 transition-colors group">
+                            <td className="py-4 px-5 max-w-xs animate-pulse">
+                              {" "}
+                              No Data to Show
+                            </td>
+                          </tr>
+                        ) : (
+                          <motion.tr
+                            key={project._id}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="hover:bg-slate-50 transition-colors group"
+                          >
+                            {/* Project Name & Description */}
+                            <td className="py-4 px-5 max-w-xs">
+                              <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                                  {project.category}
+                                </span>
+                                <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
+                                  {project.projectName}
+                                </h4>
+                                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                                  {project.description}
+                                </p>
+                              </div>
+                            </td>
 
-                          {/* Contractor */}
-                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
-                            {project.contractor}
-                          </td>
+                            {/* Contractor */}
+                            <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                              {project.contractor}
+                            </td>
 
-                          {/* Cost */}
-                          <td className="py-4 px-5 font-extrabold text-slate-900 whitespace-nowrap">
-                            {formatCurrency(project.cost)}
-                          </td>
+                            {/* Cost */}
+                            <td className="py-4 px-5 font-extrabold text-slate-900 whitespace-nowrap">
+                              {formatCurrency(project.cost)}
+                            </td>
 
-                          {/* Status Badge */}
-                          <td className="py-4 px-5 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border shadow-2xs ${
-                                project.status === "Completed"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : project.status === "On-going"
-                                    ? "bg-amber-50 text-amber-700 border-amber-200"
-                                    : "bg-sky-50 text-sky-700 border-sky-200"
-                              }`}
-                            >
+                            {/* Status Badge */}
+                            <td className="py-4 px-5 whitespace-nowrap">
                               <span
-                                className={`w-1.5 h-1.5 rounded-full ${
+                                className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border shadow-2xs ${
                                   project.status === "Completed"
-                                    ? "bg-emerald-500"
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : project.status === "On-going"
-                                      ? "bg-amber-500 animate-pulse"
-                                      : "bg-sky-500"
+                                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                                      : "bg-sky-50 text-sky-700 border-sky-200"
                                 }`}
-                              />
-                              {project.status}
-                            </span>
-                          </td>
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    project.status === "Completed"
+                                      ? "bg-emerald-500"
+                                      : project.status === "On-going"
+                                        ? "bg-amber-500 animate-pulse"
+                                        : "bg-sky-500"
+                                  }`}
+                                />
+                                {project.status}
+                              </span>
+                            </td>
 
-                          {/* Completion Date */}
-                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">{formatEventDate(project.completionDate)}</td>
-                        </motion.tr>
-                      ))
+                            {/* Completion Date */}
+                            <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
+                              {formatEventDate(project.completionDate)}
+                            </td>
+                          </motion.tr>
+                        ),
+                      )
                     ) : (
                       <tr>
                         <td

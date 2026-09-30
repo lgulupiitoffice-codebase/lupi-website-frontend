@@ -70,7 +70,6 @@ export default function Announcement() {
 
     const loadEvents = async () => {
       try {
-
         /*
          * =====================================================
          * 1. READ CACHE FIRST
@@ -128,7 +127,6 @@ export default function Announcement() {
 
           return response.data;
         });
-
       } catch (error) {
         console.error("Failed to load events:", error);
         toast.error("Failed to load events:");
@@ -160,7 +158,6 @@ export default function Announcement() {
 
     const fetchSelectedEvent = async () => {
       try {
-
         const response = await getEventById(selectedEventID);
 
         setSelectedEvent(response.data);
@@ -514,29 +511,30 @@ export default function Announcement() {
                 Official municipal events
               </p>
             </div>
-         
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {events.map((item) => (
-              (loading ? (
-                <div className="w-full h-30 rounded-2xl bg-amber-200">
-
-                </div>
-              ): (
-              <AnnouncementCard
-                openEventModal={() => {
-                  setSelectedEventID(item._id);
-                }}
-                key={item._id}
-                image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
-                title={item.title}
-                dateDisplay={formatEventDate(item.date[0])}
-                desc={item.desc}
-                pinnedNote={item.pinnedNote}
-              />)
-              )
-            ))}
+            {events.map((item) =>
+              loading ? (
+                <>
+                  <div className="w-full h-30 rounded-2xl animate-pulse bg-slate-300 shadow-2xl"></div>
+                  <div className="w-full h-30 rounded-2xl animate-pulse bg-slate-300 shadow-2xl"></div>
+                  <div className="w-full h-30 rounded-2xl animate-pulse bg-slate-300 shadow-2xl"></div>
+                </>
+              ) : (
+                <AnnouncementCard
+                  openEventModal={() => {
+                    setSelectedEventID(item._id);
+                  }}
+                  key={item._id}
+                  image={item.optimizedImageUrl ?? item.imageUrl ?? undefined}
+                  title={item.title}
+                  dateDisplay={formatEventDate(item.date[0])}
+                  desc={item.desc}
+                  pinnedNote={item.pinnedNote}
+                />
+              ),
+            )}
           </div>
         </div>
       </motion.div>
