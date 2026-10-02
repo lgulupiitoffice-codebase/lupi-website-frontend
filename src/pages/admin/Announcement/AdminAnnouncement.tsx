@@ -52,7 +52,6 @@ export default function Announcement() {
   const [openEventListModal, setOpenEventListModal] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [openEventModal, setOpenEventModal] = useState(false);
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
@@ -60,7 +59,6 @@ export default function Announcement() {
   const [openAddModal, setOpenAddModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
-  const [openUpdateModal, setOpenUpdateModal] = useState(false);
 
   const [deleteEventId, setDeleteEventId] = useState("");
   const [deleteEventTitle, setDeleteEventTitle] = useState("");
@@ -78,7 +76,6 @@ export default function Announcement() {
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const fetchEvents = async () => {
     try {
-      setError(null);
 
       const response = await fetchFreshEvents();
 
@@ -95,7 +92,6 @@ export default function Announcement() {
     } catch (error) {
       console.error("Failed to load announcements:", error);
 
-      setError("Failed to load announcements.");
     } finally {
       setLoading(false);
     }
@@ -106,7 +102,6 @@ export default function Announcement() {
 
     const loadEvents = async () => {
       try {
-        setError(null);
 
         const cachedEvents = getCachedEvents();
 
@@ -138,12 +133,10 @@ export default function Announcement() {
           return response.data;
         });
 
-        setError(null);
       } catch (error) {
         console.error("Failed to load announcements:", error);
 
         if (isMounted) {
-          setError("Failed to load announcements.");
         }
       } finally {
         if (isMounted) {
@@ -165,7 +158,6 @@ export default function Announcement() {
 
     const fetchSelectedEvent = async () => {
       try {
-        setError(null);
 
         const response = await getEventById(selectedEventID);
 
@@ -173,7 +165,6 @@ export default function Announcement() {
         setOpenEventModal(true);
       } catch (error) {
         console.error("Failed to fetch selected event:", error);
-        setError("Failed to load event details.");
       }
     };
 

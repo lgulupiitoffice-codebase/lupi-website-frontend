@@ -49,7 +49,6 @@ export default function AdminProjects() {
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
-  const [openEditModal, setOpenEditModal] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [selectedProject, setSelectedProject] = useState<Projects>();
 
@@ -170,7 +169,6 @@ export default function AdminProjects() {
           const response = await getProjectById(selectedProjectId);
   
           setSelectedProject(response.data);
-          setOpenEditModal(true);
         } catch (error) {
           console.error("Failed to fetch selected event:", error);
         }
