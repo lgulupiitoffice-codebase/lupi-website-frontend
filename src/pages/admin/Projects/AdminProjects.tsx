@@ -21,11 +21,13 @@ import useInOutAnimation from "@/hooks/useInOutAnimation";
 import {
   fetchFreshProjects,
   getCachedProjects,
+  getProjectById,
   isProjectCacheStale,
   type Projects,
 } from "@/axios/project/project-api";
 import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
+import EditModal from "./components/EditModal";
 
 export interface ProjectItem {
   id: number;
@@ -38,8 +40,6 @@ export interface ProjectItem {
   completionDate: string;
 }
 
-
-
 export default function AdminProjects() {
   const animate = useInOutAnimation();
 
@@ -49,10 +49,12 @@ export default function AdminProjects() {
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
- 
+  const [openEditModal, setOpenEditModal] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [selectedProject, setSelectedProject] = useState<Projects>();
+
   const fetchProjects = async () => {
     try {
-
       const response = await fetchFreshProjects();
 
       setProjects((currentProjects) => {
@@ -66,8 +68,7 @@ export default function AdminProjects() {
         return response.data;
       });
     } catch (error) {
-      console.error("Failed to load announcements:", error);
-
+      console.error("Failed to load projects:", error);
     } finally {
       setLoading(false);
     }
@@ -159,15 +160,31 @@ export default function AdminProjects() {
     };
   }, []);
 
+    // Fetched selected project
+    useEffect(() => {
+      if (!selectedProjectId) return;
+  
+      const fetchSelectedProject = async () => {
+        try {
+  
+          const response = await getProjectById(selectedProjectId);
+  
+          setSelectedProject(response.data);
+          setOpenEditModal(true);
+        } catch (error) {
+          console.error("Failed to fetch selected event:", error);
+        }
+      };
+  
+      fetchSelectedProject();
+    }, [selectedProjectId]);
+  
+
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
-
- 
-
- 
 
   // Aggregated Analytics
   const analytics = useMemo(() => {
@@ -259,11 +276,21 @@ export default function AdminProjects() {
     });
   };
 
-   // Action handlers
+  // Action handlers
   const handleOpenModal = () => {
     setOpenAddModal(!openAddModal);
   };
 
+  const handleCloseEventModal = () => {
+    setOpenAddModal(false);
+    setSelectedProject(undefined);
+    setSelectedProjectId("");
+  };
+
+  const handleEditProject = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedProjectId(id);
+  };
   return (
     <>
       <section
@@ -543,7 +570,10 @@ export default function AdminProjects() {
                 </div>
 
                 {/* Add New Project Button */}
-                <button onClick={handleOpenModal} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap">
+                <button
+                  onClick={handleOpenModal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
+                >
                   <Plus className="w-4 h-4" />
                   <span>Add Project</span>
                 </button>
@@ -628,6 +658,9 @@ export default function AdminProjects() {
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
+                                onClick={(e) =>
+                                  handleEditProject(e, project._id)
+                                }
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit Project"
                               >
@@ -697,13 +730,26 @@ export default function AdminProjects() {
         </motion.div>
       </section>
 
-     
-       {/* ADD MODAL FOR EVENT DETAILS */}
-            <div>
-              {openAddModal && (
-                <AddModal onProjectCreated={fetchProjects} closeModal={handleOpenModal} />
-              )}
-            </div>
+      {/* ADD MODAL FOR EVENT DETAILS */}
+      <div>
+        {openAddModal && (
+          <AddModal
+            onProjectCreated={fetchProjects}
+            closeModal={handleOpenModal}
+          />
+        )}
+      </div>
+
+      {/* EDIT MODAL FOR EVENT DETAILS */}
+      <div>
+        {selectedProject && (
+          <EditModal
+            project={selectedProject}
+            onProjectUpdated={fetchProjects}
+            closeModal={handleCloseEventModal}
+          />
+        )}
+      </div>
     </>
   );
 }

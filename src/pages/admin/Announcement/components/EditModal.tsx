@@ -301,7 +301,7 @@ export default function AddModal({
                 <textarea
                   rows={2}
                   defaultValue={event.desc}
-                  onChange={(e) => setContentInfo(e.target.value)}
+                  onChange={(e) => setDesc(e.target.value)}
                   placeholder="Additional extended context..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -483,7 +483,7 @@ export default function AddModal({
                       const file = e.target.files?.[0] ?? null;
 
                       console.log("Selected image:", file);
-                      if(!file) return;
+                      if (!file) return;
                       setImage(file);
                       setImagePreview(URL.createObjectURL(file));
                     }}

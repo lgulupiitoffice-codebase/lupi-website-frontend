@@ -36,7 +36,6 @@ interface ProjectsCache {
   timestamp: number;
 }
 
-
 /* =========================================================
    CACHE HELPERS
 ========================================================= */
@@ -75,10 +74,7 @@ const setProjectsCache = (data: Projects[]) => {
       timestamp: Date.now(),
     };
 
-    localStorage.setItem(
-      PROJECT_CACHE_KEY,
-      JSON.stringify(cache),
-    );
+    localStorage.setItem(PROJECT_CACHE_KEY, JSON.stringify(cache));
   } catch (error) {
     console.error("Failed to save project cache:", error);
   }
@@ -163,6 +159,62 @@ export const getEvents = async (): Promise<ProjectsResponse> => {
 
 export const refreshProjectCache = async (): Promise<Projects[]> => {
   const response = await fetchFreshProjects();
+
+  return response.data;
+};
+
+/* =========================================================
+   CREATE PROJECT API
+========================================================= */
+export const createProject = async (projectData: {
+  projectName: string;
+  category: string;
+  description: string;
+  contractor: string;
+  status: string;
+  completionDate: Date;
+  cost: number;
+  published: boolean;
+}): Promise<ProjectResponse> => {
+  const response = await axiosInstance.post<ProjectResponse>(
+    "/projects",
+    projectData,
+  );
+
+  return response.data;
+};
+
+export const updateProject = async (
+  id: string,
+  projectData: {
+    projectName: string;
+    category: string;
+    description: string;
+    contractor: string;
+    status: string;
+    completionDate: Date;
+    cost: number;
+    published: boolean;
+  },
+): Promise<ProjectResponse> => {
+  const response = await axiosInstance.patch<ProjectResponse>(
+    `/projects/${id}`,
+    projectData,
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   SINGLE PROJECT
+========================================================= */
+
+export const getProjectById = async (
+  id: string,
+): Promise<ProjectResponse> => {
+  const response = await axiosInstance.get<ProjectResponse>(
+    `/projects/${id}`,
+  );
 
   return response.data;
 };
