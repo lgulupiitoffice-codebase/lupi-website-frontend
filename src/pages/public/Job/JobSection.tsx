@@ -12,6 +12,13 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import {
+  fetchFreshJobs,
+  getCachedJobs,
+  isJobCacheStale,
+  type Jobs,
+} from "@/axios/jobs/job-api";
+import toast from "react-hot-toast";
 
 // Interfaces based on CSC standard job posting form
 export interface JobVacancy {
@@ -44,168 +51,151 @@ export default function JobVacanciesSection() {
   const animate = useInOutAnimation();
 
   // State
+  const [jobs, setJobs] = useState<Jobs[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedJob, setSelectedJob] = useState<JobVacancy | null>(null);
+  const [selectedJob, setSelectedJob] = useState<Jobs | null>(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4; // Adjust items per page as needed
 
-  // Sample Datasets matching Philippine LGU Plantilla format
-  const jobVacancies: JobVacancy[] = [
-    {
-      id: "job-1",
-      itemNo: 1,
-      positionTitle: "Information Technology Officer I",
-      plantillaItemNo: "1-40",
-      salaryGrade: 19,
-      monthlySalary: "46,221.00",
-      education: "Bachelor's degree relevant to the job",
-      training: "8 hours relevant training",
-      experience: "2 years of relevant experience",
-      eligibility: "Career Service (Professional) / Second Level Eligibility",
-      competency:
-        "Systems Administration, Web Development, Database Management",
-      placeOfAssignment: "Office of the Municipal Mayor",
-      companyName: "Municipality of Lupi",
-      address: "Poblacion Lupi Camarines Sur",
-      contactPerson: "Elena C. Esguerra",
-      contactNumber: "(044) 769-1206",
-      emailAddress: "hrmo@lupi.gov.ph",
-      noOfPersonRequired: 1,
-      deadline: "August 17, 2026",
-      postedDate: "August 1, 2026",
-      department: "Mayor's Office",
-      employmentType: "Permanent",
-    },
-    {
-      id: "job-2",
-      itemNo: 2,
-      positionTitle: "Administrative Officer V",
-      parentheticalTitle: "HRMO III",
-      plantillaItemNo: "2-12",
-      salaryGrade: 18,
-      monthlySalary: "43,681.00",
-      education: "Bachelor's degree relevant to the job",
-      training: "8 hours relevant training",
-      experience: "2 years of relevant experience",
-      eligibility: "Career Service (Professional) / Second Level Eligibility",
-      competency:
-        "Personnel Administration, Talent Acquisition, CSC Compliance",
-      placeOfAssignment: "Human Resource Management Office",
-      companyName: "Municipality of Lupi",
-      address: "Poblacion Lupi Camarines Sur",
-      contactPerson: "Elena C. Esguerra",
-      contactNumber: "(044) 769-1206",
-      emailAddress: "hrmo@lupi.gov.ph",
-      noOfPersonRequired: 1,
-      deadline: "August 20, 2026",
-      postedDate: "August 2, 2026",
-      department: "HRMO",
-      employmentType: "Permanent",
-    },
-    {
-      id: "job-3",
-      itemNo: 3,
-      positionTitle: "Disaster Risk Reduction & Management Officer II",
-      plantillaItemNo: "5-08",
-      salaryGrade: 15,
-      monthlySalary: "35,097.00",
-      education: "Bachelor's degree relevant to the job",
-      training: "4 hours relevant training",
-      experience: "1 year of relevant experience",
-      eligibility: "Career Service (Professional) / Second Level Eligibility",
-      competency: "Emergency Response, Hazard Mapping, Disaster Planning",
-      placeOfAssignment: "MDRRMO Operations Center",
-      companyName: "Municipality of Lupi",
-      address: "Poblacion Lupi Camarines Sur",
-      contactPerson: "Elena C. Esguerra",
-      contactNumber: "(044) 769-1206",
-      emailAddress: "hrmo@lupi.gov.ph",
-      noOfPersonRequired: 2,
-      deadline: "August 25, 2026",
-      postedDate: "August 5, 2026",
-      department: "MDRRMO",
-      employmentType: "Permanent",
-    },
-    {
-      id: "job-4",
-      itemNo: 4,
-      positionTitle: "Accountant II",
-      plantillaItemNo: "3-15",
-      salaryGrade: 16,
-      monthlySalary: "38,150.00",
-      education:
-        "Bachelor's degree in Commerce/Business Administration major in Accounting",
-      training: "4 hours relevant training",
-      experience: "1 year of relevant experience",
-      eligibility: "RA 1080 (CPA)",
-      competency: "Government Accounting, Auditing, Financial Reconciliation",
-      placeOfAssignment: "Office of the Municipal Accountant",
-      companyName: "Municipality of Lupi",
-      address: "Poblacion Lupi Camarines Sur",
-      contactPerson: "Elena C. Esguerra",
-      contactNumber: "(044) 769-1206",
-      emailAddress: "hrmo@lupi.gov.ph",
-      noOfPersonRequired: 1,
-      deadline: "August 28, 2026",
-      postedDate: "August 6, 2026",
-      department: "Accounting",
-      employmentType: "Permanent",
-    },
-    {
-      id: "job-5",
-      itemNo: 5,
-      positionTitle: "Administrative Assistant III",
-      parentheticalTitle: "Computer Operator II",
-      plantillaItemNo: "1-52",
-      salaryGrade: 9,
-      monthlySalary: "21,211.00",
-      education:
-        "Completion of 2 years studies in college or High School Graduate with relevant vocational course",
-      training: "4 hours relevant training",
-      experience: "1 year of relevant experience",
-      eligibility: "Career Service (Subprofessional) / First Level Eligibility",
-      competency: "Data Entry, Records Management",
-      placeOfAssignment: "Office of the Municipal Mayor",
-      companyName: "Municipality of Lupi",
-      address: "Poblacion Lupi Camarines Sur",
-      contactPerson: "Elena C. Esguerra",
-      contactNumber: "(044) 769-1206",
-      emailAddress: "hrmo@lupi.gov.ph",
-      noOfPersonRequired: 1,
-      deadline: "August 30, 2026",
-      postedDate: "August 7, 2026",
-      department: "Mayor's Office",
-      employmentType: "Permanent",
-    },
-  ];
+  // Fetch of Jobs
+  useEffect(() => {
+    let isMounted = true;
 
-  // Search Logic
-  const searchedJobs = useMemo(() => {
-    const searchLower = searchTerm.trim().toLowerCase();
-    if (!searchLower) return jobVacancies;
+    const loadJobs = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
 
-    return jobVacancies.filter(
-      (job) =>
-        job.positionTitle.toLowerCase().includes(searchLower) ||
-        job.placeOfAssignment.toLowerCase().includes(searchLower) ||
-        job.plantillaItemNo.toLowerCase().includes(searchLower) ||
-        job.department.toLowerCase().includes(searchLower),
-    );
-  }, [searchTerm]);
+        const cachedJobs = getCachedJobs();
+
+        if (cachedJobs && isMounted) {
+          // Show cached events immediately
+          setJobs(cachedJobs);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedJobs || isJobCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshJobs();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setJobs((currentJobs) => {
+          const currentData = JSON.stringify(currentJobs);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentJobs;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load jobs:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedJobs && isMounted) {
+          toast.error("Failed to load jobs.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadJobs();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Filter & Search Logic
+
+  // Filter & Search Logic
+  const filteredJobs = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    // Empty search = show all jobs
+    if (!query) {
+      return jobs;
+    }
+
+    return jobs.filter((job) => {
+      const searchableFields = [
+        job.jobPosition,
+        job.placeAssignment,
+        job.platillaItem,
+        job.department,
+      ];
+
+      return searchableFields.some((field) =>
+        String(field ?? "")
+          .toLowerCase()
+          .includes(query),
+      );
+    });
+  }, [jobs, searchTerm]);
 
   // Reset to Page 1 on Search change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Pagination Calculations
-  const totalPages = Math.ceil(searchedJobs.length / itemsPerPage);
+  // Pagination
+  const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
   const paginatedJobs = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
-    return searchedJobs.slice(start, start + itemsPerPage);
-  }, [searchedJobs, currentPage, itemsPerPage]);
+    return filteredJobs.slice(start, start + itemsPerPage);
+  }, [filteredJobs, currentPage]);
+
+  
+
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   return (
     <section
@@ -269,10 +259,10 @@ export default function JobVacanciesSection() {
           variants={animate.containerVariants}
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
-          {paginatedJobs.length > 0 ? (
+          {filteredJobs.length > 0 ? (
             paginatedJobs.map((job) => (
               <motion.div
-                key={job.id}
+                key={job._id}
                 variants={animate.itemVariants}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
@@ -283,27 +273,23 @@ export default function JobVacanciesSection() {
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold border border-emerald-200">
-                      Salary Grade {job.salaryGrade}
+                      Salary Grade {job.grade}
                     </span>
                     <span className="text-xs font-semibold text-slate-400 flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      Apply until: {job.deadline}
+                      Apply until: {formatDate(job.untilDate)}
                     </span>
                   </div>
 
                   {/* Title & Organization */}
                   <div>
                     <h3 className="text-lg sm:text-xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
-                      {job.positionTitle}
+                      {job.jobPosition}
                     </h3>
-                    {job.parentheticalTitle && (
-                      <p className="text-xs font-semibold text-slate-500">
-                        ({job.parentheticalTitle})
-                      </p>
-                    )}
+
                     <p className="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                      {job.placeOfAssignment}
+                      {job.placeAssignment}
                     </p>
                   </div>
 
@@ -322,7 +308,7 @@ export default function JobVacanciesSection() {
                         Plantilla Item
                       </span>
                       <span className="font-bold text-slate-700">
-                        {job.plantillaItemNo}
+                        {job.platillaItem}
                       </span>
                     </div>
                   </div>
@@ -332,7 +318,7 @@ export default function JobVacanciesSection() {
                 <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2">
                   <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
                     <UserCheck className="w-4 h-4 text-emerald-600" />
-                    <span>{job.noOfPersonRequired} Slot(s) Available</span>
+                    <span>{job.slots} Slot(s) Available</span>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 group-hover:translate-x-1 transition-transform">
                     View Details
@@ -348,64 +334,36 @@ export default function JobVacanciesSection() {
           )}
         </motion.div>
 
-        {/* ================= 4. PAGINATION CONTROLS ================= */}
+        {/* Table Pagination */}
         {totalPages > 1 && (
-          <motion.div
-            variants={animate.itemVariants}
-            className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200/80"
-          >
-            <p className="text-xs text-slate-500 font-medium">
-              Showing{" "}
-              <strong className="text-slate-900">
-                {(currentPage - 1) * itemsPerPage + 1}
-              </strong>{" "}
-              to{" "}
-              <strong className="text-slate-900">
-                {Math.min(currentPage * itemsPerPage, searchedJobs.length)}
-              </strong>{" "}
-              of{" "}
-              <strong className="text-slate-900">{searchedJobs.length}</strong>{" "}
-              vacancies
-            </p>
+          <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+            <span>
+              Showing page{" "}
+              <strong className="text-slate-800">{currentPage}</strong> of{" "}
+              <strong className="text-slate-800">{totalPages}</strong>
+            </span>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 transition-all cursor-pointer disabled:cursor-not-allowed"
-                title="Previous Page"
+                className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-
-              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-9 h-9 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      currentPage === page
-                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
-                        : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
-
               <button
                 onClick={() =>
                   setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                 }
                 disabled={currentPage === totalPages}
-                className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-600 transition-all cursor-pointer disabled:cursor-not-allowed"
-                title="Next Page"
+                className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
       </motion.div>
 
@@ -435,8 +393,8 @@ export default function JobVacanciesSection() {
                       Civil Service Job Vacancy Notice
                     </h3>
                     <p className="text-xs text-slate-400">
-                      {selectedJob.companyName} • Posted{" "}
-                      {selectedJob.postedDate}
+                      Lupi Municipal Government - Posted on{" "}
+                      {formatDate(selectedJob.postedDate)}
                     </p>
                   </div>
                 </div>
@@ -459,7 +417,7 @@ export default function JobVacanciesSection() {
                         Company Name:
                       </strong>
                       <span className="text-slate-700">
-                        {selectedJob.companyName}
+                        Lupi Municipal Government
                       </span>
                     </p>
                     <p className="flex items-center gap-2">
@@ -467,7 +425,7 @@ export default function JobVacanciesSection() {
                         Address:
                       </strong>
                       <span className="text-slate-700">
-                        {selectedJob.address}
+                        Poblacion, Lupi, Camarines Sur, Philippines
                       </span>
                     </p>
                     <p className="flex items-center gap-2">
@@ -493,7 +451,7 @@ export default function JobVacanciesSection() {
                         Email Address:
                       </strong>
                       <span className="text-emerald-700 font-semibold">
-                        {selectedJob.emailAddress}
+                        {selectedJob.email}
                       </span>
                     </p>
                     <p className="flex items-center gap-2">
@@ -501,7 +459,7 @@ export default function JobVacanciesSection() {
                         No. of Person Required:
                       </strong>
                       <span className="font-extrabold text-slate-900">
-                        {selectedJob.noOfPersonRequired}
+                        {selectedJob.slots}
                       </span>
                     </p>
                   </div>
@@ -512,21 +470,12 @@ export default function JobVacanciesSection() {
                   <table className="w-full text-xs sm:text-sm text-left border-collapse">
                     <tbody className="divide-y divide-slate-200">
                       <tr>
-                        <td className="w-1/3 py-3.5 px-5 font-bold bg-slate-100 text-slate-900 border-r border-slate-300">
-                          No
-                        </td>
-                        <td className="py-3.5 px-5 font-semibold text-slate-800">
-                          {selectedJob.itemNo}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-3.5 px-5 font-bold bg-slate-100 text-slate-900 border-r border-slate-300">
+                        <td className=" w-1/3  py-3.5 px-5 font-bold bg-slate-100 text-slate-900 border-r border-slate-300">
                           Position Title (Parenthetical Title, if applicable)
                         </td>
                         <td className="py-3.5 px-5 font-bold text-emerald-800">
-                          {selectedJob.positionTitle}{" "}
-                          {selectedJob.parentheticalTitle &&
-                            `(${selectedJob.parentheticalTitle})`}
+                          {selectedJob.jobPosition}{" "}
+                          
                         </td>
                       </tr>
                       <tr>
@@ -534,7 +483,7 @@ export default function JobVacanciesSection() {
                           Plantilla Item No.
                         </td>
                         <td className="py-3.5 px-5 font-medium text-slate-800">
-                          {selectedJob.plantillaItemNo}
+                          {selectedJob.platillaItem}
                         </td>
                       </tr>
                       <tr>
@@ -542,7 +491,7 @@ export default function JobVacanciesSection() {
                           Salary/ Job/ Pay Grade
                         </td>
                         <td className="py-3.5 px-5 font-medium text-slate-800">
-                          {selectedJob.salaryGrade}
+                          {selectedJob.grade}
                         </td>
                       </tr>
                       <tr>
@@ -598,7 +547,7 @@ export default function JobVacanciesSection() {
                           Place of Assignment
                         </td>
                         <td className="py-3.5 px-5 font-semibold text-slate-800">
-                          {selectedJob.placeOfAssignment}
+                          {selectedJob.placeAssignment}
                         </td>
                       </tr>
                     </tbody>
@@ -613,7 +562,7 @@ export default function JobVacanciesSection() {
                     application letter and send to the address below not later
                     than{" "}
                     <strong className="text-slate-900 font-extrabold underline decoration-emerald-500 underline-offset-4">
-                      {selectedJob.deadline}
+                      {formatDate(selectedJob.untilDate)}
                     </strong>
                     .
                   </p>
@@ -655,12 +604,12 @@ export default function JobVacanciesSection() {
                     <p className="text-xs text-slate-400">
                       Send your complete documents to{" "}
                       <span className="text-emerald-400">
-                        {selectedJob.emailAddress}
+                        {selectedJob.email}
                       </span>
                     </p>
                   </div>
                   <a
-                    href={`mailto:${selectedJob.emailAddress}?subject=Application for ${selectedJob.positionTitle}`}
+                    href={`mailto:${selectedJob.email}?subject=Application for ${selectedJob.jobPosition}`}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg shadow-emerald-600/30 transition-all cursor-pointer"
                   >
                     <Send className="w-4 h-4" />

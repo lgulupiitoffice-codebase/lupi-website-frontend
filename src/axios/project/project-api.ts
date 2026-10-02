@@ -1,5 +1,4 @@
 import axiosInstance from "../axios-instance";
-import type { DeleteEventResponse } from "../events/event-api";
 
 export interface Projects {
   _id: string;
@@ -114,11 +113,11 @@ export const clearProjectCache = () => {
 };
 
 /* =========================================================
-   EVENTS API
+   PROJECT API
 ========================================================= */
 
 /**
- * Fetch fresh events from the backend.
+ * Fetch fresh projects from the backend.
  *
  * This function ALWAYS requests the backend and then
  * updates the local cache.

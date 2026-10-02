@@ -1,6 +1,6 @@
 import { createProject } from "@/axios/project/project-api";
 import { AnimatePresence, motion } from "framer-motion";
-import { BuildingIcon, CircleCheckBig, CircleDollarSign, Clock, FileText, FolderBookmark, Info, MapPin, X } from "lucide-react";
+import { BuildingIcon, CircleCheckBig, CircleDollarSign, Clock, FileText, FolderBookmark, Info,  X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
