@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import {
+  deleteProject,
   fetchFreshProjects,
   getCachedProjects,
   getProjectById,
@@ -28,6 +29,7 @@ import {
 import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
+import DeleteModal from "./components/DeleteModal";
 
 export interface ProjectItem {
   id: number;
@@ -51,6 +53,11 @@ export default function AdminProjects() {
   const [openAddModal, setOpenAddModal] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [selectedProject, setSelectedProject] = useState<Projects>();
+
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteProjectId, setDeleteProjectId] = useState("");
+  const [deleteProjectTitle, setDeleteProjectTitle] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchProjects = async () => {
     try {
@@ -159,24 +166,22 @@ export default function AdminProjects() {
     };
   }, []);
 
-    // Fetched selected project
-    useEffect(() => {
-      if (!selectedProjectId) return;
-  
-      const fetchSelectedProject = async () => {
-        try {
-  
-          const response = await getProjectById(selectedProjectId);
-  
-          setSelectedProject(response.data);
-        } catch (error) {
-          console.error("Failed to fetch selected event:", error);
-        }
-      };
-  
-      fetchSelectedProject();
-    }, [selectedProjectId]);
-  
+  // Fetched selected project
+  useEffect(() => {
+    if (!selectedProjectId) return;
+
+    const fetchSelectedProject = async () => {
+      try {
+        const response = await getProjectById(selectedProjectId);
+
+        setSelectedProject(response.data);
+      } catch (error) {
+        console.error("Failed to fetch selected event:", error);
+      }
+    };
+
+    fetchSelectedProject();
+  }, [selectedProjectId]);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
@@ -288,6 +293,52 @@ export default function AdminProjects() {
   const handleEditProject = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     setSelectedProjectId(id);
+  };
+  const handleDeleteEvent = (
+    e: React.MouseEvent,
+    id: string,
+    title: string,
+  ) => {
+    e.stopPropagation();
+
+    setDeleteProjectId(id);
+    setDeleteProjectTitle(title);
+    setOpenDeleteModal(true);
+  };
+  const handleConfirmDelete = async () => {
+    if (!deleteProjectId) return;
+
+    try {
+      setIsDeleting(true);
+
+      const response = await deleteProject(deleteProjectId);
+
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete project.");
+      }
+
+      // Remove immediately from UI
+      setProjects((prev) =>
+        prev.filter((project) => project._id !== deleteProjectId),
+      );
+
+      setOpenDeleteModal(false);
+      setDeleteProjectId("");
+      setDeleteProjectTitle("");
+
+      // Revalidate cache/backend data
+      await fetchProjects();
+
+      toast.success(response.message || "Project deleted successfully.");
+    } catch (error) {
+      console.error("Failed to delete project:", error);
+
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete project.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
   return (
     <>
@@ -665,6 +716,13 @@ export default function AdminProjects() {
                                 <Pencil className="w-4 h-4" />
                               </button>
                               <button
+                                onClick={(e) =>
+                                  handleDeleteEvent(
+                                    e,
+                                    project._id,
+                                    project.projectName,
+                                  )
+                                }
                                 className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
                                 title="Delete Project"
                               >
@@ -748,6 +806,23 @@ export default function AdminProjects() {
           />
         )}
       </div>
+      {/* DELETE MODAL CONFIRMATION */}
+      <AnimatePresence>
+        {openDeleteModal && (
+          <DeleteModal
+            isDeleting={isDeleting}
+            project={deleteProjectTitle}
+            setDeleteProject={() => {
+              if (isDeleting) return;
+
+              setOpenDeleteModal(false);
+              setDeleteProjectId("");
+              setDeleteProjectTitle("");
+            }}
+            handleConfirmDelete={handleConfirmDelete}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

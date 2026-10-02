@@ -1,4 +1,5 @@
 import axiosInstance from "../axios-instance";
+import type { DeleteEventResponse } from "../events/event-api";
 
 export interface Projects {
   _id: string;
@@ -213,6 +214,25 @@ export const getProjectById = async (
   id: string,
 ): Promise<ProjectResponse> => {
   const response = await axiosInstance.get<ProjectResponse>(
+    `/projects/${id}`,
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   DELETE PROJECT
+========================================================= */
+
+export interface DeleteProjectResponse {
+  success: boolean;
+  message?: string;
+}
+
+export const deleteProject = async (
+  id: string,
+): Promise<DeleteProjectResponse> => {
+  const response = await axiosInstance.delete<DeleteProjectResponse>(
     `/projects/${id}`,
   );
 
