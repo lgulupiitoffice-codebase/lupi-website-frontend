@@ -7,7 +7,7 @@ export interface Jobs {
   department: string;
   postedDate: Date;
   untilDate: Date;
-  monthlySalary: string;
+  monthlySalary: number;
   platillaItem: string;
   slots: number;
   education: string;
@@ -167,6 +167,96 @@ export const getJobs = async (): Promise<JobsResponse> => {
 
 export const refreshJobCache = async (): Promise<Jobs[]> => {
   const response = await fetchFreshJobs();
+
+  return response.data;
+};
+/* =========================================================
+   UPDATE JOB API
+========================================================= */
+
+export const updateJob = async (
+  id: string,
+  jobData: {
+    grade: string;
+    jobPosition: string;
+    department: string;
+    
+    untilDate: Date;
+    monthlySalary: number;
+    platillaItem: string;
+    slots: number;
+    education: string;
+    training: string;
+    experience: string;
+    eligibility: string;
+    competency: string;
+    placeAssignment: string;
+    contactPerson: string;
+    contactNumber: string;
+    email: string;
+  },
+): Promise<JobResponse> => {
+  const response = await axiosInstance.patch<JobResponse>(
+    `/jobs/${id}`,
+    jobData,
+  );
+
+  return response.data;
+};
+/* =========================================================
+   DELETE JOB API
+========================================================= */
+export interface DeleteJobResponse {
+  success: boolean;
+  message?: string;
+}
+
+export const deleteJob = async (id: string): Promise<DeleteJobResponse> => {
+  const response = await axiosInstance.delete<DeleteJobResponse>(`/jobs/${id}`);
+
+  return response.data;
+};
+
+/* =========================================================
+   GET SINGLE JOB
+========================================================= */
+
+export const getJobById = async (
+  id: string,
+): Promise<JobResponse> => {
+  const response = await axiosInstance.get<JobResponse>(
+    `/jobs/${id}`,
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   CREATE JOB API
+========================================================= */
+export const createJob = async (jobData: {
+    grade: string;
+    jobPosition: string;
+    department: string;
+    postedDate: Date;
+    untilDate: Date;
+    monthlySalary: number;
+    platillaItem: string;
+    slots: number;
+    education: string;
+    training: string;
+    experience: string;
+    eligibility: string;
+    competency: string;
+    placeAssignment: string;
+    contactPerson: string;
+    contactNumber: string;
+    email: string;
+}): Promise<JobResponse> => {
+  const response = await axiosInstance.post<JobResponse>(
+    "/jobs",
+    jobData,
+  );
 
   return response.data;
 };

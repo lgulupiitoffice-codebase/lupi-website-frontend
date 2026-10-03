@@ -47,32 +47,22 @@ const mainMenuItems: MenuItem[] = [
     icon: <RiCommunityFill />,
     path: "/admin-barangay",
   },
+ 
   {
     id: "5",
-    label: "Officials",
-    icon: <FaBuildingUser />,
-    path: "/admin-officials",
-  },
-  {
-    id: "6",
     label: "Sanggunian",
     icon: <FaUsers />,
     path: "/admin-sanggunian",
   },
   {
-    id: "7",
+    id: "6",
     label: "Employees",
     icon: <FaUserFriends />,
     path: "/admin-employees",
   },
+
   {
-    id: "8",
-    label: "Services",
-    icon: <GrServices />,
-    path: "/admin-services",
-  },
-  {
-    id: "9",
+    id: "7",
     label: "Jobs",
     icon: <FaToolbox />,
     path: "/admin-jobs",

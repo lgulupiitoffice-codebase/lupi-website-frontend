@@ -31,6 +31,7 @@ import AdminEmployees from "./pages/admin/Employee/AdminEmployees";
 import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicRoute from "./components/Auth/PublicRoute";
 import NewsSection from "./pages/public/News/NewsSection";
+import AdminJobs from "./pages/admin/Jobs/AdminJobs";
 
 function App() {
   const router = createBrowserRouter([
@@ -107,6 +108,10 @@ function App() {
                 {
                   path: "/admin-employees",
                   Component: AdminEmployees,
+                },
+                 {
+                  path: "/admin-jobs",
+                  Component: AdminJobs,
                 },
               ],
             },
