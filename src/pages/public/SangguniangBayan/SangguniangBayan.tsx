@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FileText,
@@ -24,6 +24,13 @@ import Unknown from "@/assets/officials/unknown.jpg";
 import Sarol from "@/assets/officials/sarol.jpg";
 
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import {
+  fetchFreshLegislative,
+  getCachedLegislatives,
+  isLegislativeCacheStale,
+  type Legislative,
+} from "@/axios/legislative/legislative-api";
+import toast from "react-hot-toast";
 
 // Types
 export interface Official {
@@ -60,6 +67,101 @@ export default function SangguniangBayan() {
   // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 3; // Adjust cards per page as needed
+
+  // State of data
+  const [legislativeData, setLegislativeData] = useState<Legislative[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch of Legislative Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadLegislativeData = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedLegislative = getCachedLegislatives();
+
+        if (cachedLegislative && isMounted) {
+          // Show cached events immediately
+          setLegislativeData(cachedLegislative);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate =
+          !cachedLegislative || isLegislativeCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshLegislative();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setLegislativeData((currentLegislative) => {
+          const currentData = JSON.stringify(currentLegislative);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentLegislative;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load legislative data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedLegislatives && isMounted) {
+          toast.error("Failed to load legislative.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadLegislativeData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   // Sangguniang Bayan Members Data
   const officials: Official[] = [
@@ -132,130 +234,23 @@ export default function SangguniangBayan() {
     },
   ];
 
-  // Legislative Documents Dataset
-  const legislativeDocs: DocumentItem[] = [
-    {
-      id: "ord-2026-001",
-      number: "Ordinance No. 2026-001",
-      title:
-        "Comprehensive Ecological Waste Management & Plastic Regulation Act",
-      category: "Environment",
-      dateEnacted: "January 15, 2026",
-      year: 2026,
-      author: "Hon. Gabriel Mendoza",
-      summary:
-        "An ordinance regulating single-use plastics and establishing material recovery facilities across all barangays in Lupi.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "ordinance",
-    },
-    {
-      id: "ord-2025-014",
-      number: "Ordinance No. 2025-014",
-      title: "Municipal Investment & Business Incentive Code of 2025",
-      category: "Economic Development",
-      dateEnacted: "November 10, 2025",
-      year: 2025,
-      author: "Hon. Juan Dela Cruz Jr.",
-      summary:
-        "Providing tax incentives and streamlined licensing processes for new enterprises establishing operations within the municipality.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "ordinance",
-    },
-    {
-      id: "ord-2025-008",
-      number: "Ordinance No. 2025-008",
-      title: "Youth Development Code & Barangay SK Capacity Enhancement",
-      category: "Youth & Sports",
-      dateEnacted: "July 22, 2025",
-      year: 2025,
-      author: "Hon. Elena Agoncillo",
-      summary:
-        "Institutionalizing annual leadership summits, scholarship grants, and sports development funds for youth organizations.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "ordinance",
-    },
-    {
-      id: "ord-2024-003",
-      number: "Ordinance No. 2024-003",
-      title: "Traffic Management and Pedestrian Safety Code",
-      category: "Infrastructure",
-      dateEnacted: "March 11, 2024",
-      year: 2024,
-      author: "Hon. Roberto Reyes",
-      summary:
-        "Establishing standard speed zones, helmet compliance measures, and dedicated pedestrian pathways along major municipal arterial roads.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "ordinance",
-    },
-    {
-      id: "res-2026-005",
-      number: "Resolution No. 2026-005",
-      title:
-        "Authorizing the LGU to Enter into MOA for Rural Health Telemedicine Infrastructure",
-      category: "Health & Technology",
-      dateEnacted: "February 02, 2026",
-      year: 2026,
-      author: "Hon. Elena Agoncillo",
-      summary:
-        "Authorizing the Municipal Mayor to sign agreement for the rollout of digital health consultations in remote barangays.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "resolution",
-    },
-    {
-      id: "res-2025-032",
-      number: "Resolution No. 2025-032",
-      title:
-        "Adopting the 2026-2028 Municipal Disaster Risk Reduction and Management Plan",
-      category: "Public Safety",
-      dateEnacted: "December 05, 2025",
-      year: 2025,
-      author: "Hon. Roberto Reyes",
-      summary:
-        "Formal adoption of the comprehensive 3-year DRRM strategy, allocation of emergency reserves, and evacuation route upgrades.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "resolution",
-    },
-    {
-      id: "res-2024-019",
-      number: "Resolution No. 2024-019",
-      title:
-        "Commending Top Taxpayers and Outstanding Agriculture Cooperatives of 2024",
-      category: "Commendation",
-      dateEnacted: "October 18, 2024",
-      year: 2024,
-      author: "Hon. Maria Clara Santos",
-      summary:
-        "Expressing highest appreciation to local stakeholders and farmers cooperatives for exemplary economic performance.",
-      pdfUrl:
-        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-      type: "resolution",
-    },
-  ];
-
-  // Available Years for Filter
-  const availableYears = ["All", "2026", "2025", "2024"];
 
   // Search & Filter Logic
   const filteredDocs = useMemo(() => {
-    return legislativeDocs.filter((doc) => {
+    return legislativeData.filter((doc) => {
       const matchesType = doc.type === activeTab;
       const matchesYear =
-        selectedYear === "All" || doc.year.toString() === selectedYear;
+        selectedYear === "All" ||
+        new Date(doc.dateEnacted).getFullYear().toString() === selectedYear;
       const matchesSearch =
         doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doc.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        doc.no.toLowerCase().includes(searchTerm.toLowerCase()) ||
         doc.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
         doc.category.toLowerCase().includes(searchTerm.toLowerCase());
 
       return matchesType && matchesYear && matchesSearch;
     });
-  }, [activeTab, selectedYear, searchTerm]);
+  }, [activeTab, selectedYear, searchTerm, legislativeData]);
 
   // Reset to page 1 whenever tab or filter inputs change
   const handleTabChange = (type: "ordinance" | "resolution") => {
@@ -280,6 +275,23 @@ export default function SangguniangBayan() {
     return filteredDocs.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredDocs, currentPage, itemsPerPage]);
 
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+  const uniqueYears = useMemo(() => {
+    return [
+      ...new Set(
+        legislativeData.map((item) =>
+          new Date(item.dateEnacted).getFullYear().toString(),
+        ),
+      ),
+    ].sort((a, b) => Number(b) - Number(a));
+  }, [legislativeData]);
   return (
     <section
       id="sanggunian"
@@ -461,9 +473,10 @@ export default function SangguniangBayan() {
                   onChange={(e) => handleYearChange(e.target.value)}
                   className="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 font-medium focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 appearance-none cursor-pointer transition-all"
                 >
-                  {availableYears.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr === "All" ? "All Years" : `Year ${yr}`}
+                  <option value="All">All Years</option>
+                  {uniqueYears.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
                     </option>
                   ))}
                 </select>
@@ -477,7 +490,7 @@ export default function SangguniangBayan() {
               {paginatedDocs.length > 0 ? (
                 paginatedDocs.map((doc) => (
                   <motion.div
-                    key={doc.id}
+                    key={doc._id}
                     layout
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -489,11 +502,11 @@ export default function SangguniangBayan() {
                       {/* Badge Row */}
                       <div className="flex items-center justify-between text-xs">
                         <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold border border-emerald-200/80">
-                          {doc.number}
+                          {doc.no}
                         </span>
                         <span className="inline-flex items-center gap-1 text-slate-400 text-[11px] font-medium">
                           <Calendar className="w-3 h-3" />
-                          {doc.dateEnacted}
+                          {formatDate(doc.dateEnacted)}
                         </span>
                       </div>
 
@@ -503,7 +516,7 @@ export default function SangguniangBayan() {
                           {doc.title}
                         </h4>
                         <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-3">
-                          {doc.summary}
+                          {doc.description}
                         </p>
                       </div>
                     </div>
@@ -519,13 +532,15 @@ export default function SangguniangBayan() {
                         </span>
                       </div>
 
-                      <button
-                        onClick={() => setSelectedPdf(doc)}
+                      <a
+                        href={doc.documentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-emerald-600 text-xs font-bold shadow-md transition-all cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>View PDF</span>
-                      </button>
+                      </a>
                     </div>
                   </motion.div>
                 ))

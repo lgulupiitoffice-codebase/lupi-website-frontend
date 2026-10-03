@@ -25,16 +25,6 @@ import {
   type Jobs,
 } from "@/axios/jobs/job-api";
 
-export interface ProjectItem {
-  id: number;
-  name: string;
-  category: string;
-  description: string;
-  contractor: string;
-  cost: number;
-  status: "Completed" | "On-going" | "Planning";
-  completionDate: string;
-}
 
 export default function AdminJobs() {
   const animate = useInOutAnimation();
