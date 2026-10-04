@@ -2,9 +2,8 @@ import { Award, CheckCircle2, ChevronRight, MapPin } from "lucide-react";
 import { type Variants, motion } from "framer-motion";
 
 type BarangayCardProps = {
-  cover: string;
+  cover: string | null;
   name: string;
-  status: string;
   address: string;
   population: number;
   officials: number;
@@ -15,7 +14,6 @@ type BarangayCardProps = {
 export default function BarangayCard({
   cover,
   name,
-  status,
   address,
   population,
   officials,
@@ -31,7 +29,7 @@ export default function BarangayCard({
       {/* Card Cover & Badge */}
       <div className="relative h-48 w-full overflow-hidden bg-slate-100">
         <img
-          src={cover}
+          src={cover || undefined}
           alt={name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Search,
@@ -16,9 +16,14 @@ import StatisticCard from "./components/StatisticsCard";
 import BarangayCard from "./components/BarangayCard";
 import BarangayModal from "./components/BarangayModal";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import Image1 from "@/assets/gallery/webp/image_lupi11.webp";
-import Image2 from "@/assets/gallery/webp/image_lupi8.webp";
-import Image3 from "@/assets/gallery/webp/image_lupi1.webp";
+
+import {
+  fetchFreshBarangay,
+  getCachedBarangay,
+  isBarangayCacheStale,
+  type Barangay,
+} from "@/axios/barangay/barangay-api";
+import toast from "react-hot-toast";
 
 // ==========================================
 // 1. DATA MODEL & CMS TYPES (Section 13)
@@ -54,282 +59,9 @@ export interface BarangayProject {
   date: string;
 }
 
-export interface BarangayItem {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  history: string;
-  logoUrl?: string;
-  coverImageUrl: string;
-  population: number;
-  households: number;
-  areaKm2: number;
-  status: "Active" | "Inactive";
-  location: {
-    latitude: number;
-    longitude: number;
-    address: string;
-    nearbyLandmarks?: string[];
-  };
-  captain: BarangayOfficial;
-  officials: BarangayOfficial[];
-  contact: {
-    address: string;
-    phone?: string;
-    email?: string;
-    socialMedia?: string;
-    officeHours?: string;
-  };
-  services: BarangayService[];
-  projects: BarangayProject[];
-  dataLastUpdated: string;
-  dataVerifiedBy: string;
-}
-
 // ==========================================
 // 2. MOCK DATA (PLACEHOLDERS FOR LGU LUPI)
 // ==========================================
-
-const MOCK_BARANGAYS: BarangayItem[] = [
-  {
-    id: "lupi-brgy-poblacion",
-    name: "Poblacion",
-    slug: "poblacion",
-    description:
-      "The municipal center of Lupi, serving as the hub for government activities, trade, cultural gatherings, and civic administration.",
-    history:
-      "Established as the administrative center of Lupi during early township development, Poblacion has historically hosted the municipal hall and primary public market.",
-    logoUrl:
-      "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
-    coverImageUrl: Image1,
-    population: 3420,
-    households: 780,
-    areaKm2: 4.2,
-    status: "Active",
-    location: {
-      latitude: 13.7845,
-      longitude: 122.9011,
-      address: "Poblacion, Lupi, Camarines Sur, 4409",
-      nearbyLandmarks: [
-        "Lupi Municipal Hall",
-        "Poblacion Plaza",
-        "Lupi Central School",
-      ],
-    },
-    captain: {
-      id: "cap-1",
-      name: "Hon. Roberto V. Mendoza",
-      position: "Barangay Captain",
-      status: "Active",
-      photoUrl:
-        "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop",
-    },
-    officials: [
-      {
-        id: "off-1",
-        name: "Maria L. Santos",
-        position: "Kagawad",
-        status: "Active",
-      },
-      {
-        id: "off-2",
-        name: "Jose B. Reyes",
-        position: "Kagawad",
-        status: "Active",
-      },
-      {
-        id: "off-3",
-        name: "Carlos T. Cruz",
-        position: "SK Chairperson",
-        status: "Active",
-      },
-      {
-        id: "off-4",
-        name: "Elena P. Ramos",
-        position: "Barangay Secretary",
-        status: "Active",
-      },
-      {
-        id: "off-5",
-        name: "Grace D. Torres",
-        position: "Barangay Treasurer",
-        status: "Active",
-      },
-    ],
-    contact: {
-      address: "Barangay Hall, Main Street, Poblacion, Lupi, Camarines Sur",
-      phone: "+63 (054) 881-2026",
-      email: "poblacion@lupi.gov.ph",
-      socialMedia: "facebook.com/BrgyPoblacionLupi",
-      officeHours: "Monday - Friday: 8:00 AM - 5:00 PM",
-    },
-    services: [
-      {
-        id: "srv-1",
-        title: "Barangay Clearance",
-        description:
-          "Official document issued for employment, business permits, and legal background verification.",
-        processingTime: "15-30 Minutes",
-      },
-      {
-        id: "srv-2",
-        title: "Certificate of Indigency",
-        description:
-          "Issued to qualified low-income residents for medical, educational, or financial aid.",
-        processingTime: "Same Day",
-      },
-      {
-        id: "srv-3",
-        title: "Certificate of Residency",
-        description:
-          "Verification of official residence within Barangay Poblacion.",
-        processingTime: "15 Minutes",
-      },
-    ],
-    projects: [
-      {
-        id: "prj-1",
-        title: "Plaza Rehabilitation & Solar Lighting",
-        description:
-          "Installation of energy-efficient solar street lamps and beautification of the civic plaza.",
-        imageUrl: Image2,
-        status: "Completed",
-        date: "May 2026",
-      },
-      {
-        id: "prj-2",
-        title: "Barangay Disaster Resiliency Workshop",
-        description:
-          "Community training for typhoon preparedness and emergency response drills.",
-        imageUrl:
-          "https://images.unsplash.com/photo-1544027993-37dbfe43562a?q=80&w=600&auto=format&fit=crop",
-        status: "Ongoing",
-        date: "July 2026",
-      },
-    ],
-    dataLastUpdated: "August 2026",
-    dataVerifiedBy: "LGU Lupi Municipal Planning & Development Office",
-  },
-  {
-    id: "lupi-brgy-san-isidro",
-    name: "San Isidro",
-    slug: "san-isidro",
-    description:
-      "An agricultural community dedicated to sustainable farming, rice production, and local agri-trade.",
-    history:
-      "Named after the patron saint of farmers, San Isidro has historically been the primary agricultural basket of the municipality.",
-    logoUrl:
-      "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
-    coverImageUrl: Image3,
-    population: 2150,
-    households: 490,
-    areaKm2: 8.5,
-    status: "Active",
-    location: {
-      latitude: 13.7912,
-      longitude: 122.9155,
-      address: "San Isidro, Lupi, Camarines Sur, 4409",
-      nearbyLandmarks: ["San Isidro Chapel", "Agri-Irrigation Canal"],
-    },
-    captain: {
-      id: "cap-2",
-      name: "Hon. Antonio K. Hernandez",
-      position: "Barangay Captain",
-      status: "Active",
-      photoUrl:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop",
-    },
-    officials: [
-      {
-        id: "off-21",
-        name: "Danilo F. Aguinaldo",
-        position: "Kagawad",
-        status: "Active",
-      },
-      {
-        id: "off-22",
-        name: "Sonia M. Gutierrez",
-        position: "Kagawad",
-        status: "Active",
-      },
-    ],
-    contact: {
-      address: "San Isidro Barangay Hall, Lupi, Camarines Sur",
-      phone: "+63 (054) 881-2099",
-      email: "sanisidro@lupi.gov.ph",
-      officeHours: "Monday - Friday: 8:00 AM - 5:00 PM",
-    },
-    services: [
-      {
-        id: "srv-21",
-        title: "Farmer Assistance & Seed Distribution",
-        description:
-          "Coordination with Municipal Agriculture Office for localized farm input distribution.",
-      },
-    ],
-    projects: [],
-    dataLastUpdated: "August 2026",
-    dataVerifiedBy: "LGU Lupi Municipal Planning & Development Office",
-  },
-  {
-    id: "lupi-brgy-tan-awan",
-    name: "Tan-awan",
-    slug: "tan-awan",
-    description:
-      "Known for its elevated scenic views, lush green eco-trails, and natural freshwater sources.",
-    history:
-      "Derived from the Bicolano word 'Tan-awan' meaning lookout point, referencing its high vantage point over Lupi.",
-    logoUrl:
-      "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?q=80&w=200&auto=format&fit=crop",
-    coverImageUrl:
-      Image3,
-    population: 1840,
-    households: 395,
-    areaKm2: 12.1,
-    status: "Active",
-    location: {
-      latitude: 13.801,
-      longitude: 122.889,
-      address: "Tan-awan, Lupi, Camarines Sur, 4409",
-      nearbyLandmarks: ["Tan-awan Eco Park Trailhead", "Water Reservoir"],
-    },
-    captain: {
-      id: "cap-3",
-      name: "Hon. Elena S. Belmonte",
-      position: "Barangay Captain",
-      status: "Active",
-      photoUrl:
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop",
-    },
-    officials: [
-      {
-        id: "off-31",
-        name: "Ricardo N. Villa",
-        position: "Kagawad",
-        status: "Active",
-      },
-    ],
-    contact: {
-      address:
-        "Tan-awan Barangay Hall, High Plain District, Lupi, Camarines Sur",
-      phone: "+63 (054) 881-3101",
-      email: "tanawan@lupi.gov.ph",
-      officeHours: "Monday - Friday: 8:00 AM - 4:30 PM",
-    },
-    services: [
-      {
-        id: "srv-31",
-        title: "Ecotourism Trekking Permit",
-        description:
-          "Clearance and guide assignment for visitors entering local forest reserves.",
-      },
-    ],
-    projects: [],
-    dataLastUpdated: "August 2026",
-    dataVerifiedBy: "LGU Lupi Municipal Planning & Development Office",
-  },
-];
 
 // ==========================================
 // 3. MAIN COMPONENT: BARANGAY DIRECTORY
@@ -340,18 +72,108 @@ export default function BarangayDirectory() {
   const [selectedPopulationRange, setSelectedPopulationRange] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [selectedBarangayModal, setSelectedBarangayModal] =
-    useState<BarangayItem | null>(null);
+    useState<Barangay>();
   const [isLoading] = useState(false);
+  // State of data
+  const [barangay, setBarangay] = useState<Barangay[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch of Barangay Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadBarangay = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedBarangay = getCachedBarangay();
+
+        if (cachedBarangay && isMounted) {
+          // Show cached events immediately
+          setBarangay(cachedBarangay);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedBarangay || isBarangayCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshBarangay();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setBarangay((currentBarangay) => {
+          const currentData = JSON.stringify(currentBarangay);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentBarangay;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load barangay data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedBarangay && isMounted) {
+          toast.error("Failed to load barangay");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadBarangay();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Filter Logic
   const filteredBarangays = useMemo(() => {
-    return MOCK_BARANGAYS.filter((b) => {
+    return barangay.filter((b) => {
       // Search
       const query = searchQuery.toLowerCase();
       const matchesSearch =
-        b.name.toLowerCase().includes(query) ||
-        b.captain.name.toLowerCase().includes(query) ||
-        b.location.address.toLowerCase().includes(query);
+        b.barangayName.toLowerCase().includes(query) ||
+        b.captain.toLowerCase().includes(query) ||
+        b.address.toLowerCase().includes(query);
 
       // Population Range Filter
       let matchesPopulation = true;
@@ -362,31 +184,27 @@ export default function BarangayDirectory() {
       if (selectedPopulationRange === ">3000")
         matchesPopulation = b.population > 3000;
 
-      // Status Filter
-      let matchesStatus = true;
-      if (selectedStatus !== "All") matchesStatus = b.status === selectedStatus;
-
-      return matchesSearch && matchesPopulation && matchesStatus;
+      return matchesSearch && matchesPopulation;
     });
-  }, [searchQuery, selectedPopulationRange, selectedStatus]);
+  }, [searchQuery, selectedPopulationRange, selectedStatus, barangay]);
 
   // Statistics Aggregations
-  const totalBarangaysCount = MOCK_BARANGAYS.length;
+  const totalBarangaysCount = barangay.length;
   const totalResidentsCount = useMemo(
-    () => MOCK_BARANGAYS.reduce((acc, curr) => acc + curr.population, 0),
-    [],
+    () => barangay.reduce((acc, curr) => acc + curr.population, 0),
+    [barangay],
   );
   const activeCaptainsCount = useMemo(
-    () => MOCK_BARANGAYS.filter((b) => b.captain.status === "Active").length,
-    [],
+    () => barangay.filter((b) => b.captain?.trim()).length,
+    [barangay],
   );
   const totalOfficialsCount = useMemo(
     () =>
-      MOCK_BARANGAYS.reduce(
+      barangay.reduce(
         (acc, curr) => acc + curr.officials.length + (curr.captain ? 1 : 0),
         0,
       ),
-    [],
+    [barangay],
   );
 
   const handleResetFilters = () => {
@@ -599,14 +417,13 @@ export default function BarangayDirectory() {
                 <>
                   <BarangayCard
                     variants={animate.itemVariants}
-                    key={barangay.id}
-                    cover={barangay.coverImageUrl}
-                    name={barangay.name}
-                    status={barangay.status}
-                    address={barangay.location.address}
+                    key={barangay._id}
+                    cover={barangay.imageUrl}
+                    name={barangay.barangayName}
+                    address={barangay.address}
                     population={barangay.population}
                     officials={barangay.officials.length + 1}
-                    captain={barangay.captain.name}
+                    captain={barangay.captain}
                     setSelectedBarangay={() =>
                       setSelectedBarangayModal(barangay)
                     }
@@ -659,25 +476,24 @@ export default function BarangayDirectory() {
         {selectedBarangayModal && (
           <>
             <BarangayModal
-              setSelectedBarangayModal={() => setSelectedBarangayModal(null)}
-              cover={selectedBarangayModal.coverImageUrl}
-              name={selectedBarangayModal.name}
-              address={selectedBarangayModal.location.address}
-              description={selectedBarangayModal.description}
+              setSelectedBarangayModal={() =>
+                setSelectedBarangayModal(undefined)
+              }
+              cover={selectedBarangayModal.imageUrl}
+              name={selectedBarangayModal.barangayName}
+              address={selectedBarangayModal.address}
+              description={selectedBarangayModal.desc}
               history={selectedBarangayModal.history}
-              captainImage={selectedBarangayModal.captain.photoUrl ?? ""}
-              captainName={selectedBarangayModal.captain.name}
-              captainStatus={selectedBarangayModal.captain.status}
+              captainName={selectedBarangayModal.captain}
               officials={selectedBarangayModal.officials}
               population={selectedBarangayModal.population}
-              households={selectedBarangayModal.households}
+              households={selectedBarangayModal.household}
               area={selectedBarangayModal.areaKm2}
-              contact={selectedBarangayModal.contact.phone ?? ""}
-              email={selectedBarangayModal.contact.email ?? ""}
-              officeHours={selectedBarangayModal.contact.officeHours ?? ""}
+              contact={selectedBarangayModal.phone ?? ""}
+              email={selectedBarangayModal.email ?? ""}
+              officeHours={selectedBarangayModal.officeHours ?? ""}
               dataLastUpdated={selectedBarangayModal.dataLastUpdated}
-              dataVerifiedBy={selectedBarangayModal.dataVerifiedBy}
-              services={selectedBarangayModal.services ?? []}
+              services={selectedBarangayModal.services}
             />
           </>
         )}

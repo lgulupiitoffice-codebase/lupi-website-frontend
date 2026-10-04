@@ -11,36 +11,28 @@ import {
   Users,
   X,
 } from "lucide-react";
-type Officials = {
-  id: string;
-  name: string;
-  position: string;
-};
+;
 type Services = {
-  id: string;
+  _id: string;
   title: string;
-  description: string;
-  processingTime?: string;
+  serviceDesc: string;
 };
 type BarangayModalProps = {
   setSelectedBarangayModal: () => void;
-  cover: string;
+  cover: string | null;
   name: string;
   address: string;
   description: string;
   history: string;
-  captainImage: string;
   captainName: string;
-  captainStatus: string;
-  officials: Officials[];
+  officials: string[];
   population: number;
   households: number;
   area: number;
   contact: string;
   email: string;
   officeHours: string;
-  dataLastUpdated: string;
-  dataVerifiedBy: string;
+  dataLastUpdated: Date;
   services: Services[];
 };
 export default function BarangayModal({
@@ -50,9 +42,7 @@ export default function BarangayModal({
   address,
   description,
   history,
-  captainImage,
   captainName,
-  captainStatus,
   officials,
   population,
   households,
@@ -61,9 +51,17 @@ export default function BarangayModal({
   email,
   officeHours,
   dataLastUpdated,
-  dataVerifiedBy,
   services,
 }: BarangayModalProps) {
+  
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -93,7 +91,7 @@ export default function BarangayModal({
           {/* 5a. Profile Header */}
           <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-900">
             <img
-              src={cover}
+              src={cover || undefined}
               alt={name}
               className="w-full h-full object-cover opacity-80"
             />
@@ -140,17 +138,10 @@ export default function BarangayModal({
 
               {/* Barangay Captain Featured Card */}
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-200/80 flex flex-col sm:flex-row items-center gap-4">
-                {captainImage ? (
-                  <img
-                    src={captainImage}
-                    alt={captainImage}
-                    className="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-20 h-20 rounded-2xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold text-xl">
-                    BC
-                  </div>
-                )}
+                <div className="w-20 h-20 rounded-2xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold text-xl">
+                  BC
+                </div>
+
                 <div className="text-center sm:text-left space-y-1">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
                     Barangay Captain
@@ -158,28 +149,20 @@ export default function BarangayModal({
                   <h4 className="text-lg font-bold text-slate-900">
                     {captainName}
                   </h4>
-                  <p className="text-xs text-slate-600">
-                    Status:{" "}
-                    <span className="text-emerald-700 font-semibold">
-                      {captainStatus}
-                    </span>
-                  </p>
                 </div>
               </div>
 
               {/* Barangay Kagawads & Council List */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {officials.map((official) => (
+                {officials.map((official,id) => (
                   <div
-                    key={official.id}
+                    key={id}
                     className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1"
                   >
                     <p className="text-xs font-bold text-slate-800">
-                      {official.name}
+                      {official}
                     </p>
-                    <p className="text-[11px] text-emerald-700 font-semibold">
-                      {official.position}
-                    </p>
+                    
                   </div>
                 ))}
               </div>
@@ -281,21 +264,17 @@ export default function BarangayModal({
                 <div className="grid grid-cols-1 gap-3">
                   {services.map((srv) => (
                     <div
-                      key={srv.id}
+                      key={srv._id}
                       className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="text-sm font-bold text-slate-900">
                           {srv.title}
                         </h4>
-                        {srv.processingTime && (
-                          <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                            {srv.processingTime}
-                          </span>
-                        )}
+                       
                       </div>
                       <p className="text-xs text-slate-600 leading-relaxed">
-                        {srv.description}
+                        {srv.serviceDesc}
                       </p>
                     </div>
                   ))}
@@ -305,8 +284,7 @@ export default function BarangayModal({
 
             {/* Last Verified Timestamp Note (Section 14) */}
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
-              <span>Data Last Updated: {dataLastUpdated}</span>
-              <span>Verified By: {dataVerifiedBy}</span>
+              <span>Data Last Updated: {formatDate(dataLastUpdated)}</span>
             </div>
           </div>
         </div>
