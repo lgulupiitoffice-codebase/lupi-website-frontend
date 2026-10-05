@@ -1,3 +1,4 @@
+import { updateBarangay, type Barangay } from "@/axios/barangay/barangay-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
@@ -66,32 +67,26 @@ const [official, setOfficial] = useState<string[]>(
       formData.append("address", address);
       formData.append("desc", desc);
       formData.append("officeHour", officeHour);
-      formData.append("population", population);
-      formData.append("household", household);
-      formData.append("areaKm2", areaKm2);
-      
+      formData.append("population", population.toString());
+      formData.append("household", household.toString());
+      formData.append("areaKm2", areaKm2.toString());
+      formData.append("dataLastUpdated", dataLastUpdated.toISOString());
+
 
 
      
 
       formData.append(
-        "date",
-        JSON.stringify(dateList.filter((date) => date !== "")),
+        "official",
+        JSON.stringify(official.filter((official) => official !== "")),
       );
 
-      formData.append(
-        "contact",
-        JSON.stringify(
-          contacts.filter(
-            (contact) => contact.person !== "" || contact.number !== "",
-          ),
-        ),
-      );
+    
 
       formData.append(
-        "links",
+        "services",
         JSON.stringify(
-          links.filter((link) => link.title !== "" || link.link !== ""),
+          services.filter((service) => service.title !== "" || service.serviceDesc !== ""),
         ),
       );
 
@@ -102,16 +97,16 @@ const [official, setOfficial] = useState<string[]>(
         formData.append("image", image);
       }
 
-      const response = await updateEvent(event._id, formData);
+      const response = await updateBarangay(barangay._id, formData);
 
       if (!response.success) {
         throw new Error(response.message || "Failed to update event.");
       }
 
       toast.success(response.message || "Event updated successfully!");
-      onEventUpdated();
+      onBarangayUpdated();
 
-      closeEventModal();
+      closeModal();
     } catch (error) {
       console.error("Failed to update event:", error);
 
@@ -165,10 +160,8 @@ const [official, setOfficial] = useState<string[]>(
                 </label>
                 <input
                   type="text"
-                  defaultValue={project.category}
                   required
                   placeholder="Enter Category"
-                  onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -180,15 +173,8 @@ const [official, setOfficial] = useState<string[]>(
                 </label>
                 <input
                   type="date"
-                  defaultValue={
-                    project.completionDate
-                      ? new Date(project.completionDate)
-                          .toISOString()
-                          .split("T")[0]
-                      : ""
-                  }
+                 
                   required
-                  onChange={(e) => setCompletionDate(e.target.value)}
                   placeholder="e.g 8:00-10:00 AM"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
@@ -202,11 +188,9 @@ const [official, setOfficial] = useState<string[]>(
                   Project Cost
                 </label>
                 <input
-                  defaultValue={project.cost}
                   type="number"
                   required
                   placeholder="Enter Project Cost"
-                  onChange={(e) => setCost(Number(e.target.value))}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -218,8 +202,6 @@ const [official, setOfficial] = useState<string[]>(
                 </label>
 
                 <select
-                  defaultValue={project.status}
-                  onChange={(e) => setStatus(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 >
                   <option value="">Select Status</option>
@@ -237,11 +219,9 @@ const [official, setOfficial] = useState<string[]>(
                   Project Name
                 </label>
                 <input
-                  defaultValue={project.projectName}
                   type="text"
                   required
                   placeholder="Project Name"
-                  onChange={(e) => setProjectName(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -251,11 +231,9 @@ const [official, setOfficial] = useState<string[]>(
                   Contractor
                 </label>
                 <input
-                  defaultValue={project.contractor}
                   type="text"
                   required
                   placeholder="Contractor Name"
-                  onChange={(e) => setContractor(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -266,9 +244,7 @@ const [official, setOfficial] = useState<string[]>(
                   Description
                 </label>
                 <textarea
-                  defaultValue={project.description}
                   rows={3}
-                  onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe your project..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
