@@ -1,7 +1,7 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaBuildingUser, FaChevronRight } from "react-icons/fa6";
+import {  FaChevronRight, FaNewspaper } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom";
 import { MdOutlineDashboard, MdLogout } from "react-icons/md";
 import {
@@ -12,7 +12,6 @@ import {
 } from "react-icons/fa";
 import { LuBuilding2 } from "react-icons/lu";
 import { RiCommunityFill } from "react-icons/ri";
-import { GrServices } from "react-icons/gr";
 
 interface MenuItem {
   id: string;
@@ -35,34 +34,40 @@ const mainMenuItems: MenuItem[] = [
     icon: <FaRegCalendarAlt />,
     path: "/admin-event",
   },
-  {
+   {
     id: "3",
+    label: "News",
+    icon: <FaNewspaper />,
+    path: "/admin-news",
+  },
+  {
+    id: "4",
     label: "Projects",
     icon: <LuBuilding2 />,
     path: "/admin-projects",
   },
   {
-    id: "4",
+    id: "5",
     label: "Barangay",
     icon: <RiCommunityFill />,
     path: "/admin-barangay",
   },
  
   {
-    id: "5",
+    id: "6",
     label: "Sanggunian",
     icon: <FaUsers />,
     path: "/admin-sanggunian",
   },
   {
-    id: "6",
+    id: "7",
     label: "Employees",
     icon: <FaUserFriends />,
     path: "/admin-employees",
   },
 
   {
-    id: "7",
+    id: "8",
     label: "Jobs",
     icon: <FaToolbox />,
     path: "/admin-jobs",
