@@ -1,5 +1,3 @@
-import { updateBarangay, type Barangay } from "@/axios/barangay/barangay-api";
-import {  updateProject, type Projects } from "@/axios/project/project-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
@@ -68,6 +66,11 @@ const [official, setOfficial] = useState<string[]>(
       formData.append("address", address);
       formData.append("desc", desc);
       formData.append("officeHour", officeHour);
+      formData.append("population", population);
+      formData.append("household", household);
+      formData.append("areaKm2", areaKm2);
+      
+
 
      
 
