@@ -71,7 +71,7 @@ export default function EditModal({
       formData.append("history", history);
       formData.append("address", address);
       formData.append("desc", desc);
-      formData.append("officeHour", officeHour);
+      formData.append("officeHours", officeHour);
       formData.append("population", population.toString());
       formData.append("household", household.toString());
       formData.append("areaKm2", areaKm2.toString());

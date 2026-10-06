@@ -1,25 +1,53 @@
-import { createProject } from "@/axios/project/project-api";
+import { createBarangay, updateBarangay, type Barangay } from "@/axios/barangay/barangay-api";
 import { AnimatePresence, motion } from "framer-motion";
-import { BuildingIcon, CircleCheckBig, CircleDollarSign, Clock, FileText, FolderBookmark, Info,  X } from "lucide-react";
+import {
+  BuildingIcon,
+  CircleDollarSign,
+  Clock,
+  FileText,
+  FolderBookmark,
+  Globe,
+  Info,
+  Plus,
+  Trash2,
+  UploadCloud,
+  User,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
-type AddModalProps = {
+type EditModalProps = {
   closeModal: () => void;
-  onProjectCreated: () => void;
+  onBarangayUpdated: () => void;
 };
 export default function AddModal({
   closeModal,
-  onProjectCreated,
-}: AddModalProps) {
-  const [projectName, setProjectName] = useState("");
-  const [category, setCategory] = useState("");
-  const [completionDate, setCompletionDate] = useState("");
-  const [description, setDescription] = useState("");
-  const [cost, setCost] = useState(0);
-  const [status, setStatus] = useState("");
-  const [contractor, setContractor] = useState("");
+  onBarangayUpdated,
+}: EditModalProps) {
+  const [barangayName, setBarangayName] = useState("");
+  const [desc, setDesc] = useState("");
+  const [history, setHistory] = useState("");
+  const [officeHour, setOfficeHour] = useState("");
+  const [address, setAddress] = useState( "");
+  const [population, setPopulation] = useState( 0);
+  const [household, setHouseHold] = useState( 0);
+  const [areaKm2, setAreaKm2] = useState( 0);
+  
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState( "");
+  const [captain, setCaptain] = useState( "");
 
+   const [services, setServices] = useState([
+    {
+      title: "",
+      serviceDesc: "",
+    },
+  ]);
+  const [official, setOfficial] = useState([""]);
+
+  const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Submit
@@ -29,27 +57,79 @@ export default function AddModal({
     try {
       setIsSubmitting(true);
 
-      const response = await createProject({
-        projectName,
-        category,
-        description,
-        contractor,
-        status,
-        completionDate: new Date(completionDate),
-        cost,
-        published: true,
-      });
-      toast.success("Project created");
-      console.log(response);
-      onProjectCreated();
+      const formData = new FormData();
+
+      formData.append("barangayName", barangayName);
+      formData.append("history", history);
+      formData.append("address", address);
+      formData.append("desc", desc);
+      formData.append("officeHours", officeHour);
+      formData.append("population", population.toString());
+      formData.append("household", household.toString());
+      formData.append("areaKm2", areaKm2.toString());
+      formData.append("dataLastUpdated", new Date().toISOString() );
+      formData.append("phone", phone);
+      formData.append("email", email);
+      formData.append("captain", captain);
+
+      formData.append(
+        "officials",
+        JSON.stringify(official.filter((official) => official !== "")),
+      );
+
+      formData.append(
+        "services",
+        JSON.stringify(
+          services.filter(
+            (service) => service.title !== "" || service.serviceDesc !== "",
+          ),
+        ),
+      );
+
+      // Only append image if user selected a NEW image
+      if (image) {
+        formData.append("image", image);
+      }
+
+      const response = await createBarangay( formData);
+
+      if (!response.success) {
+        throw new Error(response.message || "Failed to update event.");
+      }
+
+      toast.success(response.message || "Event updated successfully!");
+      onBarangayUpdated();
+
       closeModal();
     } catch (error) {
-      toast.error("Failed to create project:" + error);
+      console.error("Failed to update event:", error);
+
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update event.",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleAddService = () => {
+    setServices((prev) => [
+      ...prev,
+      {
+        title: "",
+        serviceDesc: "",
+      },
+    ]);
+  };
+  const handleRemoveService = (index: number) => {
+    setServices((prev) => prev.filter((_, i) => i !== index));
+  };
+  const handleAddOfficial = () => {
+    setOfficial((prev) => [...prev, ""]);
+  };
+  const handleRemoveOfficial = (index: number) => {
+    setOfficial((prev) => prev.filter((_, i) => i !== index));
+  };
   return (
     <AnimatePresence>
       <motion.div
@@ -71,12 +151,12 @@ export default function AddModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Add Project
+                Add Barangay
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Add a new project by filling in the required details below..
+              Edit existing barangay by filling in the required details below..
             </p>
           </div>
 
@@ -85,94 +165,133 @@ export default function AddModal({
             className="w-full h-full mt-5 flex flex-col gap-2 py-3 px-8"
           >
             <div className="flex gap-2 w-full">
-              {/* Title Input */}
+              {/* Office Hours */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FileText className="w-4 h-4 text-emerald-600" />
-                  Category
+                  Office Hours
                 </label>
                 <input
+                  onChange={(e) => setOfficeHour(e.target.value)}
                   type="text"
                   required
-                  placeholder="Enter Category"
-                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Enter Office Hours"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
-              {/* Time Input */}
+              {/* Area Km*/}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-emerald-600" />
-                  Completion Date
+                  Area Km2
                 </label>
                 <input
-                  type="date"
+                  onChange={(e) => setAreaKm2(Number(e.target.value))}
+                  type="number"
                   required
-                  placeholder="e.g 8:00-10:00 AM"
-                  onChange={(e) => setCompletionDate(e.target.value)}
+                  placeholder="e.g 5600"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
             </div>
             <div className="flex gap-2 w-full">
-              {/* Title Input */}
+              {/* Office Hours */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
-                  Project Cost
+                  <FileText className="w-4 h-4 text-emerald-600" />
+                  Email
                 </label>
                 <input
-                  type="number"
+                  onChange={(e) => setEmail(e.target.value)}
+                  type="text"
                   required
-                  placeholder="Enter Project Cost"
-                  onChange={(e) => setCost(Number(e.target.value))}
+                  placeholder="Enter Email"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
-              {/* Time Input */}
+              {/* Area Km*/}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleCheckBig className="w-4 h-4 text-emerald-600" />
-                  Project Status
+                  <Clock className="w-4 h-4 text-emerald-600" />
+                  Phone
                 </label>
-
-                <select
-                  onChange={(e) => setStatus(e.target.value)}
+                <input
+                  onChange={(e) => setPhone(e.target.value)}
+                  type="text"
+                  required
+                  placeholder="e.g 0929302922"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                >
-                  <option value="">Select Status</option>
-                  <option value="Completed">Completed</option>
-                  <option value="On-going">On-going</option>
-                  <option value="Planning">Planning</option>
-                </select>
+                />
               </div>
             </div>
-            {/* Dynamic Dates Section */}
+            <div className="flex gap-2 w-full">
+              {/* Population Input */}
+              <div className="space-y-2 w-full">
+                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  Population
+                </label>
+                <input
+                  onChange={(e) => setPopulation(Number(e.target.value))}
+                  type="number"
+                  required
+                  placeholder="Enter Total Population"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
+              <div className="space-y-2 w-full">
+                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  Household
+                </label>
+                <input
+                  onChange={(e) => setHouseHold(Number(e.target.value))}
+                  type="number"
+                  required
+                  placeholder="Enter Total Household"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
+            </div>
+            {/* Barangay Name Input */}
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Project Name
+                  Barangay Name
                 </label>
                 <input
+                  onChange={(e) => setBarangayName(e.target.value)}
                   type="text"
                   required
-                  placeholder="Project Name"
-                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="Barangay Name"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <BuildingIcon className="w-4 h-4 text-emerald-600" />
-                  Contractor
+                  Barangay Captain
                 </label>
                 <input
+                  onChange={(e) => setCaptain(e.target.value)}
                   type="text"
                   required
-                  placeholder="Contractor Name"
-                  onChange={(e) => setContractor(e.target.value)}
+                  placeholder="Enter Barangay Captain"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-emerald-600" />
+                  Address
+                </label>
+                <textarea
+                  onChange={(e) => setAddress(e.target.value)}
+                  rows={3}
+                  
+                  placeholder="Enter address..."
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
               {/* Description Input */}
@@ -182,11 +301,179 @@ export default function AddModal({
                   Description
                 </label>
                 <textarea
+                  onChange={(e) => setDesc(e.target.value)}
                   rows={3}
-                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the barangay..."
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-emerald-600" />
+                  History
+                </label>
+                <textarea
+                  onChange={(e) => setHistory(e.target.value)}
+                  rows={3}
                   placeholder="Describe your project..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <User className="w-4 h-4 text-emerald-600" />
+                  Kagawad Officials
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAddOfficial}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Kagawad</span>
+                </button>
+              </div>
+              {/* Location Input */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                {official.map((d, index) => (
+                  <div key={index} className="flex items-center gap-2 w-full ">
+                    <input
+                      type="text"
+                      placeholder="Enter Kagawad"
+                      onChange={(e) => {
+                        setOfficial((prev) =>
+                          prev.map((date, i) =>
+                            i === index ? e.target.value : date,
+                          ),
+                        );
+                      }}
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                    />
+                    {official.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveOfficial(index)}
+                        className="p-2.5 text-slate-400 hover:text-rose-600 rounded-xl hover:bg-rose-50 border border-transparent hover:border-rose-100 transition-all cursor-pointer shrink-0"
+                        title="Remove Date"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Dynamic Link & Title Fields */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-emerald-600" />
+                    Barangay Services
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAddService}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Service</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {services.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative group"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <input
+                          type="text"
+                          placeholder="Service Name (e.g. Barangay Certificate)"
+                          onChange={(e) => {
+                            setServices((prev) =>
+                              prev.map((link, i) =>
+                                i === idx
+                                  ? { ...link, title: e.target.value }
+                                  : link,
+                              ),
+                            );
+                          }}
+                          className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                        />
+                        {services.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveService(idx)}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                            title="Remove Link"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Service Description"
+                        onChange={(e) => {
+                          setServices((prev) =>
+                            prev.map((link, i) =>
+                              i === idx
+                                ? { ...link, serviceDesc: e.target.value }
+                                : link,
+                            ),
+                          );
+                        }}
+                        className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {/* Media Upload Area */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <UploadCloud className="w-4 h-4 text-emerald-600" />
+                  Cover Image
+                </label>
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+                  <input
+                    type="file"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+
+                      console.log("Selected image:", file);
+                      if (!file) return;
+                      setImage(file);
+                      setImagePreview(URL.createObjectURL(file));
+                    }}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  />
+                  <div className="w-full flex justify-center mb-2">
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        className=" h-20 rounded-md"
+                        alt=""
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-center justify-center space-y-2">
+                    <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
+                      <UploadCloud className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs text-slate-600">
+                      <span className="font-semibold text-emerald-700">
+                        Click to upload
+                      </span>{" "}
+                      or drag and drop
+                    </div>
+                    <p className="text-[10px] text-slate-400">
+                      SVG, PNG, JPG or GIF (max. 800x400px)
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="">
@@ -195,7 +482,7 @@ export default function AddModal({
                   type="submit"
                   className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Adding Project" : " Add Project"}
+                  {isSubmitting ? " Adding Barangay" : " Add Barangay"}
                 </button>
               </div>
             </div>

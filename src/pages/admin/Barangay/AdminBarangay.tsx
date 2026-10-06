@@ -589,7 +589,7 @@ export default function AdminBarangay() {
       <div>
         {openAddModal && (
           <AddModal
-            onProjectCreated={fetchBarangay}
+            onBarangayUpdated={fetchBarangay}
             closeModal={handleOpenModal}
           />
         )}

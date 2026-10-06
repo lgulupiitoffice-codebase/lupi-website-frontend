@@ -183,7 +183,7 @@ export default function Home() {
             variants={animate.itemVariants}
             className="font-sans text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.15] text-white"
           >
-            Progresibong Lupi{" "}
+            Progresibong Lupi{" "} <br />
             <span className="bg-linear-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
               Innovation & Service
             </span>
