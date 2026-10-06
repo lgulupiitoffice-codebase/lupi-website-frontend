@@ -98,7 +98,7 @@ function App() {
                   Component: AdminProjects,
                 },
                 {
-                  path: "/admin-barangayss",
+                  path: "/admin-barangay",
                   Component: AdminBarangay,
                 },
                 {

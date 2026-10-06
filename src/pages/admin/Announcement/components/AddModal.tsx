@@ -242,6 +242,7 @@ export default function AddModal({
                 {dateList.map((d, index) => (
                   <div key={index} className="flex items-center gap-2 w-full ">
                     <input
+                      defaultValue={d}
                       type="date"
                       required
                       onChange={(e) => {
@@ -344,6 +345,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                        defaultValue={item.person}
                           type="text"
                           placeholder="Name (e.g. Juan Dela Cruz)"
                           onChange={(e) => {
@@ -411,6 +413,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                        defaultValue={item.link}
                           type="text"
                           placeholder="Link Title (e.g. Documentation)"
                           onChange={(e) => {
