@@ -21,6 +21,7 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 import {
+  deleteBarangay,
   fetchFreshBarangay,
   getBarangayById,
   getCachedBarangay,
@@ -265,7 +266,7 @@ export default function AdminBarangay() {
     try {
       setIsDeleting(true);
 
-      const response = await deleteProject(deleteBarangayId);
+      const response = await deleteBarangay(deleteBarangayId);
 
       if (!response.success) {
         throw new Error(response.message || "Failed to delete barangay.");

@@ -18,7 +18,7 @@ export default function DeleteModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={setDeleteProject}
+        onClick={setDeleteBarangay}
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
       />
 
@@ -35,13 +35,13 @@ export default function DeleteModal({
         <h3 className="text-lg font-extrabold text-slate-900">Delete Project?</h3>
         <p className="text-xs text-slate-500 mt-2 leading-relaxed">
           Are you sure you want to delete{" "}
-          <strong className="text-slate-800">"{project}"</strong>? This action
+          <strong className="text-slate-800">"{barangay}"</strong>? This action
           cannot be undone.
         </p>
 
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
-            onClick={setDeleteProject}
+            onClick={setDeleteBarangay}
             className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
           >
             Cancel
