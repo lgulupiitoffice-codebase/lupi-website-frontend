@@ -208,7 +208,7 @@ export default function EditModal({
                   defaultValue={legislative.title}
                   type="text"
                   required
-                  placeholder="Project Name"
+                  placeholder="Title"
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />

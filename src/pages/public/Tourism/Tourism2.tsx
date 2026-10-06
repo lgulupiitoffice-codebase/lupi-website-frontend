@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue } from "framer-motion";
-import { Navigation, Compass, Clock, Car, X } from "lucide-react";
+import { Navigation, Compass, Clock, Car, X, Phone } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import AccordionGallery from "@/components/Gallery/AccordionGallery";
 import NapolidanResort from "@/assets/tourist-spot/napolidan-resort.webp";
+import EcoPark from "@/assets/tourist-spot/Eco-central.png";
+import LittleFalls from "@/assets/tourist-spot/cabutagan-littlefalls.png"
+import LourdesMountainView from "@/assets/tourist-spot/lourdes.png"
+
 
 // Tourist Spot Data Model for Municipality of Lupi
 export interface TouristSpot {
@@ -15,43 +19,28 @@ export interface TouristSpot {
   description: string;
   distance: string;
   travelTime: string;
+  contactPerson: string;
+  phone: string;
   coordinates: { lat: number; lng: number };
   image: any;
   routeInstructions: string[];
 }
 
 const TOURIST_SPOTS: TouristSpot[] = [
-  {
-    id: "1",
-    name: "Caves & Waterfalls of Lupi",
-    category: "Eco Adventure",
-    tagline: "Crystal clear cascades nestled in lush rainforests",
-    description:
-      "Experience pristine natural pools, refreshing waterfall plunges, and scenic jungle trekking paths perfect for weekend eco-adventures.",
-    distance: "12.4 km from Town Center",
-    travelTime: "25 min drive",
-    coordinates: { lat: 13.7842, lng: 122.9123 },
-    image:
-      "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&q=80&w=1000",
-    routeInstructions: [
-      "Start from Lupi Municipal Hall on Maharlika Highway.",
-      "Head North toward Barangay San Pedro for 8.5 km.",
-      "Turn right at the Eco-Tourism Arc onto the Forest River Road.",
-      "Follow the guided concrete path to the Registration Center.",
-    ],
-  },
+ 
   {
     id: "2",
-    name: "Lupi Central Eco-Park & Ridge",
+    name: "Lourdes Mountain View",
     category: "Sightseeing",
     tagline: "Panoramic mountain vistas and sunset views",
     description:
       "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
     distance: "6.8 km from Town Center",
     travelTime: "15 min drive",
+    contactPerson: "Mark Dela Cruz",
+    phone: "09383928292",
     coordinates: { lat: 13.7921, lng: 122.8984 },
-    image:
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=1000",
+    image: LourdesMountainView,
     routeInstructions: [
       "Take the Southbound Provincial Road from Poblacion.",
       "Turn left at Barangay Colacling Intersection.",
@@ -67,6 +56,8 @@ const TOURIST_SPOTS: TouristSpot[] = [
       "Immerse yourself in local culture with traditional river cruising, local seafood dining, and evening riverside illumination walks.",
     distance: "3.2 km from Town Center",
     travelTime: "8 min drive",
+    contactPerson: "Mark Dela Cruz",
+    phone: "09383928292",
     coordinates: { lat: 13.7715, lng: 122.9251 },
     image: NapolidanResort,
     routeInstructions: [
@@ -84,9 +75,10 @@ const TOURIST_SPOTS: TouristSpot[] = [
       "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
     distance: "6.8 km from Town Center",
     travelTime: "15 min drive",
+    contactPerson: "Mark Dela Cruz",
+    phone: "09383928292",
     coordinates: { lat: 13.7921, lng: 122.8984 },
-    image:
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=1000",
+    image: EcoPark,
     routeInstructions: [
       "Take the Southbound Provincial Road from Poblacion.",
       "Turn left at Barangay Colacling Intersection.",
@@ -95,6 +87,25 @@ const TOURIST_SPOTS: TouristSpot[] = [
   },
   {
     id: "5",
+    name: "Little Falls of Cabutagan",
+    category: "Falls",
+    tagline: "Panoramic mountain vistas and sunset views",
+    description:
+      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
+    distance: "6.8 km from Town Center",
+    travelTime: "15 min drive",
+    contactPerson: "Mark Dela Cruz",
+    phone: "09383928292",
+    coordinates: { lat: 13.7921, lng: 122.8984 },
+    image: LittleFalls,
+    routeInstructions: [
+      "Take the Southbound Provincial Road from Poblacion.",
+      "Turn left at Barangay Colacling Intersection.",
+      "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
+    ],
+  },
+    {
+    id: "6",
     name: "Lupi Central Eco-Park & Ridge",
     category: "Sightseeing",
     tagline: "Panoramic mountain vistas and sunset views",
@@ -102,6 +113,8 @@ const TOURIST_SPOTS: TouristSpot[] = [
       "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
     distance: "6.8 km from Town Center",
     travelTime: "15 min drive",
+    contactPerson: "Mark Dela Cruz",
+    phone: "09383928292",
     coordinates: { lat: 13.7921, lng: 122.8984 },
     image:
       "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=1000",
@@ -334,6 +347,19 @@ export default function TourismSection() {
                       </li>
                     ))}
                   </ol>
+                </div>
+                {/* Route Instructions */}
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                    <Phone className="w-4 h-4 text-emerald-400" />
+                    Contact Information
+                  </h4>
+                  <p className="space-y-1.5 text-xs text-slate-400">
+                    Contact Person: { " " + selectedMapSpot.contactPerson}
+                  </p>
+                   <p className="space-y-1.5 text-xs text-slate-400">
+                    Phone: { " " + selectedMapSpot.phone}
+                  </p>
                 </div>
               </div>
             </motion.div>
