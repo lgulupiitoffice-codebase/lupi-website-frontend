@@ -28,6 +28,7 @@ import {
   isBarangayCacheStale,
   type Barangay,
 } from "@/axios/barangay/barangay-api";
+import LightBoxImage from "./components/LightBoxImage";
 
 export interface ProjectItem {
   id: number;
@@ -46,6 +47,8 @@ export default function AdminBarangay() {
   // State of data
   const [barangay, setBarangay] = useState<Barangay[]>([]);
   const [loading, setLoading] = useState(true);
+   // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
@@ -453,6 +456,7 @@ export default function AdminBarangay() {
               <table className="w-full text-left border-collapse min-w-220">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-4 px-5">Cover Image</th>
                     <th className="py-4 px-5">Barangay Details</th>
                     <th className="py-4 px-5">Address</th>
                     <th className="py-4 px-5">Captain</th>
@@ -473,6 +477,18 @@ export default function AdminBarangay() {
                           transition={{ duration: 0.2 }}
                           className="hover:bg-slate-50 transition-colors group"
                         >
+                          <td className="py-4 px-3 max-w-xs">
+                            <div className="">
+                              <img
+                                src={barangay.imageUrl || undefined}
+                                className=" w-20 rounded-2xl  cursor-pointer"
+                                alt={barangay.barangayName}
+                                  onClick={() =>
+                                    setLightboxImage(barangay.imageUrl)
+                                  }
+                              />
+                            </div>
+                          </td>
                           <td className="py-4 px-5 max-w-xs">
                             <div className="flex flex-col gap-1">
                               <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
@@ -623,6 +639,15 @@ export default function AdminBarangay() {
           />
         )}
       </AnimatePresence>
+      {/* LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW */}
+            <AnimatePresence>
+              {lightboxImage && (
+                <LightBoxImage
+                  setLightboxImage={() => setLightboxImage(null)}
+                  lightboxImage={lightboxImage}
+                />
+              )}
+            </AnimatePresence>
     </>
   );
 }
