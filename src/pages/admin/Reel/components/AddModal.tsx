@@ -1,26 +1,38 @@
-import { createLegislative } from "@/axios/legislative/legislative-api";
+
+import { createReel } from "@/axios/reel/reel-api";
 import { AnimatePresence, motion } from "framer-motion";
-import { BuildingIcon, CircleCheckBig, CircleDollarSign, Clock, FileText, FolderBookmark, Info,  UploadCloud,  X } from "lucide-react";
+import {
+  Clock,
+  FileText,
+  FolderBookmark,
+  Info,
+  UploadCloud,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
-type AddModalProps = {
+type EditModalProps = {
   closeModal: () => void;
-   onReelCreated: () => void;
+  onReelCreated: () => void;
 };
+type Category =
+  | "Events"
+  | "Projects"
+  | "Updates"
+  | "Culture"
+  | "Announcements";
+
 export default function AddModal({
   closeModal,
   onReelCreated,
-}: AddModalProps) {
-  const [no, setNo] = useState( "");
-  const [title, setTitle] = useState( "");
-  const [author, setAuthor] = useState("");
+}: EditModalProps) {
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("");
   const [description, setDescription] = useState( "");
-  const [type, setType] = useState("");
-  const [category, setCategory] = useState( "");
-  const [year, setYear] = useState( "");
-  const [dateEnacted, setDateEnacted] = useState( "",);
-  const [document, setDocument] = useState<File | null>(null);
+  const [location, setLocation] = useState("");
+  const [date, setDate] = useState("");
+  const [video, setVideo] = useState<File | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -34,44 +46,38 @@ export default function AddModal({
       const formData = new FormData();
 
       formData.append("title", title);
-      formData.append("no", no);
-      formData.append("author", author);
-      formData.append("description", description);
-      formData.append("type", type);
       formData.append("category", category);
-      formData.append("year", year);
-      formData.append("dateEnacted", dateEnacted);
+      formData.append("description", description);
+      formData.append("location", location);
+      formData.append("date", date);
 
       formData.append("published", "true");
 
       // Only append document if user selected a NEW document
-      if (document) {
-        formData.append("document", document);
+      if (video) {
+        formData.append("video", video);
       }
 
-      const response = await createLegislative( formData);
+      const response = await createReel( formData);
 
       if (!response.success) {
-        throw new Error(response.message || "Failed to create legislative.");
+        throw new Error(response.message || "Failed to create reels.");
       }
 
-      toast.success(response.message || "Legislative created successfully!");
-       onReelCreated();
+      toast.success(response.message || "Reels created successfully!");
+      onReelCreated();
 
       closeModal();
     } catch (error) {
-      console.error("Failed to create legislative:", error);
+      console.error("Failed to create reels:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to create legislative.",
+        error instanceof Error ? error.message : "Failed to create reels.",
       );
     } finally {
       setIsSubmitting(false);
     }
   };
-
   return (
     <AnimatePresence>
       <motion.div
@@ -93,13 +99,12 @@ export default function AddModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Add Legislative
+                Edit Video Reels
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Add legislative document by filling in the required
-              details below..
+              Edit existing reels by filling in the required details below..
             </p>
           </div>
 
@@ -114,61 +119,36 @@ export default function AddModal({
                   <FileText className="w-4 h-4 text-emerald-600" />
                   Category
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter Category"
-                  onChange={(e) => setCategory(e.target.value)}
+                <select
+                  onChange={(e) => setCategory(e.target.value as Category)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
+                >
+                  <option value="">Select Category</option>
+                  <option value="Events">Events</option>
+                  <option value="Projects">Projects</option>
+                  <option value="Updates">Updates</option>
+                  <option value="Culture">Culture</option>
+                  <option value="Announcements">Announcements</option>
+                </select>
               </div>
               {/* Time Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-emerald-600" />
-                  Enacted Date
+                  Date
                 </label>
                 <input
                   type="date"
                  
                   required
-                  onChange={(e) => setDateEnacted(e.target.value)}
+                  onChange={(e) => setDate(e.target.value)}
                   placeholder="e.g 8:00-10:00 AM"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
             </div>
             <div className="flex gap-2 w-full">
-              {/* Title Input */}
-              <div className="space-y-2 w-full">
-                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
-                  Legislative Number
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter Legislative Number"
-                  onChange={(e) => setNo(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
-              </div>
-              {/* Time Input */}
-              <div className="space-y-2 w-full">
-                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleCheckBig className="w-4 h-4 text-emerald-600" />
-                  Type
-                </label>
-
-                <select
-                  onChange={(e) => setType(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                >
-                  <option value="">Select Type</option>
-                  <option value="ordinance">Ordinance</option>
-                  <option value="resolution">Resolution</option>
-                </select>
-              </div>
+             
             </div>
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
@@ -177,6 +157,7 @@ export default function AddModal({
                   Title
                 </label>
                 <input
+                  onChangeCapture={(e) => setTitle(e.target.value)}
                   type="text"
                   required
                   placeholder="Title"
@@ -187,29 +168,17 @@ export default function AddModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Author
+                  Location
                 </label>
                 <input
+                  onChangeCapture={(e) => setLocation(e.target.value)}
                   type="text"
                   required
-                  placeholder="Author"
-                  onChange={(e) => setAuthor(e.target.value)}
+                  placeholder="Location"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <BuildingIcon className="w-4 h-4 text-emerald-600" />
-                  Year
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Year"
-                  onChange={(e) => setYear(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
-              </div>
+
               {/* Description Input */}
               <div className="space-y-2 md:col-span-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -227,7 +196,7 @@ export default function AddModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
-                  Legislative Document (PDF)
+                  Upload Short Video Reels
                 </label>
                 <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
                   <input
@@ -235,9 +204,9 @@ export default function AddModal({
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected image:", file);
+                      console.log("Selected video:", file);
                       if (!file) return;
-                      setDocument(file);
+                      setVideo(file);
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
@@ -265,9 +234,7 @@ export default function AddModal({
                   type="submit"
                   className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting
-                    ? " Creating Legislative"
-                    : " Add Legislative"}
+                  {isSubmitting ? " Adding Reels" : " Add Reels"}
                 </button>
               </div>
             </div>
