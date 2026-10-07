@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Play,
@@ -19,7 +19,9 @@ import {
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import SampleReel from "@/assets/LGU-Video.mp4";
-import Cover from "@/assets/logo-video.mp4"
+import Cover from "@/assets/logo-video.mp4";
+import { fetchFreshReel, getCachedReel, isReelCacheStale, type Reel } from "@/axios/reel/reel-api";
+import toast from "react-hot-toast";
 
 export interface ReelItem {
   id: number;
@@ -42,7 +44,7 @@ export default function Media() {
   >("All");
 
   // Active Selected Reel for Full-Screen Reels View
-  const [selectedReel, setSelectedReel] = useState<ReelItem | null>(null);
+  const [selectedReel, setSelectedReel] = useState<Reel | null>(null);
 
   // Mute / Unmute State
   const [isMuted, setIsMuted] = useState<boolean>(true);
@@ -51,80 +53,106 @@ export default function Media() {
   const [playingCardId, setPlayingCardId] = useState<number | null>(null);
 
   // Bookmark States
-  const [bookmarkedItems, setBookmarkedItems] = useState<Record<number, boolean>>({});
+  const [bookmarkedItems, setBookmarkedItems] = useState<
+    Record<number, boolean>
+  >({});
+
+  // State of data
+  const [reels, setReel] = useState<Reel[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   // Search Filter
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Reels Sample Data (Direct Video Links only)
-  const [reels] = useState<ReelItem[]>([
-    {
-      id: 1,
-      title: "Annual Civic Parade & Cultural Dance Highlights 2026",
-      category: "Events",
-      videoUrl: SampleReel,
-      duration: "0:45",
-      date: "Aug 05, 2026",
-      location: "Municipal Plaza",
-      description: "Vibrant moments from our civic parade showcasing local talent, street dance, and rich cultural traditions across all barangays!",
-      views: 12450,
-    },
-    {
-      id: 2,
-      title: "Quick Tour: Newly Opened Coastal Bypass Road",
-      category: "Projects",
-      videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-car-driving-on-a-highway-at-sunset-34547-large.mp4",
-      duration: "0:30",
-      date: "Aug 01, 2026",
-      location: "Coastal Highway Phase 1",
-      description: "Drive through Phase 1 of our coastal bypass project! Shaving off up to 25 minutes of traffic time for everyday commuters.",
-      views: 28900,
-    },
-    {
-      id: 3,
-      title: "Weekend Health & Dental Mission Drive Reel",
-      category: "Updates",
-      videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-doctor-checking-a-patient-41584-large.mp4",
-      duration: "0:58",
-      date: "Jul 24, 2026",
-      location: "Napolidan Gymnasium",
-      description: "Revisiting our medical outreach where 800+ residents received free checkups, dental care, and free medicines.",
-      views: 9320,
-    },
-    {
-      id: 4,
-      title: "Disaster Preparedness & Swift Water Rescue Drill",
-      category: "Updates",
-      videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4",
-      duration: "0:40",
-      date: "Jul 18, 2026",
-      location: "MDRRMO Training Center",
-      description: "MDRRMO emergency responders in action during joint flood rescue and evacuation exercises.",
-      views: 15400,
-    },
-    {
-      id: 5,
-      title: "Distribution of Seedlings & Agri Grants to Local Farmers",
-      category: "Culture",
-      videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-hands-holding-a-small-plant-41549-large.mp4",
-      duration: "0:35",
-      date: "Jul 12, 2026",
-      location: "Municipal Agri Center",
-      description: "Supporting local agricultural communities with high-yield seeds and modern equipment grants.",
-      views: 7800,
-    },
-    {
-      id: 6,
-      title: "Youth Sports Fest 2026 Opening Night Vibe",
-      category: "Events",
-      videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-basketball-player-scoring-a-point-40348-large.mp4",
-      duration: "0:50",
-      date: "Jul 05, 2026",
-      location: "Sports Complex Arena",
-      description: "Unstoppable energy and camaraderie as the annual inter-barangay sports festival officially kicks off!",
-      views: 18900,
-    },
-  ]);
+  // Fetch of Reel Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadReelData = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedReel = getCachedReel();
+
+        if (cachedReel && isMounted) {
+          // Show cached events immediately
+          setReel(cachedReel);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate =
+          !cachedReel || isReelCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshReel();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setReel((currentReel) => {
+          const currentData = JSON.stringify(currentReel);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentReel;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load reels data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedReel && isMounted) {
+          toast.error("Failed to load reels.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadReelData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+ 
+  
 
   // Toggle Bookmark
   const toggleBookmark = (id: number, e?: React.MouseEvent) => {
@@ -144,6 +172,15 @@ export default function Media() {
       reel.location.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesTab && matchesSearch;
   });
+
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   return (
     <section
@@ -205,7 +242,11 @@ export default function Media() {
               className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-2.5 rounded-full bg-slate-900/60 border border-white/20 hover:bg-slate-900 text-white backdrop-blur-md transition-all shadow-md"
               title={isMuted ? "Unmute sound" : "Mute sound"}
             >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+              {isMuted ? (
+                <VolumeX className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              )}
             </button>
 
             {/* Cover Banner Text Content */}
@@ -222,20 +263,29 @@ export default function Media() {
                   </span>
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-200 line-clamp-2 sm:line-clamp-none max-w-xl">
-                  Catch up with bite-sized short video updates on town projects, community cultural events, and municipal announcements.
+                  Catch up with bite-sized short video updates on town projects,
+                  community cultural events, and municipal announcements.
                 </p>
               </div>
 
               {/* Action Stats Pill */}
               <div className="flex items-center gap-3 shrink-0 bg-slate-900/80 border border-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl text-white">
                 <div className="text-center px-2">
-                  <span className="block text-base font-extrabold text-white">24+</span>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">Weekly Reels</span>
+                  <span className="block text-base font-extrabold text-white">
+                    24+
+                  </span>
+                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">
+                    Weekly Reels
+                  </span>
                 </div>
                 <div className="h-6 w-px bg-slate-700" />
                 <div className="text-center px-2">
-                  <span className="block text-base font-extrabold text-emerald-400">85K+</span>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">Views</span>
+                  <span className="block text-base font-extrabold text-emerald-400">
+                    85K+
+                  </span>
+                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">
+                    Views
+                  </span>
                 </div>
               </div>
             </div>
@@ -249,32 +299,38 @@ export default function Media() {
         >
           {/* Category Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
-            {(["All", "Events", "Projects", "Updates", "Culture"] as const).map((tab) => {
-              const isActive = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`relative px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeReelTabLight"
-                      className="absolute inset-0 bg-emerald-600 rounded-2xl shadow-md shadow-emerald-600/20"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    <Video className="w-3.5 h-3.5" />
-                    {tab}
-                  </span>
-                </button>
-              );
-            })}
+            {(["All", "Events", "Projects", "Updates", "Culture"] as const).map(
+              (tab) => {
+                const isActive = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`relative px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? "text-white"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeReelTabLight"
+                        className="absolute inset-0 bg-emerald-600 rounded-2xl shadow-md shadow-emerald-600/20"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      <Video className="w-3.5 h-3.5" />
+                      {tab}
+                    </span>
+                  </button>
+                );
+              },
+            )}
           </div>
 
           {/* Search Input */}
@@ -309,15 +365,15 @@ export default function Media() {
             className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
           >
             {filteredReels.map((reel) => {
-              const isBookmarked = bookmarkedItems[reel.id];
-              const isCardPlaying = playingCardId === reel.id;
+              const isBookmarked = bookmarkedItems[Number(reel._id)];
+              const isCardPlaying = playingCardId === Number(reel._id);
 
               return (
                 <motion.div
-                  key={reel.id}
+                  key={reel._id}
                   layout
                   whileHover={{ y: -6 }}
-                  onMouseEnter={() => setPlayingCardId(reel.id)}
+                  onMouseEnter={() => setPlayingCardId( Number(reel._id))}
                   onMouseLeave={() => setPlayingCardId(null)}
                   onClick={() => setSelectedReel(reel)}
                   className="group relative flex flex-col justify-between bg-black border border-slate-200 hover:border-emerald-500/50 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer aspect-9/16"
@@ -373,7 +429,7 @@ export default function Media() {
                       </span>
                       <span className="flex items-center gap-1 text-slate-300">
                         <Calendar className="w-3 h-3 text-emerald-400 shrink-0" />
-                        {reel.date}
+                        {formatDate(reel.date)}
                       </span>
                     </div>
 
@@ -381,17 +437,22 @@ export default function Media() {
                     <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs text-slate-200">
                       <span className="flex items-center gap-1.5 text-[11px] text-slate-300 font-medium">
                         <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                        {reel.views >= 1000 ? `${(reel.views / 1000).toFixed(1)}k` : reel.views} views
+                        {reel.views >= 1000
+                          ? `${(reel.views / 1000).toFixed(1)}k`
+                          : reel.views}{" "}
+                        views
                       </span>
 
                       <button
-                        onClick={(e) => toggleBookmark(reel.id, e)}
+                        onClick={(e) => toggleBookmark(Number(reel._id), e)}
                         className="p-1 rounded-md hover:text-emerald-300 text-slate-300 transition-colors"
                         title="Bookmark Reel"
                       >
                         <Bookmark
                           className={`w-3.5 h-3.5 ${
-                            isBookmarked ? "fill-emerald-400 text-emerald-400" : ""
+                            isBookmarked
+                              ? "fill-emerald-400 text-emerald-400"
+                              : ""
                           }`}
                         />
                       </button>
@@ -406,7 +467,9 @@ export default function Media() {
         {filteredReels.length === 0 && (
           <div className="text-center py-16 px-4 bg-white rounded-3xl border border-slate-200 shadow-xs">
             <Video className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-            <h4 className="text-lg font-bold text-slate-800">No short video reels found</h4>
+            <h4 className="text-lg font-bold text-slate-800">
+              No short video reels found
+            </h4>
             <p className="text-xs text-slate-500 mt-1">
               Try adjusting your search filter or switching to another category.
             </p>
@@ -455,7 +518,11 @@ export default function Media() {
                   onClick={() => setIsMuted(!isMuted)}
                   className="absolute bottom-4 left-4 z-30 p-2.5 rounded-full bg-slate-900/80 text-white border border-white/10 backdrop-blur-md"
                 >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+                  {isMuted ? (
+                    <VolumeX className="w-4 h-4" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                  )}
                 </button>
               </div>
 
@@ -467,7 +534,9 @@ export default function Media() {
                     <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                       {selectedReel.category}
                     </span>
-                    <span className="text-xs text-slate-500">{selectedReel.date}</span>
+                    <span className="text-xs text-slate-500">
+                      {formatDate(selectedReel.date)}
+                    </span>
                   </div>
 
                   {/* Title & Description */}
@@ -488,7 +557,9 @@ export default function Media() {
                     </div>
                     <div className="flex items-center gap-2 text-slate-500">
                       <Eye className="w-4 h-4 text-slate-400" />
-                      <span>{selectedReel.views.toLocaleString()} Total Views</span>
+                      <span>
+                        {selectedReel.views.toLocaleString()} Total Views
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -496,19 +567,23 @@ export default function Media() {
                 {/* ACTION BUTTONS (BOOKMARK & SHARE ONLY) */}
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <button
-                    onClick={() => toggleBookmark(selectedReel.id)}
+                    onClick={() => toggleBookmark(Number(selectedReel._id))}
                     className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
-                      bookmarkedItems[selectedReel.id]
+                      bookmarkedItems[Number(selectedReel._id)]
                         ? "bg-emerald-50 border-emerald-300 text-emerald-700"
                         : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     <Bookmark
                       className={`w-4 h-4 ${
-                        bookmarkedItems[selectedReel.id] ? "fill-emerald-600 text-emerald-600" : ""
+                        bookmarkedItems[Number(selectedReel._id)]
+                          ? "fill-emerald-600 text-emerald-600"
+                          : ""
                       }`}
                     />
-                    <span>{bookmarkedItems[selectedReel.id] ? "Saved" : "Save Reel"}</span>
+                    <span>
+                      {bookmarkedItems[Number(selectedReel._id)] ? "Saved" : "Save Reel"}
+                    </span>
                   </button>
 
                   <button
