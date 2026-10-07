@@ -1,29 +1,22 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   TrendingUp,
   Building2,
-  Users,
   MapPin,
   Download,
-  FileText,
   DollarSign,
   Zap,
   Truck,
   ShieldCheck,
   CheckCircle2,
-  ExternalLink,
   Search,
-  PieChart as PieIcon,
   BarChart3,
   Globe2,
-  Filter,
   ArrowUpRight,
-  Info,
   Phone,
   Mail,
-  HelpCircle,
 } from "lucide-react";
+import { useState } from "react";
 
 // Types
 export interface DataCategory {
@@ -219,8 +212,8 @@ export default function InvestorOpenData() {
   return (
     <section className="relative w-full min-h-screen py-12 sm:py-20 bg-slate-50 text-slate-900 overflow-hidden">
       {/* Light Gradient Background Accents */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-emerald-100/60 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-teal-100/50 rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-250 h-125 bg-emerald-100/60 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-150 h-150 bg-teal-100/50 rounded-full blur-[150px] pointer-events-none" />
 
       {/* Grid Pattern Overlay */}
       <div

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Play,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import SampleReel from "@/assets/LGU-Video.mp4";
+import Cover from "@/assets/logo-video.mp4"
 
 export interface ReelItem {
   id: number;
@@ -150,7 +151,7 @@ export default function Media() {
       className="relative w-full min-h-screen py-24  bg-slate-50 text-slate-900 overflow-hidden flex flex-col items-center"
     >
       {/* Light Background Decor */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-emerald-200/40 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-emerald-200/40 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 right-[5%] w-96 h-96 bg-teal-200/40 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Light Grid Pattern Overlay */}
@@ -178,7 +179,7 @@ export default function Media() {
           {/* Cover Direct Video element */}
           <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden">
             <video
-              src="https://assets.mixkit.co/videos/preview/mixkit-group-of-friends-dancing-together-40310-large.mp4"
+              src={Cover}
               autoPlay
               loop
               muted={isMuted}
@@ -319,7 +320,7 @@ export default function Media() {
                   onMouseEnter={() => setPlayingCardId(reel.id)}
                   onMouseLeave={() => setPlayingCardId(null)}
                   onClick={() => setSelectedReel(reel)}
-                  className="group relative flex flex-col justify-between bg-black border border-slate-200 hover:border-emerald-500/50 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer aspect-[9/16]"
+                  className="group relative flex flex-col justify-between bg-black border border-slate-200 hover:border-emerald-500/50 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer aspect-9/16"
                 >
                   {/* DIRECT VIDEO ELEMENT (NO IMAGE THUMBNAIL) */}
                   <video
@@ -428,7 +429,7 @@ export default function Media() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 15 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl h-[90vh] max-h-[800px] rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col md:flex-row"
+              className="relative w-full max-w-4xl h-[90vh] max-h-200 rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col md:flex-row"
             >
               {/* Close Button */}
               <button

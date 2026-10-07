@@ -4,7 +4,6 @@ import SplashScreen from "@/components/SplashScreen/SplashScreen";
 import Tourism from "./public/Tourism/Tourism2";
 import PublicFigure from "./public/PublicFigure/PublicFigure";
 import Weather from "./public/Weather/Weather";
-import Media from "./Media/Media";
 
 export default function LupiWebsite() {
   const [showSplash, setShowSplash] = useState(true);
