@@ -5,22 +5,24 @@ import {
   Pause,
   Volume2,
   VolumeX,
-  Share2,
   X,
   Sparkles,
   Calendar,
   Search,
   MapPin,
-  Bookmark,
-  Eye,
   Video,
   Flame,
   TrendingUp,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import SampleReel from "@/assets/LGU-Video.mp4";
+
 import Cover from "@/assets/logo-video.mp4";
-import { fetchFreshReel, getCachedReel, isReelCacheStale, type Reel } from "@/axios/reel/reel-api";
+import {
+  fetchFreshReel,
+  getCachedReel,
+  isReelCacheStale,
+  type Reel,
+} from "@/axios/reel/reel-api";
 import toast from "react-hot-toast";
 
 export interface ReelItem {
@@ -51,11 +53,6 @@ export default function Media() {
 
   // Card Hover Play Trackers
   const [playingCardId, setPlayingCardId] = useState<number | null>(null);
-
-  // Bookmark States
-  const [bookmarkedItems, setBookmarkedItems] = useState<
-    Record<number, boolean>
-  >({});
 
   // State of data
   const [reels, setReel] = useState<Reel[]>([]);
@@ -95,8 +92,7 @@ export default function Media() {
          * =====================================================
          */
 
-        const shouldRevalidate =
-          !cachedReel || isReelCacheStale();
+        const shouldRevalidate = !cachedReel || isReelCacheStale();
 
         if (!shouldRevalidate) {
           setLoading(false);
@@ -151,17 +147,6 @@ export default function Media() {
       isMounted = false;
     };
   }, []);
- 
-  
-
-  // Toggle Bookmark
-  const toggleBookmark = (id: number, e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setBookmarkedItems((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
 
   // Filter Logic
   const filteredReels = reels.filter((reel) => {
@@ -365,7 +350,6 @@ export default function Media() {
             className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
           >
             {filteredReels.map((reel) => {
-              const isBookmarked = bookmarkedItems[Number(reel._id)];
               const isCardPlaying = playingCardId === Number(reel._id);
 
               return (
@@ -373,7 +357,7 @@ export default function Media() {
                   key={reel._id}
                   layout
                   whileHover={{ y: -6 }}
-                  onMouseEnter={() => setPlayingCardId( Number(reel._id))}
+                  onMouseEnter={() => setPlayingCardId(Number(reel._id))}
                   onMouseLeave={() => setPlayingCardId(null)}
                   onClick={() => setSelectedReel(reel)}
                   className="group relative flex flex-col justify-between bg-black border border-slate-200 hover:border-emerald-500/50 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer aspect-9/16"
@@ -432,31 +416,6 @@ export default function Media() {
                         {formatDate(reel.date)}
                       </span>
                     </div>
-
-                    {/* Footer Info: Views & Bookmark Only */}
-                    <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs text-slate-200">
-                      <span className="flex items-center gap-1.5 text-[11px] text-slate-300 font-medium">
-                        <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                        {reel.views >= 1000
-                          ? `${(reel.views / 1000).toFixed(1)}k`
-                          : reel.views}{" "}
-                        views
-                      </span>
-
-                      <button
-                        onClick={(e) => toggleBookmark(Number(reel._id), e)}
-                        className="p-1 rounded-md hover:text-emerald-300 text-slate-300 transition-colors"
-                        title="Bookmark Reel"
-                      >
-                        <Bookmark
-                          className={`w-3.5 h-3.5 ${
-                            isBookmarked
-                              ? "fill-emerald-400 text-emerald-400"
-                              : ""
-                          }`}
-                        />
-                      </button>
-                    </div>
                   </div>
                 </motion.div>
               );
@@ -512,18 +471,6 @@ export default function Media() {
                   playsInline
                   className="w-full h-full object-contain"
                 />
-
-                {/* Sound Toggle inside Reel Player Overlay */}
-                <button
-                  onClick={() => setIsMuted(!isMuted)}
-                  className="absolute bottom-4 left-4 z-30 p-2.5 rounded-full bg-slate-900/80 text-white border border-white/10 backdrop-blur-md"
-                >
-                  {isMuted ? (
-                    <VolumeX className="w-4 h-4" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-emerald-400" />
-                  )}
-                </button>
               </div>
 
               {/* REEL SIDEBAR CONTENT */}
@@ -555,52 +502,7 @@ export default function Media() {
                       <MapPin className="w-4 h-4 shrink-0" />
                       <span>{selectedReel.location}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-slate-500">
-                      <Eye className="w-4 h-4 text-slate-400" />
-                      <span>
-                        {selectedReel.views.toLocaleString()} Total Views
-                      </span>
-                    </div>
                   </div>
-                </div>
-
-                {/* ACTION BUTTONS (BOOKMARK & SHARE ONLY) */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <button
-                    onClick={() => toggleBookmark(Number(selectedReel._id))}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold border transition-all ${
-                      bookmarkedItems[Number(selectedReel._id)]
-                        ? "bg-emerald-50 border-emerald-300 text-emerald-700"
-                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <Bookmark
-                      className={`w-4 h-4 ${
-                        bookmarkedItems[Number(selectedReel._id)]
-                          ? "fill-emerald-600 text-emerald-600"
-                          : ""
-                      }`}
-                    />
-                    <span>
-                      {bookmarkedItems[Number(selectedReel._id)] ? "Saved" : "Save Reel"}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      if (navigator.share) {
-                        navigator.share({
-                          title: selectedReel.title,
-                          text: selectedReel.description,
-                          url: window.location.href,
-                        });
-                      }
-                    }}
-                    className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors"
-                    title="Share Reel"
-                  >
-                    <Share2 className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
             </motion.div>
