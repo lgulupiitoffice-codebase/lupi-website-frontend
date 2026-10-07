@@ -40,27 +40,33 @@ const mainMenuItems: MenuItem[] = [
     icon: <FaNewspaper />,
     path: "/admin-news",
   },
-  {
+    {
     id: "4",
+    label: "Reels",
+    icon: <FaNewspaper />,
+    path: "/admin-reel",
+  },
+  {
+    id: "5",
     label: "Projects",
     icon: <LuBuilding2 />,
     path: "/admin-projects",
   },
   {
-    id: "5",
+    id: "6",
     label: "Barangay",
     icon: <RiCommunityFill />,
     path: "/admin-barangay",
   },
  
   {
-    id: "6",
+    id: "7",
     label: "Sanggunian",
     icon: <FaUsers />,
     path: "/admin-sanggunian",
   },
   {
-    id: "7",
+    id: "8",
     label: "Employees",
     icon: <FaUserFriends />,
     path: "/admin-employees",

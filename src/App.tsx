@@ -33,6 +33,7 @@ import PublicRoute from "./components/Auth/PublicRoute";
 import NewsSection from "./pages/public/News/NewsSection";
 import AdminJobs from "./pages/admin/Jobs/AdminJobs";
 import Media from "./pages/Media/Media";
+import AdminReel from "./pages/admin/Reel/AdminReel";
 
 function App() {
   const router = createBrowserRouter([
@@ -97,6 +98,10 @@ function App() {
                 {
                   path: "/admin-projects",
                   Component: AdminProjects,
+                },
+                 {
+                  path: "/admin-reel",
+                  Component: AdminReel,
                 },
                 {
                   path: "/admin-barangay",

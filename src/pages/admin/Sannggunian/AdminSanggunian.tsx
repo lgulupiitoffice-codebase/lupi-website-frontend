@@ -27,7 +27,7 @@ import {
   type Legislative,
 } from "@/axios/legislative/legislative-api";
 
-export default function AdminProjects() {
+export default function AdminSanggunian() {
   const animate = useInOutAnimation();
 
   // State of data

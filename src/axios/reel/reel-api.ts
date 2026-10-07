@@ -17,7 +17,6 @@ export interface Reel {
   date: Date;
   location: string;
   description: string;
-  views: number;
   published: boolean;
 }
 

@@ -1,0 +1,555 @@
+import { useState, useMemo, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  ShieldCheck,
+  FileSpreadsheet,
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+} from "lucide-react";
+import useInOutAnimation from "@/hooks/useInOutAnimation";
+
+import toast from "react-hot-toast";
+import AddModal from "./components/AddModal";
+import EditModal from "./components/EditModal";
+import DeleteModal from "./components/DeleteModal";
+import {
+  deleteLegislative,
+  fetchFreshLegislative,
+  getCachedLegislatives,
+  getLegislativeById,
+  isLegislativeCacheStale,
+  type Legislative,
+} from "@/axios/legislative/legislative-api";
+import {
+  deleteReel,
+  fetchFreshReel,
+  getCachedReel,
+  getReelById,
+  isReelCacheStale,
+  type Reel,
+} from "@/axios/reel/reel-api";
+
+export default function AdminReel() {
+  const animate = useInOutAnimation();
+
+  // State of data
+  const [reels, setReel] = useState<Reel[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // State of modal
+  const [openAddModal, setOpenAddModal] = useState(false);
+  const [selectedReelId, setSelectedReelId] = useState("");
+  const [selectedReel, setSelectedReel] = useState<Reel>();
+
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteReelId, setDeleteReelId] = useState("");
+  const [deleteReelTitle, setDeleteReelTitle] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const fetchReelData = async () => {
+    try {
+      const response = await fetchFreshReel();
+
+      setReel((currentReel) => {
+        const currentData = JSON.stringify(currentReel);
+        const freshData = JSON.stringify(response.data);
+
+        if (currentData === freshData) {
+          return currentReel;
+        }
+
+        return response.data;
+      });
+    } catch (error) {
+      console.error("Failed to load legislative data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  // Fetch of Reel Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadReelData = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedReel = getCachedReel();
+
+        if (cachedReel && isMounted) {
+          // Show cached events immediately
+          setReel(cachedReel);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedReel || isReelCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshReel();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setReel((currentReel) => {
+          const currentData = JSON.stringify(currentReel);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentReel;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load reels data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedReel && isMounted) {
+          toast.error("Failed to load reels.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadReelData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Fetched selected legislative
+  useEffect(() => {
+    if (!selectedReelId) return;
+
+    const fetchSelectedLegislative = async () => {
+      try {
+        const response = await getReelById(selectedReelId);
+
+        setSelectedReel(response.data);
+      } catch (error) {
+        console.error("Failed to fetch selected legislative:", error);
+      }
+    };
+
+    fetchSelectedLegislative();
+  }, [selectedReelId]);
+
+  // Search & Filter State
+  const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
+  // Filter & Search Logic
+  const filteredReels = useMemo(() => {
+    return reels.filter((item) => {
+      const matchesSearch =
+        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.duration.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        new Date(item.date).toString().includes(searchTerm.toLowerCase());
+
+      const matchesType = typeFilter === "All" || item.category === typeFilter;
+
+      return matchesSearch && matchesType;
+    });
+  }, [searchTerm, typeFilter, reels]);
+
+  // Pagination
+  const totalPages = Math.ceil(filteredReels.length / itemsPerPage) || 1;
+  const paginatedReels = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredReels.slice(start, start + itemsPerPage);
+  }, [filteredReels, currentPage]);
+
+  // Action handlers
+  const handleOpenModal = () => {
+    setOpenAddModal(!openAddModal);
+  };
+
+  const handleCloseEventModal = () => {
+    setOpenAddModal(false);
+    setSelectedReel(undefined);
+    setSelectedReelId("");
+  };
+
+  const handleEditReel = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedReelId(id);
+  };
+  const handleDeleteReel = (e: React.MouseEvent, id: string, title: string) => {
+    e.stopPropagation();
+
+    setDeleteReelId(id);
+    setDeleteReelTitle(title);
+    setOpenDeleteModal(true);
+  };
+  const handleConfirmDelete = async () => {
+    if (!deleteReelId) return;
+
+    try {
+      setIsDeleting(true);
+
+      const response = await deleteReel(deleteReelId);
+
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete reel item.");
+      }
+
+      // Remove immediately from UI
+      setReel((prev) => prev.filter((reel) => reel._id !== deleteReelId));
+
+      setOpenDeleteModal(false);
+      setDeleteReelId("");
+      setDeleteReelTitle("");
+
+      // Revalidate cache/backend data
+      await fetchReelData();
+
+      toast.success(response.message || "Reel item deleted successfully.");
+    } catch (error) {
+      console.error("Failed to delete reel item:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to delete legislative item.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  return (
+    <>
+      <section
+        id="transparency"
+        className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-center items-center"
+      >
+        {/* Soft Light Background Accent */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-200 h-120 bg-linear-to-tr from-emerald-200/40 via-teal-100/30 to-sky-200/40 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Main Container */}
+        <motion.div
+          variants={animate.containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ amount: 0.15 }}
+          className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
+        >
+          {/* Header Section */}
+          <motion.div
+            variants={animate.itemVariants}
+            className="text-center max-w-3xl mx-auto space-y-3"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Legislative Branch of Lupi</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
+              Municipal Stories &{" "}
+              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
+                Highlights in Reels
+              </span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Crafting transparent, inclusive, and progressive legislation to
+              steer the Municipality of Lupi toward sustainable growth and
+              community empowerment.
+            </p>
+          </motion.div>
+
+          {/* ================= 2. TRANSPARENCY LEGISLATIVE DATA TABLE ================= */}
+          <motion.div
+            variants={animate.itemVariants}
+            className="rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50 p-6 sm:p-8 flex flex-col gap-6"
+          >
+            {/* Header Controls & Add Button */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wider mb-1">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  <span>Open Data Portal</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  Municipal Reels
+                </h3>
+              </div>
+
+              {/* Controls */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                <div className="relative w-full sm:w-60">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search ordinance or resolution..."
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  />
+                </div>
+
+                <div className="relative w-full sm:w-36">
+                  <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                  <select
+                    value={typeFilter}
+                    onChange={(e) => {
+                      setTypeFilter(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 appearance-none cursor-pointer transition-all"
+                  >
+                    <option value="All">All Data</option>
+                    <option value="Events">Events</option>
+                    <option value="Projects">Projects</option>
+                    <option value="Updates">Updates</option>
+                    <option value="Culture">Culture</option>
+                    <option value="Announcements">Announcements</option>
+                  </select>
+                </div>
+
+                {/* Add New Project Button */}
+                <button
+                  onClick={handleOpenModal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Reels</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-50/50">
+              <table className="w-full text-left border-collapse min-w-220">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-4 px-5">Reels</th>
+                    <th className="py-4 px-5">Reels Details</th>
+                    <th className="py-4 px-5">description</th>
+                    <th className="py-4 px-5">Date</th>
+                    <th className="py-4 px-5">Duration</th>
+
+                    <th className="py-4 px-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
+                  <AnimatePresence mode="wait">
+                    {paginatedReels.length > 0 ? (
+                      paginatedReels.map((reel) => (
+                        <motion.tr
+                          key={reel._id}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="hover:bg-slate-50 transition-colors group"
+                        >
+                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
+                            <video
+                              src={reel.videoUrl}
+                              autoPlay
+                              loop
+                              muted={true}
+                              playsInline
+                              preload="metadata"
+                              className="w-30 h-full object-cover object-center rounded-2xl filter brightness-90"
+                            ></video>
+                          </td>
+                          <td className="py-4 px-5 max-w-xs">
+                            <div className="flex flex-col gap-1">
+                              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                                {reel.category}
+                              </span>
+                              <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
+                                {reel.title}
+                              </h4>
+                              <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                                {reel.description}
+                              </p>
+                            </div>
+                          </td>
+
+                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                            {reel.location}
+                          </td>
+
+                          <td className="py-4 px-5 font-extrabold text-slate-900 whitespace-nowrap">
+                            {formatDate(reel.date)}
+                          </td>
+
+                          <td className="py-4 px-5 font-extrabold text-slate-900 whitespace-nowrap">
+                            {reel.duration}
+                          </td>
+
+                          {/* Action Buttons */}
+                          <td className="py-4 px-5 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={(e) => handleEditReel(e, reel._id)}
+                                className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
+                                title="Edit Project"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={(e) =>
+                                  handleDeleteReel(e, reel._id, reel.title)
+                                }
+                                className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
+                                title="Delete Project"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-12 text-center text-slate-400"
+                        >
+                          <p className="text-sm font-semibold">
+                            No municipal projects match your search.
+                          </p>
+                        </td>
+                      </tr>
+                    )}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+                <span>
+                  Showing page{" "}
+                  <strong className="text-slate-800">{currentPage}</strong> of{" "}
+                  <strong className="text-slate-800">{totalPages}</strong>
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.max(prev - 1, 1))
+                    }
+                    disabled={currentPage === 1}
+                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    aria-label="Previous Page"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                    }
+                    disabled={currentPage === totalPages}
+                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    aria-label="Next Page"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* ADD MODAL FOR EVENT DETAILS */}
+      <div>
+        {openAddModal && (
+          <AddModal
+            onReelCreated={fetchReelData}
+            closeModal={handleOpenModal}
+          />
+        )}
+      </div>
+
+      {/* EDIT MODAL FOR EVENT DETAILS */}
+      <div>
+        {selectedReel && (
+          <EditModal
+            reel={selectedReel}
+            onReelUpdated={fetchReelData}
+            closeModal={handleCloseEventModal}
+          />
+        )}
+      </div>
+      {/* DELETE MODAL CONFIRMATION */}
+      <AnimatePresence>
+        {openDeleteModal && (
+          <DeleteModal
+            isDeleting={isDeleting}
+            legislative={deleteReelTitle}
+            setDeleteLegislative={() => {
+              if (isDeleting) return;
+
+              setOpenDeleteModal(false);
+              setDeleteReelId("");
+              setDeleteReelTitle("");
+            }}
+            handleConfirmDelete={handleConfirmDelete}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
