@@ -32,6 +32,7 @@ import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import PublicRoute from "./components/Auth/PublicRoute";
 import NewsSection from "./pages/public/News/NewsSection";
 import AdminJobs from "./pages/admin/Jobs/AdminJobs";
+import Media from "./pages/Media/Media";
 
 function App() {
   const router = createBrowserRouter([
@@ -49,7 +50,7 @@ function App() {
                 { path: "/home", Component: LupiWebsite },
                 { path: "/events", Component: Announcement },
                 { path: "/news", Component: NewsSection },
-
+                { path: "/reels", Component: Media },
                 { path: "/barangay", Component: Barangays },
                 { path: "/sangguniangbayan", Component: SangguniangBayan },
                 { path: "/officials", Component: Officials },

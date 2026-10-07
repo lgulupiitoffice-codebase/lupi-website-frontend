@@ -23,6 +23,7 @@ export default function Header() {
     "Home",
     "Events",
     "News",
+    "Reels",
     "Government",
     "Barangay",
     "Projects",
