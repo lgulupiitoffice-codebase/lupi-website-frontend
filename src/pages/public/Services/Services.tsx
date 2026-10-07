@@ -34,6 +34,14 @@ export interface ServiceStep {
   officeOrWindow: string;
   duration: string;
 }
+export interface Reqs {
+  title: string;
+  reqs: string[];
+}
+export interface Requirements {
+  category: string;
+  requirement: Reqs[];
+}
 
 export interface LGUService {
   id: string;
@@ -42,7 +50,7 @@ export interface LGUService {
   targetClients: string;
   processingTime: string;
   fees: string;
-  requirements: string[];
+  requirements: Requirements[];
   steps: ServiceStep[];
   downloadableForms: DownloadableForm[];
 }
@@ -70,112 +78,6 @@ export default function LupiServicesSection() {
   // Sample Data tailored for LGU Lupi, Camarines Sur
   const departmentsData: Department[] = [
     {
-      id: "dept-1",
-      name: "Municipal Treasury & BPLO",
-      code: "MTO",
-      description:
-        "Handles local tax administration, revenue collection, business permits, and licensing for Lupi citizens and enterprise owners.",
-      icon: Coins,
-      services: [
-        {
-          id: "s-101",
-          title: "Application for New Business Permit",
-          description:
-            "Issuance of Mayor's Permit and municipal licenses for newly established businesses within Lupi.",
-          targetClients: "Business Owners & Entrepreneurs",
-          processingTime: "1 to 2 Working Days",
-          fees: "Varies based on capital investment & Mayor's Permit Tax Code",
-          requirements: [
-            "DTI / SEC / CDA Registration Certificate",
-            "Barangay Business Clearance",
-            "Occupancy Permit or Lease Contract",
-            "Community Tax Certificate (Cedula)",
-          ],
-          steps: [
-            {
-              stepNo: 1,
-              title: "Requirement Evaluation",
-              description:
-                "Present verified documents at BPLO Counter for checking.",
-              officeOrWindow: "BPLO Window 1",
-              duration: "15 minutes",
-            },
-            {
-              stepNo: 2,
-              title: "Tax Assessment",
-              description:
-                "Computation of Tax Order of Payment (TOP) according to local revenue code.",
-              officeOrWindow: "Treasury Counter 2",
-              duration: "20 minutes",
-            },
-            {
-              stepNo: 3,
-              title: "Payment Collection",
-              description:
-                "Pay corresponding fees and receive Official Receipt.",
-              officeOrWindow: "Treasury Cashier Window 4",
-              duration: "10 minutes",
-            },
-            {
-              stepNo: 4,
-              title: "Permit Release",
-              description:
-                "Claim signed Mayor's Permit, business plate, and stickers.",
-              officeOrWindow: "BPLO Releasing Desk",
-              duration: "20 minutes",
-            },
-          ],
-          downloadableForms: [
-            {
-              title: "Unified Business Permit Application Form",
-              fileSize: "230 KB",
-              fileType: "PDF",
-              downloadUrl: "#",
-            },
-          ],
-        },
-        {
-          id: "s-102",
-          title: "Payment of Real Property Tax (RPT)",
-          description:
-            "Assessment and collection of basic tax on land, buildings, and machinery located in Lupi.",
-          targetClients: "Property Owners & Taxpayers",
-          processingTime: "20 Minutes",
-          fees: "Based on Tax Declaration Assessment Value",
-          requirements: [
-            "Previous Year Official Receipt or Tax Declaration Copy",
-            "Valid Government ID",
-          ],
-          steps: [
-            {
-              stepNo: 1,
-              title: "Tax Computation",
-              description:
-                "Submit Tax Declaration copy for current statement of account.",
-              officeOrWindow: "RPT Counter 1",
-              duration: "10 minutes",
-            },
-            {
-              stepNo: 2,
-              title: "Payment & Receipt Issuance",
-              description:
-                "Pay tax amount due and receive official RPT receipt.",
-              officeOrWindow: "Treasury Cashier",
-              duration: "10 minutes",
-            },
-          ],
-          downloadableForms: [
-            {
-              title: "Real Property Tax Assessment Request Slip",
-              fileSize: "110 KB",
-              fileType: "PDF",
-              downloadUrl: "#",
-            },
-          ],
-        },
-      ],
-    },
-    {
       id: "dept-2",
       name: "Municipal Civil Registrar",
       code: "MCR",
@@ -192,9 +94,47 @@ export default function LupiServicesSection() {
           processingTime: "30 Minutes",
           fees: "₱150.00 per copy + ₱30.00 Documentary Stamp Tax",
           requirements: [
-            "Valid Government-issued ID of owner",
-            "Authorization Letter and ID if requested by representative",
-            "Detailed birth particulars (Date, Place, Parent Names)",
+            {
+              category: "Timely Registration of Birth",
+              requirement: [
+                {
+                  title: "For legitimate children",
+                  reqs: ["Certificate of Marriage of Parents"],
+                },
+                {
+                  title: "For illegitimate children",
+                  reqs: [
+                    "Affidavit of Admission of Paternity (AAP)",
+                    "Affidavit to Use the Surname of the Father (AUSF)",
+                    "Government issued ID",
+                    "Community Tax Certificate",
+                  ],
+                },
+              ],
+            },
+            {
+              category: "Delayed Registration of Birth",
+              requirement: [
+                {
+                  title: "For legitimate children",
+                  reqs: [
+                    "PSA Negative Certification of Birth",
+                    "Baptismal Certificate",
+                    "Voter’s Certification",
+                  ],
+                },
+                {
+                  title: "For illegitimate children",
+                  reqs: [
+                    "Affidavit of Admission of Paternity (AAP)",
+                    "Affidavit to Use the Surname of the Father (AUSF)",
+                    "Affidavit for Delayed Registration of Birth",
+                    "Government issued ID",
+                    "Community Tax Certificate",
+                  ],
+                },
+              ],
+            },
           ],
           steps: [
             {
@@ -238,10 +178,55 @@ export default function LupiServicesSection() {
           processingTime: "10 Days Posting + 1 Day Processing",
           fees: "₱300.00 Marriage License Fee",
           requirements: [
-            "PSA Birth Certificate of both parties",
-            "CENOMAR from PSA",
-            "Barangay Clearance & Community Tax Certificate",
-            "Pre-Marriage Counseling Certificate",
+            {
+              category: "Timely Registration of Marriage",
+              requirement: [
+                {
+                  title: "With Marriage License",
+                  reqs: [
+                    "Accomplished Certificate of Marriage",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM) of the Solemnizing Officer",
+                  ],
+                },
+                {
+                  title: "Marriage Exempt from License Requirement",
+                  reqs: [
+                    "Accomplished Certificate of Marriage",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM) of the Solemnizing Officer",
+                    "Affidavit of Cohabitation",
+                    "Affidavit of Solemnizing Officer",
+                  ],
+                },
+              ],
+            },
+            {
+              category: "Delayed Registration of Marriage",
+              requirement: [
+                {
+                  title: "With Marriage License",
+                  reqs: [
+                    "PSA Negative Certification of Marriage",
+                    "Accomplished Certificate of Marriage",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM) of the Solemnizing Officer",
+                    "Affidavit for Delayed Registration of Marriage",
+                    "Government issued ID",
+                    "Community Tax Certificate (Cedula)",
+                  ],
+                },
+                {
+                  title: "Marriage Exempt from License Requirement",
+                  reqs: [
+                    "PSA Negative Result Certification of Marriage",
+                    "Accomplished Certificate of Marriage",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM)of the Solemnizing Officer",
+                    "Affidavit of Solemnizing Officer",
+                    "Affidavit for Delayed Registration of Marriage",
+                    "Government issued ID",
+                    "Community Tax Certificate (Cedula)",
+                  ],
+                },
+              ],
+            },
           ],
           steps: [
             {
@@ -276,65 +261,530 @@ export default function LupiServicesSection() {
             },
           ],
         },
-      ],
-    },
-    {
-      id: "dept-3",
-      name: "Municipal Engineering & Building Official",
-      code: "ME",
-      description:
-        "Regulates infrastructure, structural integrity, and issues building, electrical, and zoning clearances in Lupi.",
-      icon: Building2,
-      services: [
         {
-          id: "s-301",
-          title: "Application for Building Permit",
+          id: "s-203",
+          title: "Registration of Live Birth",
           description:
-            "Securing official construction authorization for residential, commercial, or public projects.",
-          targetClients: "Property Owners & Contractors",
-          processingTime: "3 to 5 Working Days",
-          fees: "Based on structural floor area and classification",
+            "Registration of births occurring within the municipality to establish and officially record the child's civil status and identity.",
+          targetClients: "Parents / Guardians / Informants",
+          processingTime: "30 Minutes",
+          fees: "Based on applicable municipal fees",
           requirements: [
-            "5 Sets of Architectural & Engineering Plans (Signed/Sealed)",
-            "Certified True Copy of Transfer Certificate of Title (TCT)",
-            "Zoning Clearance & Barangay Construction Clearance",
+            {
+              category: "Timely Registration of Birth",
+              requirement: [
+                {
+                  title: "For legitimate children",
+                  reqs: [
+                    "Accomplished Certificate of Live Birth",
+                    "Certificate of Marriage of Parents",
+                    "Valid Government-issued ID of parents",
+                  ],
+                },
+                {
+                  title: "For illegitimate children",
+                  reqs: [
+                    "Accomplished Certificate of Live Birth",
+                    "Affidavit of Admission of Paternity (AAP), if applicable",
+                    "Affidavit to Use the Surname of the Father (AUSF), if applicable",
+                    "Valid Government-issued ID of mother",
+                    "Valid Government-issued ID of father, if acknowledging paternity",
+                  ],
+                },
+              ],
+            },
+            {
+              category: "Delayed Registration of Birth",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "PSA Negative Certification of Birth",
+                    "Accomplished Certificate of Live Birth",
+                    "Baptismal Certificate, if applicable",
+                    "School records or other supporting documents",
+                    "Valid Government-issued ID",
+                    "Affidavit for Delayed Registration of Birth",
+                  ],
+                },
+              ],
+            },
           ],
           steps: [
             {
               stepNo: 1,
-              title: "Plans Submission",
+              title: "Submission of Documents",
               description:
-                "Submit 5 blueprint sets and documents for technical evaluation.",
-              officeOrWindow: "Engineering Office Window 1",
-              duration: "1 Day",
+                "Submit the accomplished Certificate of Live Birth and supporting documents for evaluation.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "10 minutes",
             },
             {
               stepNo: 2,
-              title: "Site Inspection",
-              description: "Municipal Engineer conducts site inspection.",
-              officeOrWindow: "Field Inspection Unit",
-              duration: "2 Days",
+              title: "Verification & Registration",
+              description:
+                "Civil registry personnel verify the submitted information and register the birth.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "10 minutes",
             },
             {
               stepNo: 3,
-              title: "Permit Issuance",
+              title: "Release of Document",
               description:
-                "Pay computed fees and claim official Building Permit.",
-              officeOrWindow: "OBO Releasing Desk",
-              duration: "30 minutes",
+                "Receive the registered copy or applicable certification after processing.",
+              officeOrWindow: "MCR Releasing Counter",
+              duration: "10 minutes",
             },
           ],
           downloadableForms: [
             {
-              title: "Unified Building Permit Application Form",
-              fileSize: "420 KB",
+              title: "Certificate of Live Birth Form",
+              fileSize: "180 KB",
               fileType: "PDF",
               downloadUrl: "#",
             },
+          ],
+        },
+
+        {
+          id: "s-204",
+          title: "Registration of Death",
+          description:
+            "Registration and recording of deaths occurring within the municipality in accordance with civil registration requirements.",
+          targetClients:
+            "Immediate Family / Informants / Authorized Representatives",
+          processingTime: "30 Minutes",
+          fees: "Based on applicable municipal fees",
+          requirements: [
             {
-              title: "Electrical & Sanitary Permit Forms",
-              fileSize: "280 KB",
-              fileType: "ZIP",
+              category: "Timely Registration of Death",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "Accomplished Certificate of Death",
+                    "Medical Certificate or Certification of Death",
+                    "Valid Government-issued ID of informant",
+                  ],
+                },
+              ],
+            },
+            {
+              category: "Delayed Registration of Death",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "PSA Negative Certification of Death",
+                    "Accomplished Certificate of Death",
+                    "Affidavit for Delayed Registration of Death",
+                    "Supporting documents establishing the fact of death",
+                    "Valid Government-issued ID of informant",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Submission of Death Certificate",
+              description:
+                "Submit the accomplished Certificate of Death and required supporting documents.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Verification & Registration",
+              description:
+                "Civil registry personnel verify the details and record the death in the civil registry.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 3,
+              title: "Release",
+              description:
+                "Receive the registered death certificate or applicable certification.",
+              officeOrWindow: "MCR Releasing Counter",
+              duration: "10 minutes",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Certificate of Death Form",
+              fileSize: "175 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-205",
+          title: "Registration of Marriage",
+          description:
+            "Registration and recording of marriages solemnized within the municipality and submission of supporting civil registry documents.",
+          targetClients: "Married Couples / Solemnizing Officers",
+          processingTime: "30 Minutes",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "Marriage Registration",
+              requirement: [
+                {
+                  title: "With Marriage License",
+                  reqs: [
+                    "Accomplished Certificate of Marriage",
+                    "Marriage License",
+                    "Valid Government-issued ID, if required",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM) of the Solemnizing Officer",
+                  ],
+                },
+                {
+                  title: "Marriage Exempt from License Requirement",
+                  reqs: [
+                    "Accomplished Certificate of Marriage",
+                    "Affidavit of Cohabitation, if applicable",
+                    "Affidavit of Solemnizing Officer, if applicable",
+                    "Certificate of Registration and Authority to Solemnize Marriage (CRASM)",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Submission of Certificate",
+              description:
+                "Submit the duly accomplished Certificate of Marriage and supporting documents.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Document Verification",
+              description:
+                "Civil registry personnel review the submitted marriage documents.",
+              officeOrWindow: "MCR Desk 2",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 3,
+              title: "Registration & Filing",
+              description:
+                "The marriage record is registered and filed with the Municipal Civil Registrar.",
+              officeOrWindow: "MCR Records Section",
+              duration: "10 minutes",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Certificate of Marriage Form",
+              fileSize: "165 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-206",
+          title: "Correction of Clerical or Typographical Error",
+          description:
+            "Processing of applications for correction of clerical or typographical errors appearing in civil registry documents, subject to applicable laws and regulations.",
+          targetClients: "Record Owner / Authorized Representative",
+          processingTime: "Depends on Case",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "General Requirements",
+              requirement: [
+                {
+                  title: "Application Requirements",
+                  reqs: [
+                    "Accomplished Petition for Correction",
+                    "Copy of the civil registry document to be corrected",
+                    "PSA copy, if applicable",
+                    "Valid Government-issued ID",
+                    "Supporting documents proving the correct information",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Filing of Petition",
+              description:
+                "Submit the petition and supporting documents to the Municipal Civil Registrar.",
+              officeOrWindow: "MCR Legal/Registration Desk",
+              duration: "30 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Evaluation",
+              description:
+                "The Civil Registrar evaluates the petition and supporting documents.",
+              officeOrWindow: "MCR Evaluation Desk",
+              duration: "Varies",
+            },
+            {
+              stepNo: 3,
+              title: "Processing & Annotation",
+              description:
+                "Upon approval, the appropriate correction or annotation is processed.",
+              officeOrWindow: "MCR Records Section",
+              duration: "Depends on Case",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Petition for Correction of Clerical Error",
+              fileSize: "220 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-207",
+          title: "Legitimation of Children by Subsequent Marriage",
+          description:
+            "Processing of documents for the legitimation of children whose parents subsequently marry and who meet the requirements provided by law.",
+          targetClients: "Parents / Child / Authorized Representative",
+          processingTime: "1–2 Hours",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "Legitimation Requirements",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "Certificate of Live Birth of the child",
+                    "Certificate of Marriage of parents",
+                    "Valid Government-issued IDs of parents",
+                    "Affidavit of Legitimation, if required",
+                    "Other supporting documents as may be required by the Civil Registrar",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Document Submission",
+              description: "Submit the required documents for evaluation.",
+              officeOrWindow: "MCR Registration Desk",
+              duration: "20 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Evaluation",
+              description:
+                "Civil registry personnel verify the eligibility and completeness of the documents.",
+              officeOrWindow: "MCR Evaluation Desk",
+              duration: "30 minutes",
+            },
+            {
+              stepNo: 3,
+              title: "Annotation",
+              description:
+                "Approved legitimation is recorded and the appropriate annotation is processed.",
+              officeOrWindow: "MCR Records Section",
+              duration: "Varies",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Application for Legitimation",
+              fileSize: "190 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-208",
+          title: "Annotation of Civil Registry Records",
+          description:
+            "Processing of requests for annotation of civil registry records based on approved court orders, administrative proceedings, or other legally recognized documents.",
+          targetClients: "Record Owner / Authorized Representative",
+          processingTime: "Depends on Case",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "Annotation Requirements",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "Certified copy of the civil registry document",
+                    "Court Order, Administrative Order, or other supporting legal document, when applicable",
+                    "Valid Government-issued ID",
+                    "Other supporting documents required for the specific annotation",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Submission of Documents",
+              description:
+                "Submit the civil registry document and legal or supporting documents.",
+              officeOrWindow: "MCR Records Section",
+              duration: "30 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Document Evaluation",
+              description:
+                "The submitted documents are reviewed for completeness and validity.",
+              officeOrWindow: "MCR Evaluation Desk",
+              duration: "Varies",
+            },
+            {
+              stepNo: 3,
+              title: "Processing of Annotation",
+              description:
+                "The approved annotation is recorded in the applicable civil registry record.",
+              officeOrWindow: "MCR Records Section",
+              duration: "Depends on Case",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Civil Registry Annotation Request Form",
+              fileSize: "160 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-209",
+          title: "Request for Civil Registry Certification",
+          description:
+            "Issuance of certifications and certified copies of available civil registry records maintained by the Municipal Civil Registrar.",
+          targetClients: "General Public / Authorized Representatives",
+          processingTime: "30 Minutes",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "Certification Request",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "Accomplished Civil Registry Request Form",
+                    "Valid Government-issued ID",
+                    "Authorization Letter and valid IDs of both parties, if requested by a representative",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Request Filing",
+              description:
+                "Fill out the civil registry request form and submit it to the designated window.",
+              officeOrWindow: "MCR Window 1",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Record Verification",
+              description:
+                "Personnel search and verify the availability of the requested record.",
+              officeOrWindow: "MCR Records Section",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 3,
+              title: "Release of Certification",
+              description:
+                "Receive the requested certification or certified copy.",
+              officeOrWindow: "MCR Releasing Counter",
+              duration: "10 minutes",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "Civil Registry Certification Request Form",
+              fileSize: "145 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+
+        {
+          id: "s-210",
+          title: "Endorsement of Civil Registry Documents to PSA",
+          description:
+            "Processing and endorsement of civil registry documents and records to the Philippine Statistics Authority (PSA) when required.",
+          targetClients: "Record Owners / Authorized Representatives",
+          processingTime: "Depends on Case",
+          fees: "Based on applicable municipal fees",
+          requirements: [
+            {
+              category: "Endorsement Requirements",
+              requirement: [
+                {
+                  title: "General Requirements",
+                  reqs: [
+                    "Civil registry document or available local record",
+                    "PSA Negative Certification, if applicable",
+                    "Valid Government-issued ID",
+                    "Supporting documents establishing the correct civil registry information",
+                  ],
+                },
+              ],
+            },
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Document Submission",
+              description:
+                "Submit the local civil registry record and required supporting documents.",
+              officeOrWindow: "MCR Records Section",
+              duration: "30 minutes",
+            },
+            {
+              stepNo: 2,
+              title: "Evaluation",
+              description:
+                "Civil registry personnel evaluate the documents for endorsement.",
+              officeOrWindow: "MCR Evaluation Desk",
+              duration: "Varies",
+            },
+            {
+              stepNo: 3,
+              title: "Endorsement",
+              description:
+                "The appropriate documents are prepared and endorsed to PSA when applicable.",
+              officeOrWindow: "MCR Records Section",
+              duration: "Depends on Case",
+            },
+          ],
+          downloadableForms: [
+            {
+              title: "PSA Endorsement Request Form",
+              fileSize: "155 KB",
+              fileType: "PDF",
               downloadUrl: "#",
             },
           ],
@@ -342,46 +792,70 @@ export default function LupiServicesSection() {
       ],
     },
     {
-      id: "dept-4",
-      name: "Municipal Health Office & Social Welfare",
-      code: "MHO & MSWDO",
+      id: "dept-3",
+      name: "Municipal Social Welfare and Development Office",
+      code: "MSDWDO",
       description:
-        "Delivers healthcare programs, medical clearances, social services, and financial assistance to vulnerable Lupi residents.",
-      icon: HeartPulse,
+        "Responsible for recording and preserving vital events such as births, marriages, and deaths occurring within Lupi.",
+      icon: Landmark,
       services: [
         {
-          id: "s-401",
-          title: "Issuance of Medical Certificate & Health Card",
+          id: "s-201",
+          title: "Aid to Individual in Crisis Situation (AICS)",
           description:
-            "Health clearances for local workers, food handlers, and students.",
-          targetClients: "Workers, Food Handlers, Students",
-          processingTime: "1 Hour",
-          fees: "₱100.00 Health Card Fee",
+            "Request official annotated or certified true copies of registered birth certificates.",
+          targetClients: "General Public",
+          processingTime: "30 Minutes",
+          fees: "₱150.00 per copy + ₱30.00 Documentary Stamp Tax",
           requirements: [
-            "1x1 ID Photo (2 copies)",
-            "Chest X-Ray Result (Valid within 6 months)",
-            "Stool & Urine Examination Results",
+            {
+              category: "Timely Registration of Birth",
+              requirement: [
+                {
+                  title: "Checlist of Requirements",
+                  reqs: ["Certificate of Indigency", "Community Tax Certificate", ""],
+                },
+                {
+                  title: "For Shelter Assistance",
+                  reqs: ["Police Blotter"]
+                },
+                {
+                  title: "For Medical Assistance",
+                  reqs: ["Medical Abstract", "Medical Prescription"]
+                }
+               
+              ],
+            },
+            
           ],
           steps: [
             {
               stepNo: 1,
-              title: "Lab Results Screening",
-              description: "Present lab tests to medical officer.",
-              officeOrWindow: "MHO Consultation Room",
-              duration: "20 minutes",
+              title: "Inquire",
+              description:
+                "Approach desk officer and inquire about the program",
+              officeOrWindow: "MCR Window 1",
+              duration: "5 minutes",
             },
             {
               stepNo: 2,
-              title: "Physical Check & Lamination",
-              description: "Undergo brief check and issue health card.",
-              officeOrWindow: "Health Center Window 2",
-              duration: "20 minutes",
+              title: "Verification & Payment",
+              description: "Database lookup and fee payment at collector.",
+              officeOrWindow: "Treasury Counter",
+              duration: "10 minutes",
+            },
+            {
+              stepNo: 3,
+              title: "Document Release",
+              description: "Receive certified copy with municipal seal.",
+              officeOrWindow: "MCR Releasing Counter",
+              duration: "10 minutes",
             },
           ],
           downloadableForms: [
             {
-              title: "Health Card Application & Medical Form",
-              fileSize: "160 KB",
+              title: "Civil Registry Request Form",
+              fileSize: "145 KB",
               fileType: "PDF",
               downloadUrl: "#",
             },
@@ -719,17 +1193,35 @@ export default function LupiServicesSection() {
                     <AlertCircle className="w-5 h-5 text-emerald-600" />
                     Required Documents & Prerequisites
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80">
-                    {selectedService.requirements.map((req, idx) => (
+                  {selectedService.requirements.map((req, idx) => (
+                    <>
+                      <h1 className="font-bold text-sm text-slate-900 flex items-center  gap-1">
+                        <span>{req.category}</span>
+                      </h1>
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
+                        className=" gap-2.5 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{req}</span>
+                        <div className="grid grid-cols-2 items-start justify-center gap-2.5 text-xs sm:text-sm text-slate-700">
+                          {req.requirement.map((r, idx) => (
+                            <div key={idx}>
+                              <h1 className="font-semibold text-slate-600">
+                                {r.title}
+                              </h1>
+                              {r.reqs.map((r, idx) => (
+                                <ol
+                                  key={idx}
+                                  className="list-disc list-inside space-y-2"
+                                >
+                                  <li>{r}</li>
+                                </ol>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    </>
+                  ))}
                 </div>
 
                 {/* 4. Step-by-Step Guidance */}

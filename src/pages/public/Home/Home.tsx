@@ -15,7 +15,7 @@ import { useRef, useState, useEffect } from "react";
 import Pattern from "@/assets/pattern/pattern7.svg";
 import HeroVideo from "@/assets/LGU-Video.mp4";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import Voice from "@/assets/voice/lupi_voiceover.m4a";
+import Voice from "@/assets/voice/welcome.wav";
 
 function StatValue({ value }: { value: string }) {
   const ref = useRef(null);
@@ -95,14 +95,26 @@ export default function Home() {
     { icon: Building2, label: "38 Barangays" },
     { icon: Waves, label: "Coastal Municipality, Camarines Sur" },
   ];
+  const speakWelcome = () => {
+    const message =
+      "Welcome to the official website of the Municipality of Lupi. We are pleased to serve you and provide accessible information and services to our community.";
+
+    const speech = new SpeechSynthesisUtterance(message);
+
+    speech.rate = 0.9;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+  };
 
   const voice = new Audio(Voice);
 
-  const playVoice = () =>{
+  const playVoice = () => {
     voice.play();
-  }
-  useEffect(() =>{
-    playVoice();
+  };
+  useEffect(() => {
+    speakWelcome();
   }, []);
 
   return (
@@ -183,7 +195,7 @@ export default function Home() {
             variants={animate.itemVariants}
             className="font-sans text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.15] text-white"
           >
-            Progresibong Lupi{" "} <br />
+            Progresibong Lupi <br />
             <span className="bg-linear-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
               Innovation & Service
             </span>

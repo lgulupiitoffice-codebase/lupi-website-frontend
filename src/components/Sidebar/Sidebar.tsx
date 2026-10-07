@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import {  FaChevronRight, FaNewspaper } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom";
-import { MdOutlineDashboard, MdLogout } from "react-icons/md";
+import { MdOutlineDashboard, MdLogout, MdOndemandVideo } from "react-icons/md";
 import {
   FaRegCalendarAlt,
   FaUserFriends,
@@ -43,7 +43,7 @@ const mainMenuItems: MenuItem[] = [
     {
     id: "4",
     label: "Reels",
-    icon: <FaNewspaper />,
+    icon: <MdOndemandVideo />,
     path: "/admin-reel",
   },
   {
