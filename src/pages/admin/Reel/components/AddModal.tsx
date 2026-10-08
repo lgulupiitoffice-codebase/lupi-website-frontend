@@ -1,4 +1,3 @@
-
 import { createReel } from "@/axios/reel/reel-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -16,12 +15,7 @@ type EditModalProps = {
   closeModal: () => void;
   onReelCreated: () => void;
 };
-type Category =
-  | "Events"
-  | "Projects"
-  | "Updates"
-  | "Culture"
-  | "Announcements";
+type Category = "Events" | "Projects" | "Updates" | "Culture" | "Announcements";
 
 export default function AddModal({
   closeModal,
@@ -29,7 +23,7 @@ export default function AddModal({
 }: EditModalProps) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
-  const [description, setDescription] = useState( "");
+  const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
   const [video, setVideo] = useState<File | null>(null);
@@ -58,7 +52,7 @@ export default function AddModal({
         formData.append("video", video);
       }
 
-      const response = await createReel( formData);
+      const response = await createReel(formData);
 
       if (!response.success) {
         throw new Error(response.message || "Failed to create reels.");
@@ -99,12 +93,12 @@ export default function AddModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Edit Video Reels
+                Create Video Reels
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Edit existing reels by filling in the required details below..
+              Create reels by filling in the required details below..
             </p>
           </div>
 
@@ -139,7 +133,6 @@ export default function AddModal({
                 </label>
                 <input
                   type="date"
-                 
                   required
                   onChange={(e) => setDate(e.target.value)}
                   placeholder="e.g 8:00-10:00 AM"
@@ -147,9 +140,7 @@ export default function AddModal({
                 />
               </div>
             </div>
-            <div className="flex gap-2 w-full">
-             
-            </div>
+            <div className="flex gap-2 w-full"></div>
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -232,9 +223,10 @@ export default function AddModal({
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Adding Reels" : " Add Reels"}
+                  {isSubmitting ? " Creating Reels..." : " Create Reels"}
+                  
                 </button>
               </div>
             </div>

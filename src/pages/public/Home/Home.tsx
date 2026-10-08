@@ -114,7 +114,7 @@ export default function Home() {
     voice.play();
   };
   useEffect(() => {
-    speakWelcome();
+    playVoice();
   }, []);
 
   return (
@@ -138,14 +138,7 @@ export default function Home() {
         }
       `}</style>
 
-      {/* Bottom Decorative Pattern Divider */}
-      <div className="absolute bottom-0 inset-x-0 z-10 pointer-events-none">
-        <img
-          src={Pattern}
-          alt=""
-          className="w-full object-cover -scale-y-100"
-        />
-      </div>
+    
 
       {/* Video Background with scroll parallax */}
       <motion.div

@@ -7,6 +7,7 @@ import {
   Users,
   Waves,
 } from "lucide-react";
+import Mayor from "@/assets/Official-Mayor-removebg.png";
 
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
@@ -101,6 +102,21 @@ export default function Home2() {
       transition: { duration: 0.5, ease: "easeOut" as const },
     },
   };
+  const speakWelcome = () => {
+    const message =
+      "Welcome to the official website of the Municipality of Lupi. We are pleased to serve you and provide accessible information and services to our community.";
+
+    const speech = new SpeechSynthesisUtterance(message);
+
+    speech.rate = 0.9;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+  };
+  useEffect(() => {
+    speakWelcome();
+  }, []);
 
   return (
     <section className="w-full min-h-screen relative bg-slate-50 flex flex-col justify-between items-center overflow-hidden py-12 md:py-16">
@@ -125,7 +141,7 @@ export default function Home2() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="z-20 flex justify-center items-center flex-col text-center px-4 max-w-5xl mx-auto my-auto"
+        className="z-20 flex justify-center items-center flex-col text-center px-4 max-w-5xl mx-auto my-10"
       >
         {/* Badge */}
         <motion.div variants={itemVariants}>
@@ -159,7 +175,7 @@ export default function Home2() {
         {/* Description Paragraph */}
         <motion.p
           variants={itemVariants}
-          className="max-w-2xl text-center text-slate-300 text-base sm:text-lg leading-relaxed mb-6"
+          className="max-w-2xl text-center text-slate-900 text-base sm:text-lg leading-relaxed mb-6"
         >
           Discover municipal updates, public services, tourism spots, and
           upcoming events — all in one unified digital hub for the people of

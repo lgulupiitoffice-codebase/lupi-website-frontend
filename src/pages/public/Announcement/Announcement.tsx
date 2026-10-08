@@ -21,7 +21,7 @@ import {
 } from "@/axios/events/event-api";
 import AnnouncementModal from "./components/AnnouncementModal";
 import toast from "react-hot-toast";
-import CoverImage from "@/assets/tourist-spot/lourdes.png";
+import CoverImage from "@/assets/fest.jpg";
 
 export interface AnnouncementItem {
   id: number;
@@ -301,9 +301,9 @@ export default function Announcement() {
 
       <div
         style={{ backgroundImage: `url(${CoverImage})` }}
-        className="w-full h-100  absolute top-0"
+        className="w-full h-100  absolute top-0 bg-center"
       >
-        <div className="inset-0 absolute bg-slate-100/60 bg-cover bg-center "></div>
+        <div className="inset-0 absolute bg-slate-100/70  "></div>
       </div>
 
       {/* Main Container */}

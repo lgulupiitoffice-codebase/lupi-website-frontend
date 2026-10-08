@@ -19,6 +19,11 @@ import Image4 from "@/assets/gallery/webp/image_lupi11.webp";
 import Image5 from "@/assets/gallery/webp/image_lupi12.webp";
 import Image6 from "@/assets/gallery/webp/image_lupi14.webp";
 import Image7 from "@/assets/gallery/webp/image_lupi15.webp";
+import Sulog from "@/assets/festival/sulog.jpg";
+import Agri from "@/assets/festival/agrifair.jpg";
+import SanPedro from "@/assets/festival/sanpedro.jpg";
+
+
 
 export default function About() {
   const [activeTab, setActiveTab] = useState("all");
@@ -93,10 +98,10 @@ export default function About() {
     {
       id: "san-pedro",
       title: "San Pedro Bautista Patronal Fiesta",
-      date: "October 17",
+      date: "February",
       category: "Religious & Cultural",
       tag: "Grand Feast Day",
-      image: Image4,
+      image: SanPedro,
       description:
         "Commemorating the founding of Lupi in 1726 under Saint Peter Baptist with street dancing, colorful river processions, and grand parish traditions.",
       highlights: [
@@ -107,14 +112,14 @@ export default function About() {
       ],
     },
     {
-      id: "pagdarao",
-      title: "Pagdarao Pineapple & Agri-Harvest Festival",
-      date: "May / Annual Harvest",
+      id: "sulog",
+      title: "Sulog Festival",
+      date: "October",
       category: "Agricultural",
-      tag: "Harvest Thanksgiving",
-      image: Image3,
+      tag: "Festival",
+      image: Sulog,
       description:
-        "Honoring Lupi's fertile lands, rich copra yields, and sweet pineapple harvests through agricultural trade fairs and folk dance performances.",
+        "**Sulog Festival** celebrates the rich culture, traditions, and community spirit of Lupi, bringing people together in a vibrant celebration of heritage, unity, and progress.",
       highlights: [
         "Pineapple Agri-Fair",
         "Copra Trade Expo",
@@ -123,7 +128,7 @@ export default function About() {
       ],
     },
     {
-      id: "bicol-park",
+      id: "anniversary",
       title: "Bicol National Park Eco-Heritage Days",
       date: "Summer Eco-Month",
       category: "Eco-Tourism",
@@ -139,14 +144,14 @@ export default function About() {
       ],
     },
     {
-      id: "flores",
-      title: "Flores de Mayo & Santacruzan",
+      id: "Agriculture",
+      title: " Agri-Trade Fair",
       date: "Whole Month of May",
-      category: "Tradition",
+      category: "Agricultural",
       tag: "Heritage Procession",
-      image: Image2,
+      image: Agri,
       description:
-        "A cherished Bicolano devotion observed across all 38 barangays with floral offerings, evening serenades, and traditional pageantry.",
+        "Celebrate the richness of Lupi's agriculture through exciting competitions, interactive activities, and inspiring displays that showcase the municipality's finest agricultural products, innovations, and local talents",
       highlights: [
         "Arch Pageantry",
         "Floral Offering",
