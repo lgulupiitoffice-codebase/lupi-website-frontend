@@ -16,9 +16,15 @@ type CardProps = {
   viceMayor: ViceMayorData;
   pattern?: string;
   variants?: Variants;
+  image: () => void;
 };
 
-export default function ViceMayorCard({ viceMayor, variants, pattern }: CardProps) {
+export default function ViceMayorCard({
+  viceMayor,
+  variants,
+  pattern,
+  image,
+}: CardProps) {
   const honorific = viceMayor.honorific ?? "Hon.";
   const badgeText = viceMayor.badgeText ?? "Presiding Officer";
 
@@ -29,7 +35,7 @@ export default function ViceMayorCard({ viceMayor, variants, pattern }: CardProp
     >
       <div className="group relative bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl shadow-emerald-950/5 flex flex-col items-center overflow-hidden">
         {/* Top Accent Gradient Bar */}
-        <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emerald-900 via-emerald-600 to-amber-500" />
+        <div className="absolute top-0 inset-x-0 h-2 bg-linear-to-r from-emerald-900 via-emerald-600 to-amber-500" />
 
         {/* Background Pattern Overlay */}
         {pattern && (
@@ -45,11 +51,12 @@ export default function ViceMayorCard({ viceMayor, variants, pattern }: CardProp
 
         {/* Featured Profile Image with Double Ring & Seal */}
         <div className="relative z-10 mb-5">
-          <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-2xl p-1 bg-gradient-to-b from-emerald-600 to-amber-400 shadow-lg">
+          <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-2xl p-1 bg-linear-to-b from-emerald-600 to-amber-400 shadow-lg">
             <img
               src={viceMayor.image}
+              onClick={image}
               alt={`${honorific} ${viceMayor.name}`}
-              className="w-full h-full object-cover object-top rounded-xl bg-emerald-50"
+              className="w-full h-full object-cover object-top rounded-xl cursor-pointer bg-emerald-50"
               loading="lazy"
             />
           </div>

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Mayor from "@/assets/Official-Mayor.jpg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
@@ -12,9 +12,13 @@ import Councilor1 from "@/assets/officials/diamante.jpg";
 import Councilor2 from "@/assets/officials/ambo.jpg";
 import Councilor3 from "@/assets/officials/marvida.jpg";
 import Councilor4 from "@/assets/officials/sarol.jpg";
+import { useState } from "react";
+import { X } from "lucide-react";
 
 export default function Officials() {
   const animate = useInOutAnimation();
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Vice Mayor Data
   const viceMayor = {
@@ -50,12 +54,17 @@ export default function Officials() {
   ];
 
   const mayorData = {
-    name: "Christopher V. Jacinto",
+    name: 'Christopher "Topi" V. Jacinto',
     imageMayor: Mayor,
     quote:
       " Ang ating layunin ay maghatid ng tapat, mabilis, at de-kalidad na serbisyo para sa bawat pamilyang Lupinian. Samahan ninyo kami sa pagbuo ng mas progresibong bayan.",
   };
-
+  const handleSelectViceImage = () => {
+    setLightboxImage(viceMayor.image);
+  };
+  const handleSelectMayorImage = () => {
+    setLightboxImage(mayorData.imageMayor);
+  };
   return (
     <section
       id="officials"
@@ -76,6 +85,7 @@ export default function Officials() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Side: Mayor Profile */}
             <MayorProfile
+              image={handleSelectMayorImage}
               mayorData={mayorData}
               variant={animate.itemVariants}
             />
@@ -87,6 +97,7 @@ export default function Officials() {
 
         {/* ================= 3. VICE MAYOR SECTION (CENTERED) ================= */}
         <ViceMayorCard
+          image={handleSelectViceImage}
           variants={animate.itemVariants}
           viceMayor={viceMayor}
           pattern={Pattern1}
@@ -117,6 +128,7 @@ export default function Officials() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {councilorItems.map((councilor, idx) => (
               <CouncilorCard
+                image={() => setLightboxImage(councilor.image)}
                 councilor={councilor}
                 key={idx}
                 variants={animate.itemVariants}
@@ -125,6 +137,34 @@ export default function Officials() {
           </div>
         </motion.div>
       </motion.div>
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

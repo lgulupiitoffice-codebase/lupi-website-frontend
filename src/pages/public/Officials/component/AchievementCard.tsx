@@ -60,10 +60,10 @@ export default function AchievementCard({
   return (
     <motion.div
       variants={variants}
-      className="lg:col-span-7 relative flex flex-col justify-between overflow-hidden bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-emerald-950/5 min-h-[500px]"
+      className="lg:col-span-7 relative flex flex-col justify-around overflow-hidden bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-emerald-950/5 min-h-125"
     >
       {/* Top Accent Gradient Line */}
-      <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-900 via-emerald-600 to-amber-500 z-20" />
+      <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-emerald-900 via-emerald-600 to-amber-500 z-20" />
 
       {/* Background Pattern Overlay */}
       <div className="absolute top-0 inset-x-0 opacity-15 pointer-events-none select-none z-0">
@@ -147,7 +147,7 @@ export default function AchievementCard({
             <a
               key={item.id || index}
               href={item.link || "#"}
-              className="group relative rounded-xl overflow-hidden aspect-[4/3] sm:aspect-square bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition-all duration-300 block focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+              className="group relative rounded-xl overflow-hidden aspect-4/3 sm:aspect-square bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition-all duration-300 block focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             >
               {/* Image */}
               <img
@@ -158,7 +158,7 @@ export default function AchievementCard({
               />
 
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
 
               {/* Content Overlay */}
               <div className="absolute inset-0 p-2.5 flex flex-col justify-between z-10">

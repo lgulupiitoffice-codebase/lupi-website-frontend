@@ -15,9 +15,14 @@ type Official = {
 type CardProps = {
   councilor: Official;
   variants?: Variants;
+  image: () => void;
 };
 
-export default function CouncilorCard({ councilor, variants }: CardProps) {
+export default function CouncilorCard({
+  councilor,
+  variants,
+  image,
+}: CardProps) {
   const honorific = councilor.honorific ?? "Hon.";
 
   return (
@@ -26,12 +31,13 @@ export default function CouncilorCard({ councilor, variants }: CardProps) {
       className="group relative bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col overflow-hidden text-center"
     >
       {/* Top Accent Bar: Deep Emerald to Gold Transition */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-emerald-900 via-emerald-700 to-amber-500 group-hover:h-2 transition-all duration-300" />
+      <div className="h-1.5 w-full bg-linear-to-r from-emerald-900 via-emerald-700 to-amber-500 group-hover:h-2 transition-all duration-300" />
 
       <div className="p-6 flex flex-col items-center">
         {/* Profile Image Frame */}
-        <div className="relative mb-5 w-48 aspect-[4/5] rounded-xl overflow-hidden bg-emerald-50 ring-4 ring-emerald-100/60 group-hover:ring-emerald-200 transition-all duration-300 shadow-inner">
+        <div className="relative mb-5 w-48 aspect-4/5 rounded-xl overflow-hidden bg-emerald-50 ring-4 ring-emerald-100/60 group-hover:ring-emerald-200 transition-all duration-300 shadow-inner">
           <img
+            onClick={image}
             src={councilor.image}
             alt={`${honorific} ${councilor.name}`}
             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"

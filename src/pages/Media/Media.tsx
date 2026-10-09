@@ -253,26 +253,7 @@ export default function Media() {
                 </p>
               </div>
 
-              {/* Action Stats Pill */}
-              <div className="flex items-center gap-3 shrink-0 bg-slate-900/80 border border-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl text-white">
-                <div className="text-center px-2">
-                  <span className="block text-base font-extrabold text-white">
-                    24+
-                  </span>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">
-                    Weekly Reels
-                  </span>
-                </div>
-                <div className="h-6 w-px bg-slate-700" />
-                <div className="text-center px-2">
-                  <span className="block text-base font-extrabold text-emerald-400">
-                    85K+
-                  </span>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wider">
-                    Views
-                  </span>
-                </div>
-              </div>
+            
             </div>
           </div>
         </motion.div>

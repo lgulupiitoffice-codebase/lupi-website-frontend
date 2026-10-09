@@ -17,11 +17,13 @@ type MayorData = {
 type MayorProfileProps = {
   variant?: Variants;
   mayorData: MayorData;
+  image: () => void;
 };
 
 export default function MayorProfile({
   variant,
   mayorData,
+  image,
 }: MayorProfileProps) {
   const honorific = mayorData.honorific ?? "Hon.";
   const title = mayorData.title ?? "Municipal Mayor";
@@ -35,6 +37,7 @@ export default function MayorProfile({
 
         <div className="relative w-56 h-72 sm:w-64 sm:h-80 rounded-2xl overflow-hidden bg-emerald-950 ring-4 ring-white shadow-2xl">
           <img
+            onClick={image}
             src={mayorData.imageMayor}
             alt={`${honorific} ${mayorData.name}`}
             className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
@@ -68,7 +71,10 @@ export default function MayorProfile({
       </motion.h3>
 
       {/* Title & Term */}
-      <motion.div variants={variant} className="mt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+      <motion.div
+        variants={variant}
+        className="mt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2"
+      >
         <p className="text-base sm:text-lg font-bold text-emerald-800">
           {title}
         </p>

@@ -114,7 +114,7 @@ export default function Home() {
     voice.play();
   };
   useEffect(() => {
-    playVoice();
+   playVoice();
   }, []);
 
   return (
