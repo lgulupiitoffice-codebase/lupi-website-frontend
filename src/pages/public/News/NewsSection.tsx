@@ -17,6 +17,13 @@ import {
   User,
   Building2,
 } from "lucide-react";
+import {
+  fetchFreshNews,
+  getCachedNews,
+  isNewsCacheStale,
+  type News,
+} from "@/axios/news/news-api";
+import toast from "react-hot-toast";
 
 interface NewsItem {
   id: string;
@@ -119,9 +126,99 @@ const CATEGORIES = [
 export default function NewsSection() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedArticle, setSelectedArticle] = useState<NewsItem | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<News | null>(null);
+  // State of data
+  const [news, setNews] = useState<News[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+  // Fetch of Reel Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadNews = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedNews = getCachedNews();
+
+        if (cachedNews && isMounted) {
+          // Show cached events immediately
+          setNews(cachedNews);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedNews || isNewsCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshNews();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setNews((currentNews) => {
+          const currentData = JSON.stringify(currentNews);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentNews;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load reels data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedNews && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadNews();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Lock body scroll when modal opens
   useEffect(() => {
@@ -144,16 +241,24 @@ export default function NewsSection() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const filteredNews = NEWS_DATA.filter((item) => {
+  const filteredNews = news.filter((item) => {
     const matchesCategory =
       selectedCategory === "All" || item.category === selectedCategory;
     const matchesSearch =
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+      item.category.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
-  const pinnedNews = NEWS_DATA.find((item) => item.isPinned);
+ 
+  // Format Date
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   return (
     <section className="py-25 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen font-sans relative">
@@ -188,53 +293,48 @@ export default function NewsSection() {
           </div>
         </div>
 
-        {/* Pinned Important Advisory Banner */}
-        {pinnedNews && !searchQuery && selectedCategory === "All" && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative rounded-3xl background-emerald text-white overflow-hidden shadow-xl border border-slate-800"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 z-10">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Important
-                      Advisory
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-slate-400 text-xs">
-                      <Pin className="w-3.5 h-3.5 text-emerald-400" /> Pinned
-                      Notice
-                    </span>
-                  </div>
-
-                  <h3
-                    onClick={() => setSelectedArticle(pinnedNews)}
-                    className="text-2xl sm:text-3xl font-bold leading-tight hover:text-emerald-400 transition-colors cursor-pointer"
-                  >
-                    {pinnedNews.title}
-                  </h3>
-
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed line-clamp-3">
-                    {pinnedNews.excerpt}
-                  </p>
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative rounded-3xl background-emerald text-white overflow-hidden shadow-xl border border-slate-800"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 z-10">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold">
+                    <AlertTriangle className="w-3.5 h-3.5" /> Important Advisory
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-slate-400 text-xs">
+                    <Pin className="w-3.5 h-3.5 text-emerald-400" /> Pinned
+                    Notice
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400"></div>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight hover:text-emerald-400 transition-colors cursor-pointer">
+                  News
+                </h3>
+
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed line-clamp-3">
+                  Stay informed with the latest news, updates, and stories from
+                  the Municipality of Lupi. Discover the latest developments,
+                  programs, and initiatives that keep our community connected
+                  and moving forward.
+                </p>
               </div>
 
-              <div className="lg:col-span-5 relative min-h-60 lg:min-h-full cursor-pointer group overflow-hidden">
-                <img
-                  src={Municipal}
-                  alt={pinnedNews.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-linear-to-t lg:bg-linear-to-r from-emerald-950 via-emerald-900/40 to-transparent" />
-              </div>
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-xs text-slate-400"></div>
             </div>
-          </motion.div>
-        )}
+
+            <div className="lg:col-span-5 relative min-h-60 lg:min-h-full cursor-pointer group overflow-hidden">
+              <img
+                src={Municipal}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-linear-to-t lg:bg-linear-to-r from-emerald-950 via-emerald-900/40 to-transparent" />
+            </div>
+          </div>
+        </motion.div>
 
         {/* Category Filters */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
@@ -266,16 +366,16 @@ export default function NewsSection() {
             >
               {filteredNews.map((item) => (
                 <article
-                  key={item.id}
+                  key={item._id}
                   className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden group"
                 >
                   {/* Article Thumbnail */}
                   <div
-                    onClick={() => setLightboxImage(item.image)}
+                    onClick={() => setLightboxImage(item.imageUrl)}
                     className="relative h-48 w-full overflow-hidden bg-slate-100 cursor-pointer"
                   >
                     <img
-                      src={item.image}
+                      src={item.imageUrl || undefined}
                       alt={item.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -291,11 +391,12 @@ export default function NewsSection() {
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-3 text-xs text-slate-400">
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" /> {item.date}
+                          <Calendar className="w-3.5 h-3.5" />{" "}
+                          {formatDate(item.date)}
                         </span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" /> {item.readTime}
+                          <Clock className="w-3.5 h-3.5" /> {item.readingTime}
                         </span>
                       </div>
 
@@ -306,9 +407,7 @@ export default function NewsSection() {
                         {item.title}
                       </h3>
 
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                        {item.excerpt}
-                      </p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3"></p>
                     </div>
 
                     {/* Card Footer */}
@@ -364,7 +463,7 @@ export default function NewsSection() {
                 {/* Modal Header Image */}
                 <div className="relative h-56 sm:h-72 w-full shrink-0 bg-slate-900">
                   <img
-                    src={selectedArticle.image}
+                    src={selectedArticle.imageUrl || undefined}
                     alt={selectedArticle.title}
                     className="w-full h-full object-cover"
                   />
@@ -386,12 +485,12 @@ export default function NewsSection() {
                     <div className="flex items-center gap-3 text-xs text-slate-200">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-emerald-400" />{" "}
-                        {selectedArticle.date}
+                        {formatDate(selectedArticle.date)}
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-emerald-400" />{" "}
-                        {selectedArticle.readTime}
+                        {selectedArticle.readingTime}
                       </span>
                     </div>
                   </div>
@@ -424,13 +523,7 @@ export default function NewsSection() {
 
                   {/* Article Content Paragraphs */}
                   <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
-                    {selectedArticle.content ? (
-                      selectedArticle.content.map((paragraph, index) => (
-                        <p key={index}>{paragraph}</p>
-                      ))
-                    ) : (
-                      <p>{selectedArticle.excerpt}</p>
-                    )}
+                    <p>{selectedArticle.content}</p>
                   </div>
                 </div>
 
