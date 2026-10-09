@@ -33,7 +33,7 @@ export default function MayorProfile({
       {/* Photo Container with Executive Framing */}
       <motion.div variants={variant} className="relative mb-8 group">
         {/* Layered Accent Glow/Frame */}
-        <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-emerald-900 via-emerald-600 to-amber-400 opacity-80 blur-xs group-hover:opacity-100 transition duration-500" />
+        <div className="absolute -inset-1.5 rounded-3xl bg-linear-to-tr from-emerald-900 via-emerald-600 to-amber-400 opacity-80 blur-xs group-hover:opacity-100 transition duration-500" />
 
         <div className="relative w-56 h-72 sm:w-64 sm:h-80 rounded-2xl overflow-hidden bg-emerald-950 ring-4 ring-white shadow-2xl">
           <img
@@ -46,7 +46,7 @@ export default function MayorProfile({
         </div>
 
         {/* Floating Official Award Badge */}
-        <div className="absolute -bottom-3 -right-3 bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 p-3 rounded-2xl shadow-xl ring-4 ring-white flex items-center justify-center">
+        <div className="absolute -bottom-3 -right-3 bg-linear-to-br from-amber-400 to-amber-600 text-slate-950 p-3 rounded-2xl shadow-xl ring-4 ring-white flex items-center justify-center">
           <FaAward className="h-6 w-6 text-slate-900" />
         </div>
       </motion.div>
@@ -88,9 +88,9 @@ export default function MayorProfile({
       {/* Mayor's Executive Quote Box */}
       <motion.div
         variants={variant}
-        className="mt-6 p-5 sm:p-6 bg-gradient-to-br from-emerald-50/60 to-slate-50 border border-emerald-100 rounded-2xl relative shadow-xs max-w-lg w-full"
+        className="mt-6 p-5 sm:p-6 bg-linear-to-br from-emerald-50/60 to-slate-50 border border-emerald-100 rounded-2xl relative shadow-xs max-w-lg w-full"
       >
-        <Quote className="h-8 w-8 text-emerald-300/60 absolute top-4 left-4 -z-0 rotate-180" />
+        <Quote className="h-8 w-8 text-emerald-300/60 absolute top-4 left-4 z-0 rotate-180" />
         <p className="text-sm sm:text-base text-slate-700 italic leading-relaxed relative z-10 font-serif pt-2">
           "{mayorData.quote}"
         </p>

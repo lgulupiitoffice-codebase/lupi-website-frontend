@@ -64,12 +64,12 @@ export default function CouncilorCard({
         </h4>
 
         {/* Official Title / Role */}
-        <p className="text-sm font-medium text-slate-600 mt-1 line-clamp-2 min-h-[2.5rem]">
+        <p className="text-sm font-medium text-slate-600 mt-1 line-clamp-2 min-h-10">
           {councilor.title}
         </p>
 
         {/* Dynamic Accent Divider */}
-        <div className="w-10 h-[2px] bg-slate-200 my-4 group-hover:w-20 group-hover:bg-amber-400 transition-all duration-300" />
+        <div className="w-10 h-0.5 bg-slate-200 my-4 group-hover:w-20 group-hover:bg-amber-400 transition-all duration-300" />
 
         {/* Contact / Action Triggers */}
         <div className="flex items-center justify-center gap-2 mt-auto pt-1">

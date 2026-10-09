@@ -10,6 +10,7 @@ type BarangayCardProps = {
   captain: string;
   variants: Variants;
   setSelectedBarangay: () => void;
+  image: () => void;
 };
 export default function BarangayCard({
   cover,
@@ -19,6 +20,7 @@ export default function BarangayCard({
   officials,
   captain,
   variants,
+  image,
   setSelectedBarangay,
 }: BarangayCardProps) {
   return (
@@ -27,11 +29,14 @@ export default function BarangayCard({
       className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
     >
       {/* Card Cover & Badge */}
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+      <div
+        onClick={image}
+        className="relative h-48 w-full cursor-pointer overflow-hidden bg-slate-100"
+      >
         <img
           src={cover || undefined}
           alt={name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full  object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-transparent to-transparent" />
 
