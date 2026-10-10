@@ -19,7 +19,16 @@ import Riego from "@/assets/officials/riego.jpg";
 import Diamante from "@/assets/officials/diamante.jpg";
 import Ambo from "@/assets/officials/ambo.jpg";
 import Marvida from "@/assets/officials/marvida.jpg";
-import Unknown from "@/assets/officials/unknown.jpg";
+import Acero from "@/assets/officials/acero.jpg";
+import Bautista from "@/assets/officials/bautista.jpg";
+import Macalindong from "@/assets/officials/macalindong.jpg";
+import Ramos from "@/assets/officials/ramos.jpg";
+import Nesortado from "@/assets/officials/nesortado.jpg";
+
+
+
+
+
 
 import Sarol from "@/assets/officials/sarol.jpg";
 
@@ -168,72 +177,71 @@ export default function SangguniangBayan() {
     {
       id: 1,
       name: "Hon. Noel A. Agravante",
-      committee: "Chairperson, Committee on Rules & Legal Matters",
+      committee: "Presiding Officer",
       image: Agravante,
     },
     {
       id: 2,
       name: "Hon. Ivan Joseph N. Riego.",
-      committee: "Chairperson, Committee on Appropriations & Finance",
+      committee: "Sangguniang Bayan Member",
       image: Riego,
     },
     {
       id: 3,
       name: "Hon. Eleanor P. Sarol",
-      committee: "Chairperson, Committee on Infrastructure & Public Works",
+      committee: "Sangguniang Bayan Member",
       image: Sarol,
     },
 
     {
       id: 4,
       name: "Hon. Josie S. Acero",
-      committee: "Chairperson, Committee on Health & Social Welfare",
-      image: Unknown,
+      committee: "Sangguniang Bayan Member",
+      image: Acero,
     },
     {
       id: 5,
       name: "Hon. James King S. Marvida",
-      committee: "Chairperson, Committee on Agriculture & Environment",
+      committee: "Sangguniang Bayan Member",
       image: Marvida,
     },
     {
       id: 6,
       name: "Hon. Maricel A. Macalindong",
-      committee: "Chairperson, Committee on Agriculture & Environment",
-      image: Unknown,
+      committee: "Sangguniang Bayan Member",
+      image: Macalindong,
     },
     {
       id: 7,
       name: "Hon. Ambrosio L. Abergos",
-      committee: "Chairperson, Committee on Agriculture & Environment",
+      committee: "Sangguniang Bayan Member",
       image: Ambo,
     },
     {
       id: 8,
       name: "Hon. Jodel A. Bautista",
-      committee: "Chairperson, Committee on Agriculture & Environment",
-      image: Unknown,
+      committee: "Sangguniang Bayan Member",
+      image: Bautista,
     },
     {
       id: 9,
       name: "Hon. Marilyn D. Diamante",
-      committee: "Chairperson, Committee on Agriculture & Environment",
+      committee: "Sangguniang Bayan Member",
       image: Diamante,
     },
     {
       id: 10,
       name: "Hon. Rodel V. Ramos",
-      committee: "Chairperson, Committee on Agriculture & Environment",
-      image: Unknown,
+      committee: "Sangguniang Bayan Member",
+      image: Ramos,
     },
     {
-      id: 6,
+      id: 11,
       name: "Hon. Diana Deseweh A. Nesortado",
-      committee: "Chairperson, Committee on Agriculture & Environment",
-      image: Unknown,
+      committee: "Sangguniang Bayan Member",
+      image: Nesortado,
     },
   ];
-
 
   // Search & Filter Logic
   const filteredDocs = useMemo(() => {

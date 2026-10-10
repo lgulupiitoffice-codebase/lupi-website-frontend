@@ -12,6 +12,17 @@ import Councilor1 from "@/assets/officials/diamante.jpg";
 import Councilor2 from "@/assets/officials/ambo.jpg";
 import Councilor3 from "@/assets/officials/marvida.jpg";
 import Councilor4 from "@/assets/officials/sarol.jpg";
+import Riego from "@/assets/officials/riego.jpg";
+import Macalindong from "@/assets/officials/macalindong.jpg";
+import Acero from "@/assets/officials/acero.jpg"
+import Bautista from "@/assets/officials/bautista.jpg"
+import Ramos from "@/assets/officials/ramos.jpg"
+import Nesortado from "@/assets/officials/nesortado.jpg"
+
+
+
+
+
 import { useState } from "react";
 import { X } from "lucide-react";
 
@@ -33,22 +44,52 @@ export default function Officials() {
   const councilorItems = [
     {
       image: Councilor1,
-      name: "Hon. Marilyn D. Diamante",
+      name: " Marilyn D. Diamante",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor2,
-      name: "Hon. Ambrosio L. Abergos",
+      name: " Ambrosio L. Abergos",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor3,
-      name: "Hon. James King N. Marvida",
+      name: " James King N. Marvida",
       title: "Sangguniang Bayan Member",
     },
     {
       image: Councilor4,
-      name: "Hon. Eleonor P. Sarol",
+      name: " Eleonor P. Sarol",
+      title: "Sangguniang Bayan Member",
+    },
+      {
+      image: Riego,
+      name: " Ivan Joseph N. Riego",
+      title: "Sangguniang Bayan Member",
+    },
+       {
+      image: Macalindong,
+      name: " Maricel A. Macalindong",
+      title: "Sangguniang Bayan Member",
+    },
+      {
+      image: Acero,
+      name: " Josie S. Acero",
+      title: "Sangguniang Bayan Member",
+    },
+    {
+      image: Bautista,
+      name: " Jodel A. Bautista",
+      title: "Sangguniang Bayan Member",
+    },
+     {
+      image: Ramos,
+      name: " Rodel V. Ramos",
+      title: "Sangguniang Bayan Member",
+    },
+     {
+      image: Nesortado,
+      name: " Diana Deseweh A. Nesortado",
       title: "Sangguniang Bayan Member",
     },
   ];
