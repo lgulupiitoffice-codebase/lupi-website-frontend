@@ -10,6 +10,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  X,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 
@@ -17,7 +18,6 @@ import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
-
 
 import {
   deleteNews,
@@ -34,6 +34,8 @@ export default function AdminNews() {
   // State of data
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
@@ -290,14 +292,17 @@ export default function AdminNews() {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-             Stories That Keep {" "}
+              Stories That Keep{" "}
               <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-               Our Community Connected
+                Our Community Connected
               </span>
             </h2>
 
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-             Stay updated with the latest news, announcements, events, and developments in Lupi. Discover the stories, initiatives, and milestones that bring our community together and keep every Lupinian informed.
+              Stay updated with the latest news, announcements, events, and
+              developments in Lupi. Discover the stories, initiatives, and
+              milestones that bring our community together and keep every
+              Lupinian informed.
             </p>
           </motion.div>
 
@@ -375,7 +380,6 @@ export default function AdminNews() {
                     <th className="py-4 px-5">Content</th>
                     <th className="py-4 px-5">Date</th>
 
-
                     <th className="py-4 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -393,7 +397,8 @@ export default function AdminNews() {
                         >
                           <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
                             <img
-                              className=" w-20 rounded-2xl  cursor-pointer"
+                              onClick={() => setLightboxImage(news.imageUrl)}
+                              className=" w-40    cursor-pointer"
                               src={news.imageUrl || undefined}
                               alt={news.title}
                             />
@@ -416,7 +421,7 @@ export default function AdminNews() {
                             {news.author}
                           </td>
 
-                        <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                          <td className="py-4 px-5 font-semibold text-slate-700 wrap">
                             {news.content}
                           </td>
                           <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
@@ -532,6 +537,34 @@ export default function AdminNews() {
             }}
             handleConfirmDelete={handleConfirmDelete}
           />
+        )}
+      </AnimatePresence>
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
     </>

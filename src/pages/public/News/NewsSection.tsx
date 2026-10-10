@@ -312,7 +312,7 @@ export default function NewsSection() {
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight hover:text-emerald-400 transition-colors cursor-pointer">
-                  News
+                  Stories That Keep Our Community Connected
                 </h3>
 
                 <p className="text-slate-300 text-sm sm:text-base leading-relaxed line-clamp-3">

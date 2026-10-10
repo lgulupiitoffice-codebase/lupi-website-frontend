@@ -1,4 +1,4 @@
-import { createNews,  type News } from "@/axios/news/news-api";
+import { createNews } from "@/axios/news/news-api";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
@@ -10,7 +10,7 @@ type EditModalProps = {
   onNewsCreated: () => void;
 };
 
-export default function EditModal({
+export default function AddModal({
   closeModal,
   onNewsCreated,
 }: EditModalProps) {
@@ -90,12 +90,12 @@ export default function EditModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Edit Video Reels
+                Create News
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Edit existing reels by filling in the required details below..
+              Create news by filling in the required details below..
             </p>
           </div>
 
