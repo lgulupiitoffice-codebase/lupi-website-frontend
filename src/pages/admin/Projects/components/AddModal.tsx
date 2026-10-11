@@ -193,7 +193,7 @@ export default function AddModal({
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
                   {isSubmitting ? " Adding Project" : " Add Project"}
                 </button>

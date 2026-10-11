@@ -25,11 +25,6 @@ import Macalindong from "@/assets/officials/macalindong.jpg";
 import Ramos from "@/assets/officials/ramos.jpg";
 import Nesortado from "@/assets/officials/nesortado.jpg";
 
-
-
-
-
-
 import Sarol from "@/assets/officials/sarol.jpg";
 
 import useInOutAnimation from "@/hooks/useInOutAnimation";
@@ -72,6 +67,8 @@ export default function SangguniangBayan() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedYear, setSelectedYear] = useState<string>("All");
   const [selectedPdf, setSelectedPdf] = useState<DocumentItem | null>(null);
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
@@ -355,9 +352,10 @@ export default function SangguniangBayan() {
 
           <div className="relative shrink-0">
             <img
+              onClick={() => setLightboxImage(officials[0].image)}
               src={officials[0].image}
               alt={officials[0].name}
-              className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl object-cover border-2 border-emerald-400/40 shadow-xl"
+              className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl cursor-pointer object-cover border-2 border-emerald-400/40 shadow-xl"
             />
             <span className="absolute -bottom-2 -right-2 p-2 rounded-xl bg-emerald-500 text-slate-950 shadow-md">
               <Award className="w-5 h-5" />
@@ -402,10 +400,11 @@ export default function SangguniangBayan() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
             {officials.map((member) => (
               <motion.div
+                onClick={() => setLightboxImage(member.image)}
                 key={member.id}
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="rounded-2xl bg-white border border-slate-200/90 shadow-md shadow-slate-200/50 p-4 flex flex-col items-center text-center group hover:border-emerald-300 transition-all"
+                className="rounded-2xl cursor-pointer  bg-white border border-slate-200/90 shadow-md shadow-slate-200/50 p-4 flex flex-col items-center text-center group hover:border-emerald-300 transition-all"
               >
                 <div className="relative mb-3 w-full aspect-square rounded-xl overflow-hidden bg-slate-100">
                   <img
@@ -689,6 +688,34 @@ export default function SangguniangBayan() {
                 />
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
           </motion.div>
         )}
       </AnimatePresence>
