@@ -98,7 +98,7 @@ export default function Header() {
   });
 
   const getPath = (item: string) =>
-    item === "Home" ? "/" : `/${item.toLowerCase()}`;
+    item === "Home" ? "/home" : `/${item.toLowerCase()}`;
 
   return (
     <motion.header

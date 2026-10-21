@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Mayor from "@/assets/welcome-mayor.jpg";
-import TypewriterText from "../TypeWriter";
+import TypewriterText from "../components/TypeWriter";
 import Logo from "@/assets/lgulogo.png";
 import Voice from "@/assets/voice/welcome.wav";
+import Background from "@/assets/back.jpg";
 
-// Maaari mong palitan ang video path na ito sa iyong mismong video asset
-import BackgroundVideo from "@/assets/LGU-Video.mp4";
 import { FaFacebook } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
+import SplashScreen from "@/components/SplashScreen/SplashScreen";
+import EyeTicker from "@/components/Gallery/EyeTicker";
 
 interface WelcomingProps {
   onClose?: () => void;
@@ -16,48 +18,46 @@ interface WelcomingProps {
 export default function Welcoming({ onClose }: WelcomingProps) {
   const [isVisible, setIsVisible] = useState(true);
   const voice = new Audio(Voice);
+  const navigate = useNavigate();
 
   const playVoice = () => {
     voice.play();
   };
-  useEffect(() => {
-    playVoice();
-  }, []);
 
   const handleClose = () => {
     setIsVisible(false);
     if (onClose) onClose();
-
+    navigate("/home");
   };
 
   const message =
     "Dagos sa banwaan kan Lupi! Discover our services, stories, events and programs. All created to serve our community.";
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+      playVoice();
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (showSplash) {
+    return <SplashScreen />;
+  }
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
+          style={{ backgroundImage: `url(${Background})` }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-slate-950/80 backdrop-blur-md p-4 sm:p-6 md:p-8"
+          className="fixed inset-0 z-50 flex flex-col items-center bg-cover bg-center justify-center overflow-hidden backdrop-blur-md p-4 sm:p-6 md:p-8"
         >
-          {/* Blurred Background Video */}
-          <div className="absolute inset-0 -z-10 overflow-hidden">
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="h-full w-full object-cover scale-105 filter blur-sm brightness-50"
-            >
-              <source src={BackgroundVideo} type="video/mp4" />
-              {/* Fallback kapag walang video */}
-            </video>
-            {/* Gradient Overlay for Depth */}
-            <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/40 to-slate-950/70" />
-          </div>
+          <div className="inset-0 bg-slate-950/60 absolute"></div>
 
           {/* Main Card Container */}
           <motion.div
@@ -70,7 +70,7 @@ export default function Welcoming({ onClose }: WelcomingProps) {
               damping: 20,
               delay: 0.1,
             }}
-            className="relative w-full max-w-2xl lg:max-w-3xl bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-3xl shadow-2xl shadow-emerald-950/30 overflow-hidden flex flex-col md:flex-row items-center p-6 sm:p-8 md:p-10 gap-6"
+            className="relative w-full z-30 max-w-2xl lg:max-w-3xl bg-slate-950/70 backdrop-blur-xl border border-slate-700/50 rounded-3xl shadow-2xl shadow-emerald-950/30 overflow-hidden flex flex-col md:flex-row items-center p-6 sm:p-8 md:p-10 gap-6"
           >
             {/* Decorative Glow */}
             <div className="absolute -top-24 -left-24 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -171,7 +171,6 @@ export default function Welcoming({ onClose }: WelcomingProps) {
                 className="mt-2 px-6 py-2.5 rounded-full flex items-center justify-center gap-1  text-white font-semibold text-xs sm:text-sm hover:text-shadow-emerald-500/40 transition-all hover:text-emerald-500 duration-300 cursor-pointer"
               >
                 <FaFacebook />
-                
                 Follow Mayor Topi Jacinto
               </motion.a>
             </motion.div>

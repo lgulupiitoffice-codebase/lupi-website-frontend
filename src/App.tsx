@@ -36,12 +36,17 @@ import Media from "./pages/Media/Media";
 import AdminReel from "./pages/admin/Reel/AdminReel";
 import AdminNews from "./pages/admin/News/AdminNews";
 import AdminService from "./pages/admin/Services/AdminService";
+import Welcoming from "./pages/Welcoming";
 
 function App() {
   const router = createBrowserRouter([
     {
       Component: RootLayout,
       children: [
+        {
+          Component: Welcoming,
+          path: "/",
+        },
         // public pages routing
         {
           Component: PublicRoute,
@@ -49,7 +54,6 @@ function App() {
             {
               Component: PublicLayout,
               children: [
-                { index: true, Component: LupiWebsite },
                 { path: "/home", Component: LupiWebsite },
                 { path: "/events", Component: Announcement },
                 { path: "/news", Component: NewsSection },
@@ -105,11 +109,11 @@ function App() {
                   path: "/admin-news",
                   Component: AdminNews,
                 },
-                 {
+                {
                   path: "/admin-reel",
                   Component: AdminReel,
                 },
-                 {
+                {
                   path: "/admin-service",
                   Component: AdminService,
                 },
@@ -125,7 +129,7 @@ function App() {
                   path: "/admin-employeesss",
                   Component: AdminEmployees,
                 },
-                 {
+                {
                   path: "/admin-jobs",
                   Component: AdminJobs,
                 },

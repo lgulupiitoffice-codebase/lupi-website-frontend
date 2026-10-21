@@ -15,8 +15,7 @@ import { useRef, useState, useEffect } from "react";
 import Pattern from "@/assets/pattern/pattern7.svg";
 import HeroVideo from "@/assets/LGU-Video.mp4";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import Voice from "@/assets/voice/welcome.wav";
-import Welcoming from "@/components/Welcoming/Welcoming";
+import Welcoming from "@/pages/Welcoming";
 
 function StatValue({ value }: { value: string }) {
   const ref = useRef(null);
@@ -61,7 +60,7 @@ function StatValue({ value }: { value: string }) {
 export default function Home() {
   const animate = useInOutAnimation();
   const sectionRef = useRef(null);
-  const [showMayor, setShowMayor] = useState(true);
+  const [showMayor, setShowMayor] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -97,10 +96,10 @@ export default function Home() {
     { icon: Building2, label: "38 Barangays" },
     { icon: Waves, label: "Municipality of Lupi, Camarines Sur" },
   ];
- 
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      setShowMayor(true);
+      setShowMayor(false);
     }, 10000);
     return () => clearTimeout(timer);
   }, []);
@@ -111,9 +110,9 @@ export default function Home() {
       ref={sectionRef}
       className="relative flex min-h-svh w-full flex-col items-center justify-between overflow-hidden pt-24 pb-10 sm:pb-16 lg:pt-32"
     >
+      
       <div className="inset-x-0 bottom-0 absolute z-20">
         <img src={Pattern} className="-scale-y-100" alt="" />
-
       </div>
       {showMayor && <Welcoming />}
       <style>{`
