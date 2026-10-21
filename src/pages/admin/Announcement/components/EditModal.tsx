@@ -519,9 +519,15 @@ export default function AddModal({
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full flex items-center justify-center gap-2 bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Updating Event..." : " Update Event"}
+                   <span>
+                    {" "}
+                    {isSubmitting ? " Updating Event..." : " Update Event"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>
