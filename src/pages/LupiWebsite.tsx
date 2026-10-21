@@ -16,7 +16,7 @@ export default function LupiWebsite() {
   }, []);
 
   if (showSplash) {
-    return <SplashScreen />;
+    return <SplashScreen/>;
   }
   
   return (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue } from "framer-motion";
-import { Navigation, Compass, Clock, Car, X, Phone } from "lucide-react";
+import { Navigation, Compass, Clock, Car, X, Phone, ZoomIn } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import AccordionGallery from "@/components/Gallery/AccordionGallery";
@@ -8,7 +8,7 @@ import NapolidanResort from "@/assets/tourist-spot/napolidan-resort.webp";
 import EcoPark from "@/assets/tourist-spot/Eco-central.png";
 import LittleFalls from "@/assets/tourist-spot/cabutagan-littlefalls.png"
 import LourdesMountainView from "@/assets/tourist-spot/lourdes.png"
-
+import LupiPark from "@/assets/tourist-spot/lupi_park.jpg"
 
 // Tourist Spot Data Model for Municipality of Lupi
 export interface TouristSpot {
@@ -27,7 +27,25 @@ export interface TouristSpot {
 }
 
 const TOURIST_SPOTS: TouristSpot[] = [
- 
+   {
+    id: "1",
+    name: "Lupi Heroes' Park",
+    category: "Picture-worthy",
+    tagline: "Panoramic mountain vistas and sunset views",
+    description:
+      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
+    distance: "6.8 km from Town Center",
+    travelTime: "5 mins drive",
+    contactPerson: "Justine Keith Llaneta",
+    phone: "09383928292",
+    coordinates: { lat: 13.7921, lng: 122.8984 },
+    image: LupiPark,
+    routeInstructions: [
+      "Pag nasa Andaya highway, tumuloy lang sa Progresibong Lupi Arc",
+      "Diritsohin ang daan at pag dating sa dalawang way, pumunta sa left way diritsong rail road",
+      "Pag dating sa rail road, makikita Lupi Heroes' Park sa Left side",
+    ],
+  },
   {
     id: "2",
     name: "Lourdes Mountain View",
@@ -104,38 +122,18 @@ const TOURIST_SPOTS: TouristSpot[] = [
       "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
     ],
   },
-    {
-    id: "6",
-    name: "Lupi Central Eco-Park & Ridge",
-    category: "Sightseeing",
-    tagline: "Panoramic mountain vistas and sunset views",
-    description:
-      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
-    distance: "6.8 km from Town Center",
-    travelTime: "15 min drive",
-    contactPerson: "Mark Dela Cruz",
-    phone: "09383928292",
-    coordinates: { lat: 13.7921, lng: 122.8984 },
-    image:
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=1000",
-    routeInstructions: [
-      "Take the Southbound Provincial Road from Poblacion.",
-      "Turn left at Barangay Colacling Intersection.",
-      "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
-    ],
-  },
 ];
 
 export default function TourismSection() {
   const [spots, setSpots] = useState<TouristSpot[]>(TOURIST_SPOTS);
-  const [selectedMapSpot, setSelectedMapSpot] = useState<TouristSpot | null>(
-    null,
-  );
+  const [selectedMapSpot, setSelectedMapSpot] = useState<TouristSpot | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Framer Motion Drag Offsets for Front Card
   const dragX = useMotionValue(0);
-
   const animate = useInOutAnimation();
 
   // Handle Automatic Card Swap
@@ -168,8 +166,6 @@ export default function TourismSection() {
     link: "#",
     onClick: () => setSelectedMapSpot(spot),
   }));
-
-  // Generate Google Maps Directions Link using coordinates
 
   return (
     <motion.section
@@ -293,15 +289,26 @@ export default function TourismSection() {
                 <X className="w-5 h-5" />
               </button>
 
-              {/* Spot Image Header Column */}
-              <div className="relative w-full md:w-2/5 h-56 md:h-auto shrink-0 bg-slate-950">
+              {/* Spot Image Header Column (Clickable to open Image Preview Lightbox) */}
+              <div 
+                onClick={() => setLightboxImage(selectedMapSpot.image)}
+                className="relative w-full md:w-2/5 h-56 md:h-auto shrink-0 bg-slate-950 cursor-pointer group overflow-hidden"
+              >
                 <img
                   src={selectedMapSpot.image}
                   alt={selectedMapSpot.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-linear-to-t md:bg-linear-to-r from-slate-950/80 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4">
+                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors" />
+                
+                {/* Hover Zoom Icon Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
+                  <span className="flex items-center gap-1.5 bg-slate-900/90 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+                    <ZoomIn className="w-4 h-4" /> Preview Image
+                  </span>
+                </div>
+
+                <div className="absolute top-4 left-4 z-10">
                   <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/90 text-slate-950 backdrop-blur-md">
                     {selectedMapSpot.category}
                   </span>
@@ -348,21 +355,51 @@ export default function TourismSection() {
                     ))}
                   </ol>
                 </div>
-                {/* Route Instructions */}
+
+                {/* Contact Information */}
                 <div className="space-y-2 pt-2 border-t border-slate-800">
                   <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                     <Phone className="w-4 h-4 text-emerald-400" />
                     Contact Information
                   </h4>
                   <p className="space-y-1.5 text-xs text-slate-400">
-                    Contact Person: { " " + selectedMapSpot.contactPerson}
+                    Contact Person: {" " + selectedMapSpot.contactPerson}
                   </p>
-                   <p className="space-y-1.5 text-xs text-slate-400">
-                    Phone: { " " + selectedMapSpot.phone}
+                  <p className="space-y-1.5 text-xs text-slate-400">
+                    Phone: {" " + selectedMapSpot.phone}
                   </p>
                 </div>
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-white transition-colors cursor-pointer z-10 border border-slate-700"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl border border-slate-800"
+              onClick={(e) => e.stopPropagation()}
+            />
           </motion.div>
         )}
       </AnimatePresence>

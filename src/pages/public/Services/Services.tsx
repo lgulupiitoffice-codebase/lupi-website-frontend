@@ -863,6 +863,114 @@ export default function LupiServicesSection() {
         },
       ],
     },
+     {
+      id: "dept-4",
+      name: "Human Resource Management Office",
+      code: "HRMO",
+      description:
+        "Responsible for recording and preserving vital events such as births, marriages, and deaths occurring within Lupi.",
+      icon: Landmark,
+      services: [
+        {
+          id: "s-201",
+          title: "Issuance of Service Record ",
+          description:
+            " A document requested by Municipal Officials/Employees.",
+          targetClients: "Any official/employee who needs the document",
+          processingTime: "1 day and i minute",
+          fees: "None",
+          requirements: [
+            {
+              category: "",
+              requirement: [
+                {
+                  title: "Checlist of Requirements",
+                  reqs: ["Request letter"],
+                },
+                
+               
+              ],
+            },
+            
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Inquire",
+              description:
+                "1.	Present the required request",
+              officeOrWindow: "HRMO Office",
+              duration: "1 day",
+            },
+            {
+              stepNo: 2,
+              title: "Release of document",
+              description: "Wait for the document",
+              officeOrWindow: "HRMO Office",
+              duration: "1 minute",
+            },
+           
+          ],
+          downloadableForms: [
+            {
+              title: "Request Form",
+              fileSize: "145 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+        {
+          id: "s-201",
+          title: "Issuance of NOSI (Notice of Step Increment)",
+          description:
+            "A document requested by Municipal Officials/Employees.",
+          targetClients: "Any official/employee who needs the document",
+          processingTime: "11 minutes",
+          fees: "None",
+          requirements: [
+            {
+              category: "",
+              requirement: [
+                {
+                  title: "Checlist of Requirements",
+                  reqs: ["Request letter"],
+                },
+                
+               
+              ],
+            },
+            
+          ],
+          steps: [
+            {
+              stepNo: 1,
+              title: "Inquire",
+              description:
+                "1.	Present the required request",
+              officeOrWindow: "HRMO Office",
+              duration: "10 min",
+            },
+            {
+              stepNo: 2,
+              title: "Recieved the document",
+              description: "Release the document",
+              officeOrWindow: "HRMO Office",
+              duration: "1 minute",
+            },
+           
+          ],
+          downloadableForms: [
+            {
+              title: "Request Form",
+              fileSize: "145 KB",
+              fileType: "PDF",
+              downloadUrl: "#",
+            },
+          ],
+        },
+      ],
+    },
   ];
 
   // Search Logic

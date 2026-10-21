@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import OfficeCard from "./component/OfficeCard";
 import { Bell, Search, X, Users, Mail, Phone } from "lucide-react";
 import { BsBank } from "react-icons/bs";
-import { FaRegHospital } from "react-icons/fa";
-import { FaMoneyBills } from "react-icons/fa6";
+import Mayor from "@/assets/mayor-barong.jpg";
+
 
 // Types
 interface Employee {
@@ -14,6 +14,7 @@ interface Employee {
   email?: string;
   phone?: string;
   isHead?: boolean;
+  image: string;
 }
 
 interface Office {
@@ -27,11 +28,13 @@ interface Office {
 export default function Employees() {
   const [selectedOffice, setSelectedOffice] = useState<Office | null>(null);
   const [filterQuery, setFilterQuery] = useState("");
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   const offices: Office[] = [
     {
       title: "Mayor's Office",
-      value: 20,
+      value: 12,
       icon: <BsBank />,
       description:
         "Executive direction, public policy, and overall municipal leadership.",
@@ -42,266 +45,13 @@ export default function Employees() {
           position: "Mayor",
           email: "mayor@lupi.gov.ph",
           isHead: true,
+          image: Mayor,
         },
-        {
-          id: "2",
-          name: "Maria Santos",
-          position: "Executive Assistant IV",
-          email: "m.santos@lupi.gov.ph",
-        },
-        { id: "3", name: "Ricardo Gomez", position: "Private Secretary" },
+    
       ],
     },
-    {
-      title: "RHU",
-      value: 26,
-      icon: <FaRegHospital />,
-      description:
-        "Primary healthcare, maternal care, and community health services.",
-      employees: [
-        {
-          id: "1",
-          name: "Dr. Ana Reyes, MD",
-          position: "Municipal Health Officer",
-          email: "rhu@lupi.gov.ph",
-          isHead: true,
-        },
-        { id: "2", name: "Elena Ramos, RN", position: "Public Health Nurse" },
-      ],
-    },
-    {
-      title: "Treasury Office",
-      value: 16,
-      icon: <FaMoneyBills />,
-      description:
-        "Revenue collection, license assessments, and disbursements.",
-      employees: [
-        {
-          id: "1",
-          name: "Roberto Tan",
-          position: "Municipal Treasurer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Accounting Office",
-      value: 16,
-      icon: <FaMoneyBills />,
-      description:
-        "Financial accounting, auditing, and municipal budget tracking.",
-      employees: [
-        {
-          id: "1",
-          name: "Clara Garcia, CPA",
-          position: "Municipal Accountant",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Assessor Office",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Engr. David Flores",
-          position: "Municipal Assessor",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Budget Office",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Sonia Villanueva",
-          position: "Municipal Budget Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "DILG",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "LGOO V Mark Anthony",
-          position: "MLGOO Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Electrician",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Juan Mercado",
-          position: "Chief Electrician",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Engineering",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Engr. Ramon Castillo",
-          position: "Municipal Engineer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "General Services",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        { id: "1", name: "Pedro Gomez", position: "GSO Officer", isHead: true },
-      ],
-    },
-    {
-      title: "HRMO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Patricia Aquino",
-          position: "HRM Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "Kalahi",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Luzviminda Cruz",
-          position: "Area Coordinator",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "LCR",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Manuel Roxas",
-          position: "Civil Registrar",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "LWSS",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Danilo Perez",
-          position: "LWSS Manager",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MASO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Benita Morales",
-          position: "Municipal Agriculturist",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MDR",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Gabriel Soriano",
-          position: "MDRRM Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MENRO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Teresa Aquilino",
-          position: "MENR Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MNAO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Carmen Laurel",
-          position: "MNA Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MPDO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Arch. Jose Mari",
-          position: "MPDC Officer",
-          isHead: true,
-        },
-      ],
-    },
-    {
-      title: "MSDWDO",
-      value: 20,
-      icon: <BsBank />,
-      employees: [
-        {
-          id: "1",
-          name: "Francisca Silva",
-          position: "MSWD Officer",
-          isHead: true,
-        },
-      ],
-    },
+   
+   
   ];
 
   const filteredEmployees = selectedOffice?.employees.filter(
@@ -428,19 +178,15 @@ export default function Employees() {
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs ${
+                        <img
+                          onClick={() => setLightboxImage(emp.image)}
+                          src={emp.image}
+                          className={`w-12 h-12 rounded-full cursor-pointer flex items-center justify-center font-bold text-xs ${
                             emp.isHead
                               ? "bg-emerald-600 text-white"
                               : "bg-slate-100 text-slate-600 border border-slate-200"
                           }`}
-                        >
-                          {emp.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .slice(0, 2)
-                            .join("")}
-                        </div>
+                        />
                         <div>
                           <div className="flex items-center gap-2">
                             <h4 className="font-semibold text-slate-800 text-sm sm:text-base">
@@ -498,6 +244,34 @@ export default function Employees() {
               </div>
             </motion.div>
           </div>
+        )}
+      </AnimatePresence>
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
     </section>

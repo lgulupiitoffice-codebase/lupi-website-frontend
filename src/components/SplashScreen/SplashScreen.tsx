@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import LupiLogo from "@/assets/logos-webp/lupi_logo.webp";
+import LupiLogo from "@/assets/lgulogo.png";
 import HeroImage from "@/assets/logos-webp/LGU-NEW.webp";
 
 interface SplashScreenProps {

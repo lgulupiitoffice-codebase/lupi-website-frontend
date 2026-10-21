@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Target,
   Eye,
+  X,
 } from "lucide-react";
 import Image1 from "@/assets/gallery/webp/imag_lupi.webp";
 import Image2 from "@/assets/gallery/webp/image_lupi.webp";
@@ -23,11 +24,11 @@ import Sulog from "@/assets/festival/sulog.jpg";
 import Agri from "@/assets/festival/agrifair.jpg";
 import SanPedro from "@/assets/festival/sanpedro.jpg";
 
-
-
 export default function About() {
   const [activeTab, setActiveTab] = useState("all");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // Animation Variants
   const fadeInUp = {
@@ -422,6 +423,7 @@ export default function About() {
           </div>
         </section>
 
+
         {/* ================= 4. HISTORY TIMELINE (CARD-LESS MODERN PATH) ================= */}
         <section id="history" className="scroll-mt-24 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
@@ -536,7 +538,10 @@ export default function About() {
                   className="group space-y-5"
                 >
                   {/* Festival Image */}
-                  <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden shadow-md">
+                  <div
+                    onClick={() => setLightboxImage(festival.image)}
+                    className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden cursor-pointer shadow-md"
+                  >
                     <img
                       src={festival.image}
                       alt={festival.title}
@@ -680,6 +685,34 @@ export default function About() {
               </div>
             ))}
           </div>
+          {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+          <AnimatePresence>
+            {lightboxImage && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setLightboxImage(null)}
+                className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+              >
+                <button
+                  onClick={() => setLightboxImage(null)}
+                  className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+                <motion.img
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  src={lightboxImage}
+                  alt="Full View"
+                  className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </main>
     </div>

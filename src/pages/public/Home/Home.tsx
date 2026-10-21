@@ -16,6 +16,7 @@ import Pattern from "@/assets/pattern/pattern7.svg";
 import HeroVideo from "@/assets/LGU-Video.mp4";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Voice from "@/assets/voice/welcome.wav";
+import Welcoming from "@/components/Welcoming/Welcoming";
 
 function StatValue({ value }: { value: string }) {
   const ref = useRef(null);
@@ -60,6 +61,7 @@ function StatValue({ value }: { value: string }) {
 export default function Home() {
   const animate = useInOutAnimation();
   const sectionRef = useRef(null);
+  const [showMayor, setShowMayor] = useState(true);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -85,7 +87,7 @@ export default function Home() {
     {
       icon: MapPin,
       label: "Tourist Spots",
-      value: "12+ Places",
+      value: "4 Places",
       link: "/coming-soon",
     },
   ];
@@ -93,28 +95,14 @@ export default function Home() {
   const heritage = [
     { icon: History, label: "Est. 1726" },
     { icon: Building2, label: "38 Barangays" },
-    { icon: Waves, label: "Coastal Municipality, Camarines Sur" },
+    { icon: Waves, label: "Municipality of Lupi, Camarines Sur" },
   ];
-  const speakWelcome = () => {
-    const message =
-      "Welcome to the official website of the Municipality of Lupi. We are pleased to serve you and provide accessible information and services to our community.";
-
-    const speech = new SpeechSynthesisUtterance(message);
-
-    speech.rate = 0.9;
-    speech.pitch = 1;
-    speech.volume = 1;
-
-    window.speechSynthesis.speak(speech);
-  };
-
-  const voice = new Audio(Voice);
-
-  const playVoice = () => {
-    voice.play();
-  };
+ 
   useEffect(() => {
-   playVoice();
+    const timer = setTimeout(() => {
+      setShowMayor(true);
+    }, 10000);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -123,6 +111,11 @@ export default function Home() {
       ref={sectionRef}
       className="relative flex min-h-svh w-full flex-col items-center justify-between overflow-hidden pt-24 pb-10 sm:pb-16 lg:pt-32"
     >
+      <div className="inset-x-0 bottom-0 absolute z-20">
+        <img src={Pattern} className="-scale-y-100" alt="" />
+
+      </div>
+      {showMayor && <Welcoming />}
       <style>{`
         @keyframes officepulse {
           0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
@@ -137,8 +130,6 @@ export default function Home() {
           .hero-glow, .heritage-item { animation: none !important; }
         }
       `}</style>
-
-    
 
       {/* Video Background with scroll parallax */}
       <motion.div

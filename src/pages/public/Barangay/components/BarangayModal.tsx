@@ -11,7 +11,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-;
+import { RiHonorOfKingsFill } from "react-icons/ri";
 type Services = {
   _id: string;
   title: string;
@@ -53,7 +53,6 @@ export default function BarangayModal({
   dataLastUpdated,
   services,
 }: BarangayModalProps) {
-  
   // Format Date
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -147,22 +146,24 @@ export default function BarangayModal({
                     Barangay Captain
                   </span>
                   <h4 className="text-lg font-bold text-slate-900">
-                    {captainName}
+                    Hon. {captainName}
                   </h4>
                 </div>
               </div>
-
+             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
+                <RiHonorOfKingsFill className="w-5 h-5 text-amber-600" />
+                Barangay Kagawad
+              </h3>
               {/* Barangay Kagawads & Council List */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {officials.map((official,id) => (
+                {officials.map((official, id) => (
                   <div
                     key={id}
                     className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1"
                   >
                     <p className="text-xs font-bold text-slate-800">
-                      {official}
+                      Hon. {official}
                     </p>
-                    
                   </div>
                 ))}
               </div>
@@ -271,7 +272,6 @@ export default function BarangayModal({
                         <h4 className="text-sm font-bold text-slate-900">
                           {srv.title}
                         </h4>
-                       
                       </div>
                       <p className="text-xs text-slate-600 leading-relaxed">
                         {srv.serviceDesc}

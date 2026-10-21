@@ -48,7 +48,7 @@ export default function Hotlines() {
       name: "MDRRMO Rescue Hotline",
       agency: "Municipal Disaster Risk Reduction & Management Office",
       number: "0909-8214054",
-      altNumber: "(054) 881-1234",
+      altNumber: "N/A",
       category: "Disaster & Emergency",
       icon: ShieldAlert,
       theme: "emerald",
@@ -56,25 +56,13 @@ export default function Hotlines() {
       description:
         "For immediate flood response, typhoon advisories, vehicular accidents, and evacuation assistance.",
     },
-    {
-      id: "rhu-1",
-      name: "Rural Health Unit (RHU)",
-      agency: "Lupi Municipal Health Office",
-      number: "0998-765-4321",
-      altNumber: "(054) 881-5678",
-      category: "Health & Medical",
-      icon: HeartPulse,
-      theme: "teal",
-      badge: "Medical Response",
-      description:
-        "For medical emergencies, ambulance requests, maternal care, and public health inquiries.",
-    },
+   
     {
       id: "police-1",
       name: "Lupi Municipal Police Station",
       agency: "Philippine National Police (PNP)",
-      number: "0912-725-5318",
-      altNumber: "117",
+      number: "0998-598-5973",
+      altNumber: "N/A",
       category: "Police & Security",
       icon: Siren,
       theme: "slate",
@@ -86,8 +74,8 @@ export default function Hotlines() {
       id: "bfp-1",
       name: "Bureau of Fire Protection (BFP)",
       agency: "Lupi Fire Station",
-      number: "0915-999-8888",
-      altNumber: "(054) 881-9900",
+      number: "0906-706-6481",
+      altNumber: "N/A",
       category: "Fire & Safety",
       icon: Flame,
       theme: "amber",
@@ -95,32 +83,8 @@ export default function Hotlines() {
       description:
         "For fire incidents, hazardous material emergencies, and structural safety inspections.",
     },
-    {
-      id: "lgu-main",
-      name: "Office of the Municipal Mayor",
-      agency: "LGU Lupi Executive Office",
-      number: "(054) 881-2000",
-      altNumber: "0917-000-1111",
-      category: "LGU Services",
-      icon: Building2,
-      theme: "emerald",
-      badge: "Mon-Fri (8AM-5PM)",
-      description:
-        "For general municipal inquiries, administrative support, mayor's desk, and public assistance.",
-    },
-    {
-      id: "mswdo-1",
-      name: "MSWDO Public Assistance",
-      agency: "Municipal Social Welfare & Development Office",
-      number: "0939-444-5555",
-      altNumber: null,
-      category: "LGU Services",
-      icon: Building2,
-      theme: "teal",
-      badge: "Social Welfare",
-      description:
-        "For emergency financial aid, senior citizen services, child welfare, and crisis intervention.",
-    },
+   
+    
   ];
 
   // Category Filter List

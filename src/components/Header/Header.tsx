@@ -13,7 +13,7 @@ import {
   BriefcaseBusiness,
   Briefcase,
 } from "lucide-react";
-import LupiLOgo from "@/assets/logos-webp/lupi_logo.webp";
+import LupiLOgo from "@/assets/lgulogo.png";
 import { Link, useLocation } from "react-router-dom";
 
 export default function Header() {
