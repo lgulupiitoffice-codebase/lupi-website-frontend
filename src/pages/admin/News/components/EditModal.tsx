@@ -1,14 +1,7 @@
-
 import { updateNews, type News } from "@/axios/news/news-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Clock,
-  FolderBookmark,
-  Info,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -17,7 +10,6 @@ type EditModalProps = {
   closeModal: () => void;
   onReelUpdated: () => void;
 };
-
 
 export default function EditModal({
   closeModal,
@@ -35,6 +27,7 @@ export default function EditModal({
   );
   const [content, setContent] = useState(news.content || "");
   const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -55,7 +48,6 @@ export default function EditModal({
       formData.append("department", department);
       formData.append("readingTime", readingTime);
       formData.append("date", date);
-
 
       // Only append document if user selected a NEW document
       if (image) {
@@ -103,12 +95,12 @@ export default function EditModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Edit Video Reels
+                Update News
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Edit existing reels by filling in the required details below..
+              Update existing news by filling in the required details below..
             </p>
           </div>
 
@@ -117,21 +109,22 @@ export default function EditModal({
             className="w-full h-full mt-5 flex flex-col gap-2 py-3 px-8"
           >
             <div className="flex gap-2 w-full">
-              {/* Title Input */}
-               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Title
+              {/* Category Input */}
+              <div className="space-y-2 w-full">
+                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-emerald-600" />
+                  Category
                 </label>
                 <input
                   defaultValue={news.category}
                   type="text"
                   required
-                  placeholder="Title"
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Enter Category"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
+
               {/* Time Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -139,12 +132,12 @@ export default function EditModal({
                   Date
                 </label>
                 <input
-                  type="date"
                   defaultValue={
                     news.date
                       ? new Date(news.date).toISOString().split("T")[0]
                       : ""
                   }
+                  type="date"
                   required
                   onChange={(e) => setDate(e.target.value)}
                   placeholder="e.g 8:00-10:00 AM"
@@ -153,8 +146,39 @@ export default function EditModal({
               </div>
             </div>
             <div className="flex gap-2 w-full">
-             
+              {/* Category Input */}
+              <div className="space-y-2 w-full">
+                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-emerald-600" />
+                  Department
+                </label>
+                <input
+                  defaultValue={news.department}
+                  type="text"
+                  required
+                  onChange={(e) => setDepartment(e.target.value)}
+                  placeholder="Enter Department"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
+
+              {/* Time Input */}
+              <div className="space-y-2 w-full">
+                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-emerald-600" />
+                  Reading Time
+                </label>
+                <input
+                  defaultValue={news.readingTime}
+                  type="text"
+                  required
+                  onChange={(e) => setReadingTime(e.target.value)}
+                  placeholder="e.g 4 mins"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
             </div>
+            <div className="flex gap-2 w-full"></div>
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -162,7 +186,7 @@ export default function EditModal({
                   Title
                 </label>
                 <input
-                  onChangeCapture={(e) => setTitle(e.target.value)}
+                  defaultValue={news.title}
                   type="text"
                   required
                   placeholder="Title"
@@ -173,12 +197,14 @@ export default function EditModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Location
+                  Author
                 </label>
                 <input
+                  defaultValue={news.author}
                   type="text"
                   required
-                  placeholder="Location"
+                  onChange={(e) => setAuthor(e.target.value)}
+                  placeholder="Enter Author"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -190,8 +216,24 @@ export default function EditModal({
                   Description
                 </label>
                 <textarea
+                  defaultValue={news.desc}
                   rows={3}
-                  placeholder="Describe your legislative..."
+                  onChange={(e) => setDesc(e.target.value)}
+                  placeholder="Describe your news..."
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
+                />
+              </div>
+              {/* Content Input */}
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-emerald-600" />
+                  Content
+                </label>
+                <textarea
+                  defaultValue={news.content}
+                  rows={3}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="Enter content..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
@@ -199,7 +241,7 @@ export default function EditModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
-                  Upload Short Video Reels
+                  Upload Cover Image
                 </label>
                 <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
                   <input
@@ -207,12 +249,22 @@ export default function EditModal({
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected video:", file);
+                      console.log("Selected image:", file);
                       if (!file) return;
                       setImage(file);
+                      setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
+                  <div className="w-full flex justify-center mb-2">
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        className=" h-20 rounded-md"
+                        alt=""
+                      />
+                    )}
+                  </div>
 
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
@@ -225,7 +277,7 @@ export default function EditModal({
                       or drag and drop
                     </div>
                     <p className="text-[10px] text-slate-400">
-                      PDF only (max. 800x400px)
+                      SVG, WebP, JPEG, PNG only (max. 800x400px)
                     </p>
                   </div>
                 </div>
@@ -235,9 +287,15 @@ export default function EditModal({
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full bg-emerald-900 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Updating Reels" : " Update Reels"}
+                  <span>
+                    {" "}
+                    {isSubmitting ? " Updating News..." : " Update News"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>

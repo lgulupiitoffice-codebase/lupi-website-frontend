@@ -23,6 +23,7 @@ export default function AddModal({
   const [date, setDate] = useState("");
   const [content, setContent] = useState("");
   const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -202,7 +203,7 @@ export default function AddModal({
                 </label>
                 <textarea
                   rows={3}
-                   onChange={(e) => setDesc(e.target.value)}
+                  onChange={(e) => setDesc(e.target.value)}
                   placeholder="Describe your news..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -215,7 +216,7 @@ export default function AddModal({
                 </label>
                 <textarea
                   rows={3}
-                   onChange={(e) => setContent(e.target.value)}
+                  onChange={(e) => setContent(e.target.value)}
                   placeholder="Enter content..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
@@ -232,12 +233,22 @@ export default function AddModal({
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected video:", file);
+                      console.log("Selected image:", file);
                       if (!file) return;
                       setImage(file);
+                      setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
+                  <div className="w-full flex justify-center mb-2">
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        className=" h-20 rounded-md"
+                        alt=""
+                      />
+                    )}
+                  </div>
 
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
@@ -260,9 +271,15 @@ export default function AddModal({
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full bg-emerald-900 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Creating News" : " Create News"}
+                  <span>
+                    {" "}
+                    {isSubmitting ? " Creating News..." : " Create News"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>

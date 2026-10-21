@@ -174,7 +174,7 @@ export const createNews = async (formData: FormData): Promise<NewResponse> => {
 ========================================================= */
 
 export const getNewsById = async (id: string): Promise<NewResponse> => {
-  const response = await axiosInstance.get<NewResponse>(`/reel/${id}`);
+  const response = await axiosInstance.get<NewResponse>(`/news/${id}`);
 
   return response.data;
 };

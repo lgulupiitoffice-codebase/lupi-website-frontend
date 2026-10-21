@@ -27,6 +27,12 @@ import {
   isNewsCacheStale,
   type News,
 } from "@/axios/news/news-api";
+import { LuPlus } from "react-icons/lu";
+import {
+  IoCallOutline,
+  IoCheckmarkOutline,
+  IoNotificationsSharp,
+} from "react-icons/io5";
 
 export default function AdminNews() {
   const animate = useInOutAnimation();
@@ -154,14 +160,13 @@ export default function AdminNews() {
     };
   }, []);
 
-  // Fetched selected legislative
+  // Fetched selected news
   useEffect(() => {
     if (!selectedNewsId) return;
 
     const fetchSelectedNews = async () => {
       try {
         const response = await getNewsById(selectedNewsId);
-
         setSelectedNews(response.data);
       } catch (error) {
         console.error("Failed to fetch selected news:", error);
@@ -282,29 +287,37 @@ export default function AdminNews() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          
+          {/* Hero Banner with Emergency Hotlines */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Municipality of Lupi · News & Updates</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Municipal News Overview
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish municipal news, announcements, and
+                    updates to keep the people of Lupi informed about the latest
+                    developments and community activities.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Stories That Keep{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Our Community Connected
-              </span>
-            </h2>
+          
 
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Stay updated with the latest news, announcements, events, and
-              developments in Lupi. Discover the stories, initiatives, and
-              milestones that bring our community together and keep every
-              Lupinian informed.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
 
           {/* ================= 2. TRANSPARENCY LEGISLATIVE DATA TABLE ================= */}
@@ -330,7 +343,7 @@ export default function AdminNews() {
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search ordinance or resolution..."
+                    placeholder="Search news..."
                     value={searchTerm}
                     onChange={(e) => {
                       setSearchTerm(e.target.value);
@@ -351,11 +364,10 @@ export default function AdminNews() {
                     className="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 appearance-none cursor-pointer transition-all"
                   >
                     <option value="All">All Data</option>
-                    <option value="Events">Events</option>
-                    <option value="Projects">Projects</option>
-                    <option value="Updates">Updates</option>
-                    <option value="Culture">Culture</option>
                     <option value="Announcements">Announcements</option>
+                    <option value="Community">Community</option>
+                    <option value="Development">Development</option>
+                    <option value="Culture">Culture</option>
                   </select>
                 </div>
 
@@ -376,7 +388,7 @@ export default function AdminNews() {
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-4 px-5">Cover Image</th>
-                    <th className="py-4 px-5">Reels Details</th>
+                    <th className="py-4 px-5">News Details</th>
                     <th className="py-4 px-5">Author</th>
                     <th className="py-4 px-5">Content</th>
                     <th className="py-4 px-5">Date</th>
@@ -475,8 +487,9 @@ export default function AdminNews() {
                 <span>
                   Showing page{" "}
                   <strong className="text-slate-800">{currentPage}</strong> of{" "}
-                  <strong className="text-slate-800">{totalPages}</strong>
-                  {" "} · {" "} <strong className="text-slate-800">{totalNews}</strong> news article in total
+                  <strong className="text-slate-800">{totalPages}</strong> ·{" "}
+                  <strong className="text-slate-800">{totalNews}</strong> news
+                  article in total
                 </span>
 
                 <div className="flex items-center gap-2">
