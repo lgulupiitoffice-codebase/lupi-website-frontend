@@ -59,7 +59,6 @@ export default function Announcement() {
   const [openAddModal, setOpenAddModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
-
   const [deleteEventId, setDeleteEventId] = useState("");
   const [deleteEventTitle, setDeleteEventTitle] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -76,7 +75,6 @@ export default function Announcement() {
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const fetchEvents = async () => {
     try {
-
       const response = await fetchFreshEvents();
 
       setEvents((currentEvents) => {
@@ -91,7 +89,6 @@ export default function Announcement() {
       });
     } catch (error) {
       console.error("Failed to load announcements:", error);
-
     } finally {
       setLoading(false);
     }
@@ -102,7 +99,6 @@ export default function Announcement() {
 
     const loadEvents = async () => {
       try {
-
         const cachedEvents = getCachedEvents();
 
         if (cachedEvents && isMounted) {
@@ -132,7 +128,6 @@ export default function Announcement() {
 
           return response.data;
         });
-
       } catch (error) {
         console.error("Failed to load announcements:", error);
 
@@ -158,7 +153,6 @@ export default function Announcement() {
 
     const fetchSelectedEvent = async () => {
       try {
-
         const response = await getEventById(selectedEventID);
 
         setSelectedEvent(response.data);
@@ -319,7 +313,7 @@ export default function Announcement() {
             <span>Public Updates & Events</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-            Latest Announcements &{" "}
+            Latest Events &{" "}
             <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
               Municipal Calendar
             </span>
@@ -351,7 +345,7 @@ export default function Announcement() {
                   type="text"
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  placeholder="Search announcements..."
+                  placeholder="Search events..."
                   className="w-full pl-10 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-xs"
                 />
                 {searchQuery && (
@@ -372,226 +366,109 @@ export default function Announcement() {
                 onClick={handleOpenModal}
                 className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all px-4 py-2.5 rounded-xl cursor-pointer shadow-xs shrink-0"
               >
-                <span>Add New</span>
+                <span>Add Event</span>
                 <IoAdd className="w-4 h-4 transition-transform group-hover:rotate-90 duration-200" />
               </button>
             </div>
           </motion.div>
 
           {/* TABLE CONTAINER */}
-          <div className=" bg-slate-50 rounded-3xl border border-slate-200/80 shadow-xs ">
-            <div className="">
-              <table className=" text-left border-collapse ">
-                <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <th className="py-4 px-6">Announcement / Event</th>
-                    <th className="py-4 px-4">Date</th>
-                    <th className="py-4">Pinned Note</th>
-                    <th className="py-4 px-6 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {loading ? (
-                    /* Loading Skeleton State */
-                    Array.from({ length: 4 }).map((_, index) => (
-                      <tr key={index} className="animate-pulse">
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3.5">
-                            <div className="w-12 h-12 rounded-xl bg-slate-200 shrink-0" />
-                            <div className="space-y-2 flex-1">
-                              <div className="h-4 bg-slate-200 rounded w-3/4" />
-                              <div className="h-3 bg-slate-100 rounded w-1/2" />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="h-4 bg-slate-200 rounded w-24" />
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="h-4 bg-slate-200 rounded w-20" />
-                        </td>
-                        <td className="py-4 px-6 text-right">
-                          <div className="h-8 w-16 bg-slate-200 rounded-lg ml-auto" />
-                        </td>
-                      </tr>
-                    ))
-                  ) : paginatedEvents.length > 0 ? (
-                    paginatedEvents.map((item) => (
-                      <tr
-                        key={item._id}
-                        className="group hover:bg-emerald-50/40 transition-colors duration-150 cursor-pointer"
+          {/* Table */}
+          <div className="w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-50/50">
+            <table className="w-full text-left border-collapse min-w-220">
+              <thead>
+                <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="py-4 px-5">Cover Image</th>
+                  <th className="py-4 px-5">Event Details</th>
+                  <th className="py-4 px-5">Location</th>
+                  <th className="py-4 px-5">Date</th>
+                  <th className="py-4 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
+                <AnimatePresence mode="wait">
+                  {filteredEvents.length > 0 ? (
+                    filteredEvents.map((event) => (
+                      <motion.tr
+                        key={event._id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="hover:bg-slate-50 transition-colors group"
                       >
-                        {/* Event Thumbnail & Title/Desc */}
-                        <td className="py-4 px-6 max-w-[320px]">
-                          <div className="flex items-center gap-3.5">
-                            <div className="w-12 h-12 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs relative">
-                              {item.optimizedImageUrl || item.imageUrl ? (
-                                <img
-                                  src={
-                                    item.optimizedImageUrl ??
-                                    item.imageUrl ??
-                                    ""
-                                  }
-                                  alt={item.title}
-                                  onClick={() =>
-                                    setLightboxImage(item.optimizedImageUrl)
-                                  }
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                                  <CalendarIcon className="w-5 h-5" />
-                                </div>
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h4 className="font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
-                                {item.title}
-                              </h4>
-                              {item.desc ? (
-                                <p className="text-xs text-slate-500 truncate mt-0.5">
-                                  {item.desc}
-                                </p>
-                              ) : (
-                                <span className="text-xs text-slate-400 italic">
-                                  No description
-                                </span>
-                              )}
-                            </div>
+                        <td className="py-4 px-3 max-w-xs">
+                          <div className="">
+                            <img
+                              src={event.imageUrl || undefined}
+                              className=" w-20 rounded-2xl  cursor-pointer"
+                              alt={event.title}
+                              onClick={() => setLightboxImage(event.imageUrl)}
+                            />
+                          </div>
+                        </td>
+                        <td className="py-4 px-5 max-w-xs">
+                          <div className="flex flex-col gap-1">
+                            <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                              {event.date.map((e) => (
+                                <span>{formatEventDate(e) + " , "}</span>
+                              ))}
+                            </span>
+                            <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
+                              {event.title}
+                            </h4>
+                            <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                              {event.desc}
+                            </p>
                           </div>
                         </td>
 
-                        {/* Date */}
-                        <td className="py-4 px-4 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/60">
-                            <CalendarIcon className="w-3.5 h-3.5 text-slate-400" />
-                            {item.date.map((data, idx) => (
-                              <span
-                                key={idx}
-                              >{`${formatEventDate(data) + ","}`}</span>
-                            ))}
-                          </span>
+                        <td className="py-4 px-5 whitespace-wrap ">
+                          {event.location}
                         </td>
 
-                        {/* Pinned Note / Tag */}
-                        <td className="py-4 w-full">
-                          {item.pinnedNote ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-lg">
-                              {item.pinnedNote}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-slate-400 italic">
-                              None
-                            </span>
-                          )}
+                        <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
+                          {event.time}
                         </td>
 
                         {/* Action Buttons */}
-                        <td className="py-4 px-6 text-right whitespace-nowrap">
+                        <td className="py-4 px-5 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
-                              type="button"
-                              onClick={(e) => handleEditEvent(e, item._id)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors duration-150 cursor-pointer"
-                              title="Edit Announcement"
+                              onClick={(e) => handleEditEvent(e, event._id)}
+                              className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
+                              title="Edit Project"
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
                             <button
-                              type="button"
                               onClick={(e) =>
-                                handleDeleteEvent(e, item._id, item.title)
+                                handleDeleteEvent(e, event._id, event.title)
                               }
-                              className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150 cursor-pointer"
-                              title="Delete Announcement"
+                              className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
+                              title="Delete Project"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))
                   ) : (
-                    /* Empty State */
                     <tr>
                       <td
-                        colSpan={4}
-                        className="py-12 text-center text-slate-400 text-sm"
+                        colSpan={6}
+                        className="py-12 text-center text-slate-400"
                       >
-                        {searchQuery
-                          ? `No announcements found matching "${searchQuery}"`
-                          : "No announcements available at the moment."}
+                        <p className="text-sm font-semibold">
+                          No municipal projects match your search.
+                        </p>
                       </td>
                     </tr>
                   )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination Controls */}
-            <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-              <div>
-                Showing{" "}
-                <strong className="text-slate-900 font-semibold">
-                  {filteredEvents.length > 0
-                    ? (currentPage - 1) * itemsPerPage + 1
-                    : 0}
-                </strong>{" "}
-                to{" "}
-                <strong className="text-slate-900 font-semibold">
-                  {Math.min(currentPage * itemsPerPage, filteredEvents.length)}
-                </strong>{" "}
-                of{" "}
-                <strong className="text-slate-900 font-semibold">
-                  {filteredEvents.length}
-                </strong>{" "}
-                entries
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(prev - 1, 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-1 px-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (page) => (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`min-w-7 h-7 rounded-md font-semibold text-xs transition-all cursor-pointer ${
-                          currentPage === page
-                            ? "bg-emerald-600 text-white shadow-2xs"
-                            : "text-slate-600 hover:bg-slate-200/60"
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ),
-                  )}
-                </div>
-
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                  }
-                  disabled={
-                    currentPage === totalPages || filteredEvents.length === 0
-                  }
-                  className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-white disabled:cursor-not-allowed transition-all shadow-2xs cursor-pointer"
-                  aria-label="Next page"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+                </AnimatePresence>
+              </tbody>
+            </table>
           </div>
         </div>
       </motion.div>

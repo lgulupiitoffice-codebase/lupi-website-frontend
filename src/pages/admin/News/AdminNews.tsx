@@ -178,7 +178,7 @@ export default function AdminNews() {
   const itemsPerPage = 5;
 
   // Filter & Search Logic
-  const filteredReels = useMemo(() => {
+  const filteredNews = useMemo(() => {
     return news.filter((item) => {
       const matchesSearch =
         item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -192,11 +192,12 @@ export default function AdminNews() {
   }, [searchTerm, typeFilter, news]);
 
   // Pagination
-  const totalPages = Math.ceil(filteredReels.length / itemsPerPage) || 1;
+  const totalPages = Math.ceil(filteredNews.length / itemsPerPage) || 1;
   const paginatedReels = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
-    return filteredReels.slice(start, start + itemsPerPage);
-  }, [filteredReels, currentPage]);
+    return filteredNews.slice(start, start + itemsPerPage);
+  }, [filteredNews, currentPage]);
+  const totalNews = filteredNews.length;
 
   // Action handlers
   const handleOpenModal = () => {
@@ -475,6 +476,7 @@ export default function AdminNews() {
                   Showing page{" "}
                   <strong className="text-slate-800">{currentPage}</strong> of{" "}
                   <strong className="text-slate-800">{totalPages}</strong>
+                  {" "} · {" "} <strong className="text-slate-800">{totalNews}</strong> news article in total
                 </span>
 
                 <div className="flex items-center gap-2">
