@@ -1,3 +1,9 @@
+import {
+  fetchFreshDepartment,
+  getCachedDepartment,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
 import { createEvent } from "@/axios/events/event-api";
 import { createService } from "@/axios/services/service-api";
 import { AnimatePresence, motion } from "framer-motion";
@@ -30,8 +36,10 @@ export default function AddModal({
   closeModal,
   onServiceCreated,
 }: AddModalProps) {
+  const [department, setDepartment] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
   const [serviceName, setServiceName] = useState("");
-  const [office, setOffice] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [classification, setClassification] = useState("");
   const [transaction, setTransaction] = useState("");
   const [target, setTarget] = useState("");
@@ -57,6 +65,92 @@ export default function AddModal({
   >([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Fetch of Reel Data with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDepartment = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedDepartment = getCachedDepartment();
+
+        if (cachedDepartment && isMounted) {
+          // Show cached events immediately
+          setDepartment(cachedDepartment);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedDepartment || isDepartmentCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshDepartment();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setDepartment((currentDepartment) => {
+          const currentData = JSON.stringify(currentDepartment);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentDepartment;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load departments data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedDepartment && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDepartment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
   const addDownloadableForm = () => {
     setDownloadableForms((prev) => [
       ...prev,
@@ -111,7 +205,7 @@ export default function AddModal({
       const formData = new FormData();
 
       formData.append("serviceName", serviceName);
-      formData.append("office", office);
+      formData.append("departmentId", departmentId);
       formData.append("classification", classification);
       formData.append("transaction", transaction);
       formData.append("target", target);
@@ -212,15 +306,21 @@ export default function AddModal({
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-emerald-600" />
-                  Office/Division
+                  Department
                 </label>
-                <input
-                  onChange={(e) => setOffice(e.target.value)}
-                  type="text"
-                  required
-                  placeholder="Enter Office"
+                <select
+                  name=""
+                  onChange={(e) => setDepartmentId(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
+                  id=""
+                >
+                  <option value="">Select Department</option>
+                  {department.map((dep) => (
+                    <option key={dep._id} value={dep._id}>
+                      {dep.department}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="flex gap-2 w-full">
@@ -362,7 +462,7 @@ export default function AddModal({
                       <div className="flex items-center justify-between gap-2">
                         <input
                           type="text"
-                          placeholder="Enter Requirements"
+                          placeholder="Enter Step"
                           onChange={(e) => {
                             setClientSteps((prev) =>
                               prev.map((link, i) =>
@@ -519,7 +619,13 @@ export default function AddModal({
                   type="submit"
                   className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Creating Event" : " Create Event"}
+                  <span>
+                    {" "}
+                    {isSubmitting ? " Adding Service..." : " Add Service"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>

@@ -21,7 +21,7 @@ import {
   type Event,
   deleteEvent,
 } from "@/axios/events/event-api";
-import { IoAdd } from "react-icons/io5";
+import { IoAdd, IoNotificationsSharp } from "react-icons/io5";
 import EditModal from "./components/EditModal";
 import LightBoxImage from "./components/LightBoxImage";
 import AddModal from "./components/AddModal";
@@ -270,7 +270,7 @@ export default function Announcement() {
   return (
     <section
       id="announcements"
-      className="relative w-full min-h-screen py-20 sm:py-24 px-4 sm:px-8 bg-slate-50 overflow-hidden flex flex-col justify-center items-center"
+      className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 overflow-hidden flex flex-col justify-center items-center"
     >
       <style>{`
         @keyframes cell-in {
@@ -303,25 +303,34 @@ export default function Announcement() {
         viewport={{ amount: 0.15 }}
         className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-8"
       >
-        {/* Section Header */}
+        {/* Hero Banner  */}
         <motion.div
           variants={animate.itemVariants}
-          className="text-center max-w-2xl mx-auto"
+          className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
         >
-          <div className="inline-flex mt-5 items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-semibold tracking-wide mb-3">
-            <Bell className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-            <span>Public Updates & Events</span>
-          </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-            Latest Events &{" "}
-            <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-              Municipal Calendar
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                <IoNotificationsSharp className="text-2xl animate-pulse" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                  Municipal Events Overview
+                </h2>
+                <p className="text-xs text-emerald-100/80">
+                  Manage and publish municipal events
+                  to keep the people of Lupi informed about the latest
+                  events and community activities.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              System Live
             </span>
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-slate-600">
-            Stay informed with upcoming LGU events, advisories, and community
-            programs.
-          </p>
+          </div>
+
+          {/* Decorative Overlay Pattern */}
         </motion.div>
 
         {/* ================= EVENTS SECTION ================= */}

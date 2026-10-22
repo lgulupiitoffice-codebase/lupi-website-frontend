@@ -5,7 +5,6 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,
@@ -27,10 +26,7 @@ import {
   isNewsCacheStale,
   type News,
 } from "@/axios/news/news-api";
-import { LuPlus } from "react-icons/lu";
 import {
-  IoCallOutline,
-  IoCheckmarkOutline,
   IoNotificationsSharp,
 } from "react-icons/io5";
 
@@ -288,7 +284,7 @@ export default function AdminNews() {
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
           
-          {/* Hero Banner with Emergency Hotlines */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
             className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"

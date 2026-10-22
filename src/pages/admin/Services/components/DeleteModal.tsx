@@ -1,14 +1,14 @@
 import { motion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 type DeleteModalProps = {
-  setDeleteLegislative: () => void;
+  setDeleteService: () => void;
   handleConfirmDelete: () => void;
-  legislative: string;
+  service: string;
   isDeleting: boolean;
 };
 export default function DeleteModal({
-  setDeleteLegislative,
-  legislative,
+  setDeleteService,
+  service,
   handleConfirmDelete,
   isDeleting,
 }: DeleteModalProps) {
@@ -18,7 +18,7 @@ export default function DeleteModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={setDeleteLegislative}
+        onClick={setDeleteService}
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
       />
 
@@ -35,13 +35,13 @@ export default function DeleteModal({
         <h3 className="text-lg font-extrabold text-slate-900">Delete Legislative?</h3>
         <p className="text-xs text-slate-500 mt-2 leading-relaxed">
           Are you sure you want to delete{" "}
-          <strong className="text-slate-800">"{legislative}"</strong>? This action
+          <strong className="text-slate-800">"{service}"</strong>? This action
           cannot be undone.
         </p>
 
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
-            onClick={setDeleteLegislative}
+            onClick={setDeleteService}
             className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
           >
             Cancel

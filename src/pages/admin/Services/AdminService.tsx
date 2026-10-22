@@ -18,42 +18,51 @@ import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
+
 import {
-  deleteLegislative,
-  fetchFreshLegislative,
-  getCachedLegislatives,
-  getLegislativeById,
-  isLegislativeCacheStale,
-  type Legislative,
-} from "@/axios/legislative/legislative-api";
+  deleteService,
+  fetchFreshService,
+  getCachedService,
+  isServiceCacheStale,
+  type Services,
+} from "@/axios/services/service-api";
+import {
+  fetchFreshDepartment,
+  getCachedDepartment,
+  getDepartmentById,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
+import { deleteJob } from "@/axios/jobs/job-api";
 
 export default function AdminService() {
   const animate = useInOutAnimation();
 
   // State of data
-  const [legislativeData, setLegislativeData] = useState<Legislative[]>([]);
+  const [service, setService] = useState<Services[]>([]);
   const [loading, setLoading] = useState(true);
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
-  const [selectedLegislativeId, setSelectedLegislativeId] = useState("");
-  const [selectedLegislative, setSelectedLegislative] = useState<Legislative>();
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedService, setSelectedService] = useState<Services>();
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const [deleteLegislativeId, setDeleteLegislativeId] = useState("");
-  const [deleteLegislativeTitle, setDeleteLegislativeTitle] = useState("");
+  const [deleteServiceId, setDeleteServiceId] = useState("");
+  const [deleteServiceTitle, setDeleteServiceTitle] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const [department, setDepartment] = useState<Department[]>([]);
 
-  const fetchLegislativeData = async () => {
+  const fetchService = async () => {
     try {
-      const response = await fetchFreshLegislative();
+      const response = await fetchFreshService();
 
-      setLegislativeData((currentLegislative) => {
-        const currentData = JSON.stringify(currentLegislative);
+      setService((currentService) => {
+        const currentData = JSON.stringify(currentService);
         const freshData = JSON.stringify(response.data);
 
         if (currentData === freshData) {
-          return currentLegislative;
+          return currentService;
         }
 
         return response.data;
@@ -68,7 +77,7 @@ export default function AdminService() {
   useEffect(() => {
     let isMounted = true;
 
-    const loadLegislativeData = async () => {
+    const loadService = async () => {
       try {
         /*
          * =====================================================
@@ -76,11 +85,11 @@ export default function AdminService() {
          * =====================================================
          */
 
-        const cachedLegislative = getCachedLegislatives();
+        const cachedService = getCachedService();
 
-        if (cachedLegislative && isMounted) {
+        if (cachedService && isMounted) {
           // Show cached events immediately
-          setLegislativeData(cachedLegislative);
+          setService(cachedService);
 
           // No loading spinner when cache exists
           setLoading(false);
@@ -95,8 +104,7 @@ export default function AdminService() {
          * =====================================================
          */
 
-        const shouldRevalidate =
-          !cachedLegislative || isLegislativeCacheStale();
+        const shouldRevalidate = !cachedService || isServiceCacheStale();
 
         if (!shouldRevalidate) {
           setLoading(false);
@@ -109,7 +117,7 @@ export default function AdminService() {
          * =====================================================
          */
 
-        const response = await fetchFreshLegislative();
+        const response = await fetchFreshService();
 
         if (!isMounted) return;
 
@@ -118,24 +126,24 @@ export default function AdminService() {
          *
          * This avoids unnecessary React re-renders.
          */
-        setLegislativeData((currentLegislative) => {
-          const currentData = JSON.stringify(currentLegislative);
+        setService((currentService) => {
+          const currentData = JSON.stringify(currentService);
           const freshData = JSON.stringify(response.data);
 
           if (currentData === freshData) {
-            return currentLegislative;
+            return currentService;
           }
 
           return response.data;
         });
       } catch (error) {
-        console.error("Failed to load legislative data:", error);
+        console.error("Failed to load service data:", error);
 
         /*
          * If cache exists, keep showing it.
          * Only show an error when there is no cached data.
          */
-        if (!getCachedLegislatives && isMounted) {
+        if (!getCachedService && isMounted) {
           toast.error("Failed to load legislative.");
         }
       } finally {
@@ -145,29 +153,99 @@ export default function AdminService() {
       }
     };
 
-    loadLegislativeData();
+    loadService();
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Fetched selected legislative
+  // Fetch of Deprtmentwith Cache
   useEffect(() => {
-    if (!selectedLegislativeId) return;
+    let isMounted = true;
 
-    const fetchSelectedLegislative = async () => {
+    const loadDepartment = async () => {
       try {
-        const response = await getLegislativeById(selectedLegislativeId);
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
 
-        setSelectedLegislative(response.data);
+        const cachedDepartment = getCachedDepartment();
+
+        if (cachedDepartment && isMounted) {
+          // Show cached events immediately
+          setDepartment(cachedDepartment);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedDepartment || isDepartmentCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshDepartment();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setDepartment((currentDepartment) => {
+          const currentData = JSON.stringify(currentDepartment);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentDepartment;
+          }
+
+          return response.data;
+        });
       } catch (error) {
-        console.error("Failed to fetch selected legislative:", error);
+        console.error("Failed to load departments data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedDepartment && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchSelectedLegislative();
-  }, [selectedLegislativeId]);
+    loadDepartment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
@@ -176,27 +254,26 @@ export default function AdminService() {
   const itemsPerPage = 5;
 
   // Filter & Search Logic
-  const filteredLegislatives = useMemo(() => {
-    return legislativeData.filter((item) => {
+  const filteredService = useMemo(() => {
+    return service.filter((item) => {
       const matchesSearch =
-        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        new Date(item.dateEnacted).getFullYear().toString().includes(searchTerm.toLowerCase());
-
-      const matchesType = typeFilter === "All" || item.type === typeFilter;
+        item.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.target.toLowerCase().includes(searchTerm.toLowerCase());
+        
+      const matchesType = typeFilter === "All" || item.departmentId.department === typeFilter;
 
       return matchesSearch && matchesType;
+
     });
-  }, [searchTerm, typeFilter, legislativeData]);
+  }, [searchTerm, typeFilter, service]);
 
   // Pagination
-  const totalPages = Math.ceil(filteredLegislatives.length / itemsPerPage) || 1;
-  const paginatedLegislatives = useMemo(() => {
+  const totalPages = Math.ceil(filteredService.length / itemsPerPage) || 1;
+  const paginatedService = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
-    return filteredLegislatives.slice(start, start + itemsPerPage);
-  }, [filteredLegislatives, currentPage]);
+    return filteredService.slice(start, start + itemsPerPage);
+  }, [filteredService, currentPage]);
 
-  
   // Action handlers
   const handleOpenModal = () => {
     setOpenAddModal(!openAddModal);
@@ -204,50 +281,50 @@ export default function AdminService() {
 
   const handleCloseEventModal = () => {
     setOpenAddModal(false);
-    setSelectedLegislative(undefined);
-    setSelectedLegislativeId("");
+    setSelectedService(undefined);
+    setSelectedServiceId("");
   };
 
-  const handleEditProject = (e: React.MouseEvent, id: string) => {
+  const handleEditService = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setSelectedLegislativeId(id);
+    setSelectedServiceId(id);
   };
-  const handleDeleteEvent = (
+
+  const handleDeleteService = (
     e: React.MouseEvent,
     id: string,
     title: string,
   ) => {
     e.stopPropagation();
 
-    setDeleteLegislativeId(id);
-    setDeleteLegislativeTitle(title);
+    setDeleteServiceId(id);
+    setDeleteServiceTitle(title);
     setOpenDeleteModal(true);
   };
+
   const handleConfirmDelete = async () => {
-    if (!deleteLegislativeId) return;
+    if (!deleteServiceId) return;
 
     try {
       setIsDeleting(true);
 
-      const response = await deleteLegislative(deleteLegislativeId);
+      const response = await deleteService(deleteServiceId);
 
       if (!response.success) {
-        throw new Error(
-          response.message || "Failed to delete legislative item.",
-        );
+        throw new Error(response.message || "Failed to delete service.");
       }
 
       // Remove immediately from UI
-      setLegislativeData((prev) =>
-        prev.filter((legislative) => legislative._id !== deleteLegislativeId),
+      setService((prev) =>
+        prev.filter((service) => service._id !== deleteServiceId),
       );
 
       setOpenDeleteModal(false);
-      setDeleteLegislativeId("");
-      setDeleteLegislativeTitle("");
+      setDeleteServiceId("");
+      setDeleteServiceTitle("");
 
       // Revalidate cache/backend data
-      await fetchLegislativeData();
+      await fetchService();
 
       toast.success(
         response.message || "Legislative item deleted successfully.",
@@ -263,14 +340,6 @@ export default function AdminService() {
     } finally {
       setIsDeleting(false);
     }
-  };
-  // Format Date
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
   };
 
   return (
@@ -327,7 +396,7 @@ export default function AdminService() {
                   <span>Open Data Portal</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Municipal Legislative Data
+                  Municipal Citizen's Charter
                 </h3>
               </div>
 
@@ -337,7 +406,7 @@ export default function AdminService() {
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search ordinance or resolution..."
+                    placeholder="Search services..."
                     value={searchTerm}
                     onChange={(e) => {
                       setSearchTerm(e.target.value);
@@ -357,9 +426,10 @@ export default function AdminService() {
                     }}
                     className="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 appearance-none cursor-pointer transition-all"
                   >
-                    <option value="All">All Data</option>
-                    <option value="ordinance">Ordinance</option>
-                    <option value="resolution">Resolution</option>
+                    <option value="All">All</option>
+                    {department.map((dep) => (
+                      <option value={dep.department}>{dep.department}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -369,7 +439,7 @@ export default function AdminService() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Add Ordinance / Resolution</span>
+                  <span>Add Service</span>
                 </button>
               </div>
             </div>
@@ -379,20 +449,17 @@ export default function AdminService() {
               <table className="w-full text-left border-collapse min-w-220">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-4 px-5">Legislative Details</th>
-                    <th className="py-4 px-5">Author</th>
-                    <th className="py-4 px-5">Date Enacted</th>
-                    <th className="py-4 px-5">Type</th>
-                    <th className="py-4 px-5">Document</th>
+                    <th className="py-4 px-5">Service Details</th>
+                    <th className="py-4 px-5">Department</th>
+                    <th className="py-4 px-5">Forms</th>
                     <th className="py-4 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
                   <AnimatePresence mode="wait">
-                    {paginatedLegislatives.length > 0 ? (
-                      paginatedLegislatives.map((legislative) => (
+                    {paginatedService.length > 0 ? (
+                      paginatedService.map((service) => (
                         <motion.tr
-                          key={legislative._id}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
@@ -402,63 +469,37 @@ export default function AdminService() {
                           <td className="py-4 px-5 max-w-xs">
                             <div className="flex flex-col gap-1">
                               <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
-                                {legislative.no}
+                                {service.classification}
                               </span>
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
-                                {legislative.title}
+                                {service.serviceName}
                               </h4>
                               <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                                {legislative.category}
+                                {service.transaction}
                               </p>
                             </div>
                           </td>
 
                           <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
-                            {legislative.author}
+                            {service.departmentId.department}
                           </td>
 
-                          <td className="py-4 px-5 font-extrabold text-slate-900 whitespace-nowrap">
-                            {formatDate(legislative.dateEnacted)}
-                          </td>
-
-                          <td className="py-4 px-5 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border shadow-2xs ${
-                                legislative.type === "ordinance"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-sky-50 text-sky-700 border-sky-200"
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  legislative.type === "ordinance"
-                                    ? "bg-emerald-500"
-                                    : "bg-sky-500 animate-pulse"
-                                }`}
-                              />
-                              {legislative.type.toLocaleUpperCase()}
-                            </span>
-                          </td>
-
-                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
-                            <a
-                              href={legislative.documentUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-emerald-600 text-xs font-bold shadow-md transition-all cursor-pointer"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>View PDF</span>
-                            </a>
+                          <td className="py-4 px-5 poppins-regular text-xs text-slate-900 whitespace-nowrap flex flex-col gap-1">
+                            {service.downloadableForms.map((f) => (
+                              <a
+                                className="bg-sky-300  py-2 px-2 text-center rounded-2xl"
+                                href={f.documentUrl || undefined}
+                                target="_blank"
+                              >
+                                {f.title}
+                              </a>
+                            ))}
                           </td>
 
                           {/* Action Buttons */}
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={(e) =>
-                                  handleEditProject(e, legislative._id)
-                                }
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit Project"
                               >
@@ -466,10 +507,10 @@ export default function AdminService() {
                               </button>
                               <button
                                 onClick={(e) =>
-                                  handleDeleteEvent(
+                                  handleDeleteService(
                                     e,
-                                    legislative._id,
-                                    legislative.title,
+                                    service._id,
+                                    service.serviceName,
                                   )
                                 }
                                 className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
@@ -539,19 +580,8 @@ export default function AdminService() {
       <div>
         {openAddModal && (
           <AddModal
-            onServiceCreated={fetchLegislativeData}
+            onServiceCreated={fetchService}
             closeModal={handleOpenModal}
-          />
-        )}
-      </div>
-
-      {/* EDIT MODAL FOR EVENT DETAILS */}
-      <div>
-        {selectedLegislative && (
-          <EditModal
-            legislative={selectedLegislative}
-            onLegislativeUpdated={fetchLegislativeData}
-            closeModal={handleCloseEventModal}
           />
         )}
       </div>
@@ -560,13 +590,13 @@ export default function AdminService() {
         {openDeleteModal && (
           <DeleteModal
             isDeleting={isDeleting}
-            legislative={deleteLegislativeTitle}
-            setDeleteLegislative={() => {
+            service={deleteServiceTitle}
+            setDeleteService={() => {
               if (isDeleting) return;
 
               setOpenDeleteModal(false);
-              setDeleteLegislativeId("");
-              setDeleteLegislativeTitle("");
+              setDeleteServiceId("");
+              setDeleteServiceTitle("");
             }}
             handleConfirmDelete={handleConfirmDelete}
           />

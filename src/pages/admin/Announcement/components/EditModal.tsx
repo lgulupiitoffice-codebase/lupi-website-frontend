@@ -470,50 +470,88 @@ export default function AddModal({
                   ))}
                 </div>
               </div>
-              {/* Media Upload Area */}
-              <div className="space-y-2">
+              {/* Cover Image Upload Area */}
+              <div className="space-y-3">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
                   Cover Image
                 </label>
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all bg-slate-50/50 hover:bg-emerald-50/30">
                   <input
                     type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected image:", file);
                       if (!file) return;
+
+                      if (!file.type.startsWith("image/")) {
+                        toast.error("Please select a valid image.");
+                        e.target.value = "";
+                        return;
+                      }
+
                       setImage(file);
                       setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
-                  <div className="w-full flex justify-center mb-2">
-                    {imagePreview && (
-                      <img
-                        src={imagePreview}
-                        className=" h-20 rounded-md"
-                        alt=""
-                      />
-                    )}
-                  </div>
 
-                  <div className="flex flex-col items-center justify-center space-y-2">
+                  <div className="flex flex-col items-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
                       <UploadCloud className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-slate-600">
+
+                    <p className="text-xs text-slate-600">
                       <span className="font-semibold text-emerald-700">
                         Click to upload
                       </span>{" "}
                       or drag and drop
-                    </div>
+                    </p>
+
                     <p className="text-[10px] text-slate-400">
-                      SVG, PNG, JPG or GIF (max. 800x400px)
+                      PNG, JPG, WEBP, GIF or SVG
                     </p>
                   </div>
                 </div>
+
+                {/* Image Preview */}
+                {imagePreview && image && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800">
+                          Image Preview
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {image.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400">
+                          {(image.size / (1024 * 1024)).toFixed(2)} MB
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImage(null);
+                          setImagePreview(null);
+                        }}
+                        className="shrink-0 p-2 rounded-full hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors"
+                        aria-label="Remove selected image"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <img
+                      src={imagePreview}
+                      alt="Selected event cover"
+                      className="w-full max-h-72 rounded-xl object-contain bg-slate-100"
+                    />
+                  </div>
+                )}
               </div>
               <div className="">
                 <button
@@ -521,7 +559,7 @@ export default function AddModal({
                   type="submit"
                   className="py-3 w-full flex items-center justify-center gap-2 bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                   <span>
+                  <span>
                     {" "}
                     {isSubmitting ? " Updating Event..." : " Update Event"}
                   </span>

@@ -1,6 +1,7 @@
 import axiosInstance from "../axios-instance";
 
 export interface Department {
+  _id: string;
   department: string;
 }
 export interface DepartmentResponse {
@@ -156,6 +157,16 @@ export const getEmployeeByDepartment = async (
   const response = await axiosInstance.get<DepartmentResponse>("/employees/", {
     params: { departmentId },
   });
+
+  return response.data;
+};
+
+export const getDepartmentById = async (
+  id: string,
+): Promise<DepartmentResponse> => {
+  const response = await axiosInstance.get<DepartmentResponse>(
+    `/service/${id}`,
+  );
 
   return response.data;
 };

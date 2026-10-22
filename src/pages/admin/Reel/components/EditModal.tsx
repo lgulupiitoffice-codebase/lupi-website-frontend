@@ -1,4 +1,3 @@
-
 import { updateReel, type Reel } from "@/axios/reel/reel-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -9,7 +8,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
 type EditModalProps = {
@@ -38,9 +37,23 @@ export default function EditModal({
     reel.date ? new Date(reel.date).toISOString().split("T")[0] : "",
   );
   const [video, setVideo] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!video) {
+      setVideoPreview(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(video);
+    setVideoPreview(previewUrl);
+
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [video]);
   // Submit
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -157,9 +170,7 @@ export default function EditModal({
                 />
               </div>
             </div>
-            <div className="flex gap-2 w-full">
-             
-            </div>
+            <div className="flex gap-2 w-full"></div>
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
@@ -206,48 +217,105 @@ export default function EditModal({
                 />
               </div>
               {/* Media Upload Area */}
-              <div className="space-y-2">
+
+              {/* Media Upload Area */}
+              <div className="space-y-3">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
-                  Upload Short Video Reels
+                  Upload Video Reels
                 </label>
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-5 text-center transition-all bg-slate-50/50 hover:bg-emerald-50/30">
                   <input
                     type="file"
+                    accept="video/*"
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected video:", file);
                       if (!file) return;
+
+                      if (!file.type.startsWith("video/")) {
+                        toast.error("Please select a valid video file.");
+                        e.target.value = "";
+                        return;
+                      }
+
                       setVideo(file);
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
 
-                  <div className="flex flex-col items-center justify-center space-y-2">
+                  <div className="flex flex-col items-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
                       <UploadCloud className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-slate-600">
+
+                    <p className="text-xs text-slate-600">
                       <span className="font-semibold text-emerald-700">
                         Click to upload
                       </span>{" "}
                       or drag and drop
-                    </div>
+                    </p>
+
                     <p className="text-[10px] text-slate-400">
-                      PDF only (max. 800x400px)
+                      Video files only (MP4, WebM, MOV, etc.)
                     </p>
                   </div>
                 </div>
+
+                {/* Video Preview */}
+                {videoPreview && video && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800">
+                          Video Preview
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {video.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400">
+                          {(video.size / (1024 * 1024)).toFixed(2)} MB
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setVideo(null)}
+                        className="shrink-0 p-2 rounded-full hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors"
+                        aria-label="Remove selected video"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <video
+                      key={videoPreview}
+                      src={videoPreview}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full max-h-80 rounded-xl bg-black object-contain"
+                    >
+                      Your browser does not support video playback.
+                    </video>
+                  </div>
+                )}
               </div>
 
               <div className="">
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full flex justify-center items-center gap-2 bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Updating Reels" : " Update Reels"}
+                  <span>
+                    {" "}
+                    {isSubmitting ? " Updating Reels..." : " Update Reels"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>
