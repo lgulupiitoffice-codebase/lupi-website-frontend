@@ -4,7 +4,6 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   Building2,
   FileSpreadsheet,
   Plus,
@@ -15,7 +14,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-import { deleteProject } from "@/axios/project/project-api";
 import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";

@@ -5,7 +5,6 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,

@@ -5,7 +5,6 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,
@@ -68,7 +67,7 @@ export default function AdminService() {
       setLoading(false);
     }
   };
-  // Fetch of Legislative Data with Cache
+  // Fetch Service with Cache
   useEffect(() => {
     let isMounted = true;
 

@@ -10,7 +10,6 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   Building2,
   FileSpreadsheet,
   Plus,
