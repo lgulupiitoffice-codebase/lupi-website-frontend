@@ -473,7 +473,7 @@ export default function AdminReel() {
                           className="py-12 text-center text-slate-400"
                         >
                           <p className="text-sm font-semibold">
-                            No municipal projects match your search.
+                            No reels match your search.
                           </p>
                         </td>
                       </tr>

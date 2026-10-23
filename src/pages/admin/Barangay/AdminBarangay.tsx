@@ -29,6 +29,7 @@ import {
   type Barangay,
 } from "@/axios/barangay/barangay-api";
 import LightBoxImage from "./components/LightBoxImage";
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export interface ProjectItem {
   id: number;
@@ -47,7 +48,7 @@ export default function AdminBarangay() {
   // State of data
   const [barangay, setBarangay] = useState<Barangay[]>([]);
   const [loading, setLoading] = useState(true);
-   // Fullscreen Lightbox state
+  // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   // State of modal
@@ -315,28 +316,34 @@ export default function AdminBarangay() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Home / Government / Barangay Directory</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Barangay Directory
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish barangay information, local officials,
+                    population details, and community services to help Lupi
+                    residents stay informed about their respective barangays.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Barangay{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Directory
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              “Know Your Barangay. Connect With Your Community.” Explore the
-              barangays of Lupi and discover important information about our
-              communities, local officials, population, and public services.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
 
           {/* ================= 1. FINANCIAL SUMMARY & 3D ANALYTICS ================= */}
@@ -430,7 +437,7 @@ export default function AdminBarangay() {
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search project or contractor..."
+                    placeholder="Search barangay..."
                     value={searchTerm}
                     onChange={(e) => {
                       setSearchTerm(e.target.value);
@@ -483,9 +490,9 @@ export default function AdminBarangay() {
                                 src={barangay.imageUrl || undefined}
                                 className=" w-20 rounded-2xl  cursor-pointer"
                                 alt={barangay.barangayName}
-                                  onClick={() =>
-                                    setLightboxImage(barangay.imageUrl)
-                                  }
+                                onClick={() =>
+                                  setLightboxImage(barangay.imageUrl)
+                                }
                               />
                             </div>
                           </td>
@@ -555,7 +562,7 @@ export default function AdminBarangay() {
                           className="py-12 text-center text-slate-400"
                         >
                           <p className="text-sm font-semibold">
-                            No municipal projects match your search.
+                            No barangay match your search.
                           </p>
                         </td>
                       </tr>
@@ -640,14 +647,14 @@ export default function AdminBarangay() {
         )}
       </AnimatePresence>
       {/* LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW */}
-            <AnimatePresence>
-              {lightboxImage && (
-                <LightBoxImage
-                  setLightboxImage={() => setLightboxImage(null)}
-                  lightboxImage={lightboxImage}
-                />
-              )}
-            </AnimatePresence>
+      <AnimatePresence>
+        {lightboxImage && (
+          <LightBoxImage
+            setLightboxImage={() => setLightboxImage(null)}
+            lightboxImage={lightboxImage}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -26,6 +26,7 @@ import {
   isLegislativeCacheStale,
   type Legislative,
 } from "@/axios/legislative/legislative-api";
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export default function AdminSanggunian() {
   const animate = useInOutAnimation();
@@ -181,7 +182,10 @@ export default function AdminSanggunian() {
       const matchesSearch =
         item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        new Date(item.dateEnacted).getFullYear().toString().includes(searchTerm.toLowerCase());
+        new Date(item.dateEnacted)
+          .getFullYear()
+          .toString()
+          .includes(searchTerm.toLowerCase());
 
       const matchesType = typeFilter === "All" || item.type === typeFilter;
 
@@ -196,7 +200,6 @@ export default function AdminSanggunian() {
     return filteredLegislatives.slice(start, start + itemsPerPage);
   }, [filteredLegislatives, currentPage]);
 
-  
   // Action handlers
   const handleOpenModal = () => {
     setOpenAddModal(!openAddModal);
@@ -290,28 +293,34 @@ export default function AdminSanggunian() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Legislative Branch of Lupi</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Legislative Documents
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish municipal ordinances and resolutions to
+                    provide residents of Lupi with easy access to legislative
+                    records, local policies, and official government documents.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Sangguniang Bayan &{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Legislative Portal
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Crafting transparent, inclusive, and progressive legislation to
-              steer the Municipality of Lupi toward sustainable growth and
-              community empowerment.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
 
           {/* ================= 2. TRANSPARENCY LEGISLATIVE DATA TABLE ================= */}

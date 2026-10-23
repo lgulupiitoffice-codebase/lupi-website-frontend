@@ -37,7 +37,7 @@ export default function EditModal({
   const [population, setPopulation] = useState(barangay.population || 0);
   const [household, setHouseHold] = useState(barangay.household || 0);
   const [areaKm2, setAreaKm2] = useState(barangay.areaKm2 || 0);
-  
+
   const [phone, setPhone] = useState(barangay.phone || "");
   const [email, setEmail] = useState(barangay.email || "");
   const [captain, setCaptain] = useState(barangay.captain || "");
@@ -75,7 +75,7 @@ export default function EditModal({
       formData.append("population", population.toString());
       formData.append("household", household.toString());
       formData.append("areaKm2", areaKm2.toString());
-      formData.append("dataLastUpdated", new Date().toISOString() );
+      formData.append("dataLastUpdated", new Date().toISOString());
       formData.append("phone", phone);
       formData.append("email", email);
       formData.append("captain", captain);
@@ -333,7 +333,7 @@ export default function EditModal({
                   defaultValue={barangay.history}
                   onChange={(e) => setHistory(e.target.value)}
                   rows={3}
-                  placeholder="Describe your project..."
+                  placeholder="History of barangay..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
@@ -450,59 +450,105 @@ export default function EditModal({
                   ))}
                 </div>
               </div>
-              {/* Media Upload Area */}
-              <div className="space-y-2">
+              {/* Cover Image Upload Area */}
+              <div className="space-y-3">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
                   Cover Image
                 </label>
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all bg-slate-50/50 hover:bg-emerald-50/30">
                   <input
                     type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected image:", file);
                       if (!file) return;
+
+                      if (!file.type.startsWith("image/")) {
+                        toast.error("Please select a valid image.");
+                        e.target.value = "";
+                        return;
+                      }
+
                       setImage(file);
                       setImagePreview(URL.createObjectURL(file));
                     }}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   />
-                  <div className="w-full flex justify-center mb-2">
-                    {imagePreview && (
-                      <img
-                        src={imagePreview}
-                        className=" h-20 rounded-md"
-                        alt=""
-                      />
-                    )}
-                  </div>
 
-                  <div className="flex flex-col items-center justify-center space-y-2">
+                  <div className="flex flex-col items-center space-y-2">
                     <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
                       <UploadCloud className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-slate-600">
+
+                    <p className="text-xs text-slate-600">
                       <span className="font-semibold text-emerald-700">
                         Click to upload
                       </span>{" "}
                       or drag and drop
-                    </div>
+                    </p>
+
                     <p className="text-[10px] text-slate-400">
-                      SVG, PNG, JPG or GIF (max. 800x400px)
+                      PNG, JPG, WEBP, GIF or SVG
                     </p>
                   </div>
                 </div>
+
+                {/* Image Preview */}
+                {imagePreview && image && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800">
+                          Image Preview
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {image.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400">
+                          {(image.size / (1024 * 1024)).toFixed(2)} MB
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImage(null);
+                          setImagePreview(null);
+                        }}
+                        className="shrink-0 p-2 rounded-full hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors"
+                        aria-label="Remove selected image"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <img
+                      src={imagePreview}
+                      alt="Selected event cover"
+                      className="w-full max-h-72 rounded-xl object-contain bg-slate-100"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="">
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
+                  className="py-3 w-full flex justify-center items-center gap-2 bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting ? " Updating Barangay" : " Update Barangay"}
+                  <span>
+                    {" "}
+                    {isSubmitting
+                      ? " Updating Barangay..."
+                      : " Update Barangay"}
+                  </span>
+                  {isSubmitting && (
+                    <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
+                  )}
                 </button>
               </div>
             </div>

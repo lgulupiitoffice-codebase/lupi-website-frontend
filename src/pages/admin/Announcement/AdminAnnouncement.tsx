@@ -318,9 +318,8 @@ export default function Announcement() {
                   Municipal Events Overview
                 </h2>
                 <p className="text-xs text-emerald-100/80">
-                  Manage and publish municipal events
-                  to keep the people of Lupi informed about the latest
-                  events and community activities.
+                  Manage and publish municipal events to keep the people of Lupi
+                  informed about the latest events and community activities.
                 </p>
               </div>
             </div>
@@ -396,8 +395,8 @@ export default function Announcement() {
               </thead>
               <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
                 <AnimatePresence mode="wait">
-                  {filteredEvents.length > 0 ? (
-                    filteredEvents.map((event) => (
+                  {paginatedEvents.length > 0 ? (
+                    paginatedEvents.map((event) => (
                       <motion.tr
                         key={event._id}
                         initial={{ opacity: 0 }}
@@ -470,7 +469,7 @@ export default function Announcement() {
                         className="py-12 text-center text-slate-400"
                       >
                         <p className="text-sm font-semibold">
-                          No municipal projects match your search.
+                          No municipal events match your search.
                         </p>
                       </td>
                     </tr>
@@ -479,6 +478,39 @@ export default function Announcement() {
               </tbody>
             </table>
           </div>
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+              <span>
+                Showing page{" "}
+                <strong className="text-slate-800">{currentPage}</strong> of{" "}
+                <strong className="text-slate-800">{totalPages}</strong>
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
+                  disabled={currentPage === 1}
+                  className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  aria-label="Previous Page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
+                  disabled={currentPage === totalPages}
+                  className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  aria-label="Next Page"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
 

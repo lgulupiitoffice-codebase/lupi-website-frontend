@@ -10,13 +10,11 @@ import {
   Plus,
   Pencil,
   Trash2,
-  Eye,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 
 import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
-import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 
 import {
@@ -29,11 +27,10 @@ import {
 import {
   fetchFreshDepartment,
   getCachedDepartment,
-  getDepartmentById,
   isDepartmentCacheStale,
   type Department,
 } from "@/axios/department/departement-api";
-import { deleteJob } from "@/axios/jobs/job-api";
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export default function AdminService() {
   const animate = useInOutAnimation();
@@ -44,8 +41,6 @@ export default function AdminService() {
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
-  const [selectedServiceId, setSelectedServiceId] = useState("");
-  const [selectedService, setSelectedService] = useState<Services>();
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteServiceId, setDeleteServiceId] = useState("");
@@ -259,11 +254,11 @@ export default function AdminService() {
       const matchesSearch =
         item.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.target.toLowerCase().includes(searchTerm.toLowerCase());
-        
-      const matchesType = typeFilter === "All" || item.departmentId.department === typeFilter;
+
+      const matchesType =
+        typeFilter === "All" || item.departmentId.department === typeFilter;
 
       return matchesSearch && matchesType;
-
     });
   }, [searchTerm, typeFilter, service]);
 
@@ -277,17 +272,6 @@ export default function AdminService() {
   // Action handlers
   const handleOpenModal = () => {
     setOpenAddModal(!openAddModal);
-  };
-
-  const handleCloseEventModal = () => {
-    setOpenAddModal(false);
-    setSelectedService(undefined);
-    setSelectedServiceId("");
-  };
-
-  const handleEditService = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    setSelectedServiceId(id);
   };
 
   const handleDeleteService = (
@@ -346,7 +330,7 @@ export default function AdminService() {
     <>
       <section
         id="transparency"
-        className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-center items-center"
+        className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-start items-center"
       >
         {/* Soft Light Background Accent */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-200 h-120 bg-linear-to-tr from-emerald-200/40 via-teal-100/30 to-sky-200/40 rounded-full blur-3xl pointer-events-none" />
@@ -359,30 +343,35 @@ export default function AdminService() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Legislative Branch of Lupi</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Municipal Citizen's Charter
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish municipal services, requirements,
+                    procedures, and processing times to help Lupi residents
+                    access government services efficiently and transparently.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Sangguniang Bayan &{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Legislative Portal
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Crafting transparent, inclusive, and progressive legislation to
-              steer the Municipality of Lupi toward sustainable growth and
-              community empowerment.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
-
           {/* ================= 2. TRANSPARENCY LEGISLATIVE DATA TABLE ================= */}
           <motion.div
             variants={animate.itemVariants}
@@ -529,7 +518,7 @@ export default function AdminService() {
                           className="py-12 text-center text-slate-400"
                         >
                           <p className="text-sm font-semibold">
-                            No municipal projects match your search.
+                            No municipal services match your search.
                           </p>
                         </td>
                       </tr>
@@ -585,6 +574,7 @@ export default function AdminService() {
           />
         )}
       </div>
+
       {/* DELETE MODAL CONFIRMATION */}
       <AnimatePresence>
         {openDeleteModal && (
