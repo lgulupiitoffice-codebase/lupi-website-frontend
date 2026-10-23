@@ -209,3 +209,17 @@ export const deleteService = async (id: string): Promise<DeleteServiceResponse> 
 
   return response.data;
 };
+
+/* =========================================================
+   GET SINGLE SERVICE API
+========================================================= */
+
+export const getServiceById = async (
+  id: string,
+): Promise<ServiceResponse> => {
+  const response = await axiosInstance.get<ServiceResponse>(
+    `/service/${id}`,
+  );
+
+  return response.data;
+};

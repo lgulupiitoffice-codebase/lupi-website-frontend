@@ -13,9 +13,11 @@ import toast from "react-hot-toast";
 import {
   fetchFreshService,
   getCachedService,
+  getServiceById,
   isServiceCacheStale,
   type Services,
 } from "@/axios/services/service-api";
+import GuideModal from "./components/GuideModal";
 
 // Interfaces
 export interface DownloadableForm {
@@ -59,11 +61,15 @@ export default function LupiServicesSection() {
   const [service, setService] = useState<Services[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [showGuide, setShowGuide] = useState(true);
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedService, setSelectedService] = useState<Services>();
+
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
 
-  // Fetch of Reel Data with Cache
+  // Fetch of Department with Cache
   useEffect(() => {
     let isMounted = true;
 
@@ -237,6 +243,22 @@ export default function LupiServicesSection() {
     };
   }, []);
 
+  // Fetched selected legislative
+  useEffect(() => {
+    if (!selectedServiceId) return;
+
+    const fetchSelectedService = async () => {
+      try {
+        const response = await getServiceById(selectedServiceId);
+
+        setSelectedService(response.data);
+      } catch (error) {
+        console.error("Failed to fetch selected service:", error);
+      }
+    };
+
+    fetchSelectedService();
+  }, [selectedServiceId]);
   // Filter & Search Logic
   const filteredServices = useMemo(() => {
     return service.filter((item) => {
@@ -251,6 +273,15 @@ export default function LupiServicesSection() {
       return matchesSearch && matchesStatus;
     });
   }, [searchTerm, statusFilter, service]);
+
+  const handleCloseModal = () => {
+    setSelectedService(undefined);
+    setSelectedServiceId("");
+  };
+  const handleOpenGuide = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedServiceId(id);
+  };
   return (
     <section
       id="services"
@@ -312,7 +343,7 @@ export default function LupiServicesSection() {
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search project or contractor..."
+                  placeholder="Search services..."
                   value={searchTerm}
                   onChange={(e) => {
                     setSearchTerm(e.target.value);
@@ -392,7 +423,10 @@ export default function LupiServicesSection() {
 
                           {/* Completion Date */}
                           <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
-                            <button className="bg-emerald-600 text-white cursor-pointer  text-sm px-3 py-2 rounded-full flex justify-center items-center gap-2">
+                            <button
+                              onClick={(e) => handleOpenGuide(e, s._id)}
+                              className="bg-emerald-600 text-white cursor-pointer  text-sm px-3 py-2 rounded-full flex justify-center items-center gap-2"
+                            >
                               <FileSpreadsheet className="w-4 h-4" />
                               Guide & Forms
                             </button>
@@ -417,6 +451,16 @@ export default function LupiServicesSection() {
             </table>
           </div>
         </motion.div>
+        <AnimatePresence>
+          {selectedService && (
+            <div className="inset-0 bg-slate-950/40 flex items-center justify-center fixed z-80 px-2 ">
+              <GuideModal
+                service={selectedService}
+                closeModal={handleCloseModal}
+              />
+            </div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </section>
   );
