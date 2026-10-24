@@ -18,9 +18,10 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 
-import { deleteNews, getNewsById, type News } from "@/axios/news/news-api";
+import {  getNewsById, type News } from "@/axios/news/news-api";
 import { IoNotificationsSharp } from "react-icons/io5";
 import {
+  deleteEmployee,
   fetchFreshEmployees,
   getCachedEmployees,
   isEmployeeCacheStale,
@@ -45,8 +46,8 @@ export default function AdminNews() {
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
-  const [selectedNewsId, setSelectedNewsId] = useState("");
-  const [selectedNews, setSelectedNews] = useState<News>();
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
+  const [selectedEmployee, setSelectedEmployee] = useState<News>();
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteEmployeeId, setDeleteEmployeeId] = useState("");
@@ -249,19 +250,19 @@ export default function AdminNews() {
 
   // Fetched selected news
   useEffect(() => {
-    if (!selectedNewsId) return;
+    if (!selectedEmployeeId) return;
 
     const fetchSelectedNews = async () => {
       try {
-        const response = await getNewsById(selectedNewsId);
-        setSelectedNews(response.data);
+        const response = await getNewsById(selectedEmployeeId);
+        setSelectedEmployee(response.data);
       } catch (error) {
         console.error("Failed to fetch selected news:", error);
       }
     };
 
     fetchSelectedNews();
-  }, [selectedNewsId]);
+  }, [selectedEmployeeId]);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState("");
@@ -298,13 +299,13 @@ export default function AdminNews() {
 
   const handleCloseEventModal = () => {
     setOpenAddModal(false);
-    setSelectedNews(undefined);
-    setSelectedNewsId("");
+    setSelectedEmployee(undefined);
+    setSelectedEmployeeId("");
   };
 
-  const handleEditNews = (e: React.MouseEvent, id: string) => {
+  const handleEditEmployee = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setSelectedNewsId(id);
+    setSelectedEmployeeId(id);
   };
   const handleDeleteEmployee = (
     e: React.MouseEvent,
@@ -323,7 +324,7 @@ export default function AdminNews() {
     try {
       setIsDeleting(true);
 
-      const response = await deleteNews(deleteEmployeeId);
+      const response = await deleteEmployee(deleteEmployeeId);
 
       if (!response.success) {
         throw new Error(response.message || "Failed to delete reel item.");
@@ -522,7 +523,7 @@ export default function AdminNews() {
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={(e) => handleEditNews(e, emp._id)}
+                                onClick={(e) => handleEditEmployee(e, emp._id)}
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit News"
                               >
@@ -605,7 +606,7 @@ export default function AdminNews() {
       <div>
         {openAddModal && (
           <AddModal
-            onNewsCreated={fetchEmployee}
+            onEmployeeAdded={fetchEmployee}
             closeModal={handleOpenModal}
           />
         )}
@@ -613,9 +614,9 @@ export default function AdminNews() {
 
       {/* EDIT MODAL FOR EVENT DETAILS */}
       <div>
-        {selectedNews && (
+        {selectedEmployee && (
           <EditModal
-            news={selectedNews}
+            news={selectedEmployee}
             onReelUpdated={fetchEmployee}
             closeModal={handleCloseEventModal}
           />
