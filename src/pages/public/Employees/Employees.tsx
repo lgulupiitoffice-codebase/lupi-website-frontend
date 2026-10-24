@@ -1,62 +1,210 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import OfficeCard from "./component/OfficeCard";
-import { Bell, Search, X, Users, Mail, Phone } from "lucide-react";
+import { Bell, Search, X, Users } from "lucide-react";
 import { BsBank } from "react-icons/bs";
-import Mayor from "@/assets/mayor-barong.jpg";
+import {
+  fetchFreshEmployees,
+  getCachedEmployees,
+  isEmployeeCacheStale,
+  type Employee,
+} from "@/axios/employee/employee-api";
+import toast from "react-hot-toast";
+import {
+  fetchFreshDepartment,
+  getCachedDepartment,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
 
 
-// Types
-interface Employee {
-  id: string;
-  name: string;
-  position: string;
-  email?: string;
-  phone?: string;
-  isHead?: boolean;
-  image: string;
-}
-
-interface Office {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  description?: string;
-  employees: Employee[];
-}
 
 export default function Employees() {
-  const [selectedOffice, setSelectedOffice] = useState<Office | null>(null);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [department, setDepartment] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [selectedOffice, setSelectedOffice] = useState("");
   const [filterQuery, setFilterQuery] = useState("");
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  // Fetch Service with Cache
+  useEffect(() => {
+    let isMounted = true;
 
-  const offices: Office[] = [
-    {
-      title: "Mayor's Office",
-      value: 12,
-      icon: <BsBank />,
-      description:
-        "Executive direction, public policy, and overall municipal leadership.",
-      employees: [
-        {
-          id: "1",
-          name: "Hon. Municipal Mayor",
-          position: "Mayor",
-          email: "mayor@lupi.gov.ph",
-          isHead: true,
-          image: Mayor,
-        },
-    
-      ],
-    },
-   
-   
-  ];
+    const loadEmployee = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
 
-  const filteredEmployees = selectedOffice?.employees.filter(
+        const cachedEmployee = getCachedEmployees();
+
+        if (cachedEmployee && isMounted) {
+          // Show cached events immediately
+          setEmployees(cachedEmployee);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedEmployee || isEmployeeCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshEmployees();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setEmployees((currentEmployees) => {
+          const currentData = JSON.stringify(currentEmployees);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentEmployees;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load employees data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedEmployees && isMounted) {
+          toast.error("Failed to load employees.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadEmployee();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Fetch of Department with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDepartment = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedDepartment = getCachedDepartment();
+
+        if (cachedDepartment && isMounted) {
+          // Show cached events immediately
+          setDepartment(cachedDepartment);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedDepartment || isDepartmentCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshDepartment();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setDepartment((currentDepartment) => {
+          const currentData = JSON.stringify(currentDepartment);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentDepartment;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load departments data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedDepartment && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDepartment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filteredEmployees = employees.filter(
     (emp) =>
-      emp.name.toLowerCase().includes(filterQuery.toLowerCase()) ||
+      emp.employeeName.toLowerCase().includes(filterQuery.toLowerCase()) ||
       emp.position.toLowerCase().includes(filterQuery.toLowerCase()),
   );
 
@@ -81,20 +229,16 @@ export default function Employees() {
 
       {/* Grid displaying the original OfficeCard design */}
       <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 w-full gap-5 mt-10">
-        {offices.map((data, index) => (
+        {department.map((data, index) => (
           <div
             key={index}
             onClick={() => {
-              setSelectedOffice(data);
+              setSelectedOffice(data.department);
               setFilterQuery("");
             }}
             className="cursor-pointer transition-transform duration-200 hover:-translate-y-1"
           >
-            <OfficeCard
-              title={data.title}
-              value={data.value}
-              icon={data.icon}
-            />
+            <OfficeCard title={data.department} />
           </div>
         ))}
       </div>
@@ -108,7 +252,7 @@ export default function Employees() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedOffice(null)}
+              onClick={() => setSelectedOffice("")}
               className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             />
 
@@ -124,27 +268,18 @@ export default function Employees() {
               <div className="p-6 bg-slate-100/80 border-b border-slate-200 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="p-3 rounded-xl bg-emerald-100 text-emerald-700 text-xl border border-emerald-200">
-                    {selectedOffice.icon}
+                    <BsBank className="w-3 h-3"/>
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-xl font-bold text-slate-800">
-                        {selectedOffice.title}
+                        {selectedOffice}
                       </h2>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {selectedOffice.value} Staff
-                      </span>
                     </div>
-                    {selectedOffice.description && (
-                      <p className="mt-1 text-xs text-slate-500">
-                        {selectedOffice.description}
-                      </p>
-                    )}
                   </div>
                 </div>
-
                 <button
-                  onClick={() => setSelectedOffice(null)}
+                  onClick={() => setSelectedOffice("")}
                   className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
                 >
                   <X className="w-5 h-5" />
@@ -157,8 +292,8 @@ export default function Employees() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder={`Search personnel in ${selectedOffice.title}...`}
                     value={filterQuery}
+                    placeholder="Search employee..."
                     onChange={(e) => setFilterQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
                   />
@@ -166,68 +301,51 @@ export default function Employees() {
               </div>
 
               {/* Employee List */}
+              
               <div className="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50/30">
                 {filteredEmployees && filteredEmployees.length > 0 ? (
-                  filteredEmployees.map((emp) => (
-                    <div
-                      key={emp.id}
-                      className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        emp.isHead
-                          ? "border-emerald-300 bg-emerald-50/50 shadow-sm"
-                          : "border-slate-200 bg-white hover:border-slate-300"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          onClick={() => setLightboxImage(emp.image)}
-                          src={emp.image}
-                          className={`w-12 h-12 rounded-full cursor-pointer flex items-center justify-center font-bold text-xs ${
-                            emp.isHead
-                              ? "bg-emerald-600 text-white"
-                              : "bg-slate-100 text-slate-600 border border-slate-200"
-                          }`}
-                        />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-slate-800 text-sm sm:text-base">
-                              {emp.name}
-                            </h4>
-                            {emp.isHead && (
-                              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                Department Head
-                              </span>
-                            )}
+                  employees
+                    .filter(
+                      (employee) =>
+                        employee.departmentId?.department === selectedOffice,
+                    )
+                    .map((emp) => (
+                      <div
+                        key={emp._id}
+                        className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          emp.position === "Department Head"
+                            ? "border-emerald-300 bg-emerald-50/50 shadow-sm"
+                            : "border-slate-200 bg-white hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <img
+                            onClick={() => setLightboxImage(emp.imageUrl)}
+                            src={emp.imageUrl || undefined}
+                            className={`w-12 h-12 rounded-full cursor-pointer flex items-center justify-center font-bold text-xs ${
+                              emp.position === "Department Head"
+                                ? "bg-emerald-600 text-white"
+                                : "bg-slate-100 text-slate-600 border border-slate-200"
+                            }`}
+                          />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold text-slate-800 text-sm sm:text-base">
+                                {emp.employeeName}
+                              </h4>
+                              {emp.position === "Department Head" && (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                  Department Head
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 font-medium">
+                              {emp.position}
+                            </p>
                           </div>
-                          <p className="text-xs text-slate-500 font-medium">
-                            {emp.position}
-                          </p>
                         </div>
                       </div>
-
-                      {(emp.email || emp.phone) && (
-                        <div className="flex items-center gap-3 text-xs text-slate-500 sm:border-l sm:border-slate-200 sm:pl-3">
-                          {emp.email && (
-                            <a
-                              href={`mailto:${emp.email}`}
-                              className="flex items-center gap-1 hover:text-emerald-600 transition-colors"
-                            >
-                              <Mail className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>{emp.email}</span>
-                            </a>
-                          )}
-                          {emp.phone && (
-                            <a
-                              href={`tel:${emp.phone}`}
-                              className="flex items-center gap-1 hover:text-emerald-600 transition-colors"
-                            >
-                              <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>{emp.phone}</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))
+                    ))
                 ) : (
                   <div className="text-center py-10">
                     <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />

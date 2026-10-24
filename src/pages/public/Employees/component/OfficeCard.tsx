@@ -33,7 +33,7 @@ export default function OfficeCard({
   }, [value]);
 
   return (
-    <div className="group relative w-full h-50 overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-white via-white to-emerald-50/40 p-5 px-10 shadow-md transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/10 cursor-pointer">
+    <div className="group relative w-full h-35 overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-white via-white to-emerald-50/40 p-5 px-10 shadow-md transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/10 cursor-pointer">
       <style>{`
         @keyframes officecard-seal-spin {
           from { transform: rotate(0deg); }
@@ -71,12 +71,7 @@ export default function OfficeCard({
         <h1 className=" text-xl font-semibold tracking-wide text-slate-900">
           {title}
         </h1>
-        <p className="mt-1 text-xs font-medium uppercase tracking-[0.2em] text-slate-500">
-          Total Employees
-        </p>
-        <p className="officecard-rise mt-5 ml-1 text-5xl font-bold tabular-nums text-emerald-800">
-          {count}
-        </p>
+       
       </div>
     </div>
   );

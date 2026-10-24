@@ -1,10 +1,15 @@
 import axiosInstance from "../axios-instance";
+export interface DepartmentId{
+  _id: string;
+  department: string;
+}
 
 export interface Employee {
   _id: string;
   employeeName: string;
   position: string;
-  departmentName: string;
+  address: string;
+  departmentId: DepartmentId;
   imageUrl: string | null;
   imagePublicId: string | null;
   optimizedImageUrl: string | null;

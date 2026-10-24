@@ -61,7 +61,6 @@ export default function LupiServicesSection() {
   const [service, setService] = useState<Services[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [showGuide, setShowGuide] = useState(true);
   const [selectedServiceId, setSelectedServiceId] = useState("");
   const [selectedService, setSelectedService] = useState<Services>();
 
@@ -453,7 +452,7 @@ export default function LupiServicesSection() {
         </motion.div>
         <AnimatePresence>
           {selectedService && (
-            <div className="inset-0 bg-slate-950/40 flex items-center justify-center fixed z-80 px-2 ">
+            <div className="inset-0 bg-slate-950/70 backdrop-blur-2xl flex items-center justify-center fixed z-80 px-2 ">
               <GuideModal
                 service={selectedService}
                 closeModal={handleCloseModal}
