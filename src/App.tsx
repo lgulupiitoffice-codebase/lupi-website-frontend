@@ -126,7 +126,7 @@ function App() {
                   Component: AdminSanggunian,
                 },
                 {
-                  path: "/admin-employeesss",
+                  path: "/admin-employees",
                   Component: AdminEmployees,
                 },
                 {

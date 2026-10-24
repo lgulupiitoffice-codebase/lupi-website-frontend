@@ -28,7 +28,7 @@ export default function Employees() {
   const [filterQuery, setFilterQuery] = useState("");
   // Fullscreen Lightbox state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  // Fetch Service with Cache
+  // Fetch Employee with Cache
   useEffect(() => {
     let isMounted = true;
 

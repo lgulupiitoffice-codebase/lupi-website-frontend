@@ -1,607 +1,671 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2,
-  Users,
   Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  Plus,
   Pencil,
   Trash2,
   X,
-  Save,
-  Mail,
-  Briefcase,
-  UserPlus,
 } from "lucide-react";
+import useInOutAnimation from "@/hooks/useInOutAnimation";
 
-// Types
-export interface Employee {
-  id: string;
-  name: string;
-  role: string;
-  email: string;
-  departmentId: string;
-  status: "Active" | "On Leave" | "Inactive";
-}
+import toast from "react-hot-toast";
+import AddModal from "./components/AddModal";
+import EditModal from "./components/EditModal";
+import DeleteModal from "./components/DeleteModal";
 
-export interface Department {
-  id: string;
-  name: string;
-  description: string;
-  leadName: string;
-  accentColor: string;
-}
+import { deleteNews, getNewsById, type News } from "@/axios/news/news-api";
+import { IoNotificationsSharp } from "react-icons/io5";
+import {
+  fetchFreshEmployees,
+  getCachedEmployees,
+  isEmployeeCacheStale,
+  type Employee,
+} from "@/axios/employee/employee-api";
+import {
+  fetchFreshDepartment,
+  getCachedDepartment,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
 
-// Initial Sample Data
-const INITIAL_DEPARTMENTS: Department[] = [
-  {
-    id: "dept-1",
-    name: "Executive & Legal",
-    description:
-      "Policy formulation, legal oversight, and strategic administration.",
-    leadName: "Hon. Gabriel Mendoza",
-    accentColor: "from-emerald-500 to-teal-700",
-  },
-  {
-    id: "dept-2",
-    name: "Finance & Treasury",
-    description:
-      "Budget management, revenue generation, and financial auditing.",
-    leadName: "Maria Santos",
-    accentColor: "from-blue-500 to-indigo-700",
-  },
-  {
-    id: "dept-3",
-    name: "Health & Human Services",
-    description:
-      "Community healthcare, sanitation programs, and social welfare.",
-    leadName: "Dr. Elena Agoncillo",
-    accentColor: "from-rose-500 to-pink-700",
-  },
-  {
-    id: "dept-4",
-    name: "Public Works & Infrastructure",
-    description:
-      "Municipal projects, roads, public facilities, and urban planning.",
-    leadName: "Engr. Roberto Reyes",
-    accentColor: "from-amber-500 to-orange-700",
-  },
-];
+export default function AdminNews() {
+  const animate = useInOutAnimation();
 
-const INITIAL_EMPLOYEES: Employee[] = [
-  {
-    id: "emp-1",
-    name: "Hon. Gabriel Mendoza",
-    role: "Department Lead / Legal Officer",
-    email: "g.mendoza@lupi.gov.ph",
-    departmentId: "dept-1",
-    status: "Active",
-  },
-  {
-    id: "emp-2",
-    name: "Clara Recto",
-    role: "Administrative Assistant",
-    email: "c.recto@lupi.gov.ph",
-    departmentId: "dept-1",
-    status: "Active",
-  },
-  {
-    id: "emp-3",
-    name: "Maria Santos",
-    role: "Municipal Treasurer",
-    email: "m.santos@lupi.gov.ph",
-    departmentId: "dept-2",
-    status: "Active",
-  },
-  {
-    id: "emp-4",
-    name: "Juan Dela Cruz",
-    role: "Revenue Officer",
-    email: "j.delacruz@lupi.gov.ph",
-    departmentId: "dept-2",
-    status: "On Leave",
-  },
-  {
-    id: "emp-5",
-    name: "Dr. Elena Agoncillo",
-    role: "Chief Health Officer",
-    email: "e.agoncillo@lupi.gov.ph",
-    departmentId: "dept-3",
-    status: "Active",
-  },
-  {
-    id: "emp-6",
-    name: "Engr. Roberto Reyes",
-    role: "City Engineer",
-    email: "r.reyes@lupi.gov.ph",
-    departmentId: "dept-4",
-    status: "Active",
-  },
-];
+  // State of data
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [department, setDepartment] = useState<Department[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  // Fullscreen Lightbox state
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-const EMPTY_EMPLOYEE: Omit<Employee, "id" | "departmentId"> = {
-  name: "",
-  role: "",
-  email: "",
-  status: "Active",
-};
+  // State of modal
+  const [openAddModal, setOpenAddModal] = useState(false);
+  const [selectedNewsId, setSelectedNewsId] = useState("");
+  const [selectedNews, setSelectedNews] = useState<News>();
 
-export default function EmployeeDepartmentManagement() {
-  const [departments] = useState<Department[]>(INITIAL_DEPARTMENTS);
-  const [employees, setEmployees] = useState<Employee[]>(INITIAL_EMPLOYEES);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteEmployeeId, setDeleteEmployeeId] = useState("");
+  const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // Modal & Selection State
-  const [selectedDept, setSelectedDept] = useState<Department | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const fetchEmployee = async () => {
+    try {
+      const response = await fetchFreshEmployees();
 
-  // Editing State
-  const [editingEmpId, setEditingEmpId] = useState<string | null>(null);
-  const [editFormData, setEditFormData] =
-    useState<Omit<Employee, "id" | "departmentId">>(EMPTY_EMPLOYEE);
-  const [isAddingNew, setIsAddingNew] = useState(false);
+      setEmployees((currentEmployee) => {
+        const currentData = JSON.stringify(currentEmployee);
+        const freshData = JSON.stringify(response.data);
 
-  // Filtered department employees
-  const activeDeptEmployees = useMemo(() => {
-    if (!selectedDept) return [];
-    return employees.filter(
-      (emp) =>
-        emp.departmentId === selectedDept.id &&
-        (emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          emp.role.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          emp.email.toLowerCase().includes(searchQuery.toLowerCase())),
-    );
-  }, [employees, selectedDept, searchQuery]);
+        if (currentData === freshData) {
+          return currentEmployee;
+        }
 
-  // Open Department Modal
-  const handleOpenDeptModal = (dept: Department) => {
-    setSelectedDept(dept);
-    setSearchQuery("");
-    setIsAddingNew(false);
-    setEditingEmpId(null);
+        return response.data;
+      });
+    } catch (error) {
+      console.error("Failed to load news:", error);
+    } finally {
+      setLoading(false);
+    }
   };
+  // Fetch Employee with Cache
+  useEffect(() => {
+    let isMounted = true;
 
-  // Start Editing Employee
-  const handleStartEdit = (emp: Employee) => {
-    setIsAddingNew(false);
-    setEditingEmpId(emp.id);
-    setEditFormData({
-      name: emp.name,
-      role: emp.role,
-      email: emp.email,
-      status: emp.status,
-    });
-  };
+    const loadEmployee = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
 
-  // Save Employee Changes
-  const handleSaveEdit = (empId: string) => {
-    setEmployees((prev) =>
-      prev.map((emp) => (emp.id === empId ? { ...emp, ...editFormData } : emp)),
-    );
-    setEditingEmpId(null);
-  };
+        const cachedEmployee = getCachedEmployees();
 
-  // Add Employee Handler
-  const handleSaveNew = () => {
-    if (!selectedDept || !editFormData.name.trim()) return;
+        if (cachedEmployee && isMounted) {
+          // Show cached events immediately
+          setEmployees(cachedEmployee);
 
-    const newEmp: Employee = {
-      id: `emp-${Date.now()}`,
-      departmentId: selectedDept.id,
-      ...editFormData,
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedEmployee || isEmployeeCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshEmployees();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setEmployees((currentEmployees) => {
+          const currentData = JSON.stringify(currentEmployees);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentEmployees;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load employees data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedEmployees && isMounted) {
+          toast.error("Failed to load employees.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
     };
 
-    setEmployees((prev) => [...prev, newEmp]);
-    setIsAddingNew(false);
-    setEditFormData(EMPTY_EMPLOYEE);
+    loadEmployee();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Fetch of Department with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDepartment = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedDepartment = getCachedDepartment();
+
+        if (cachedDepartment && isMounted) {
+          // Show cached events immediately
+          setDepartment(cachedDepartment);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedDepartment || isDepartmentCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshDepartment();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setDepartment((currentDepartment) => {
+          const currentData = JSON.stringify(currentDepartment);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentDepartment;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load departments data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedDepartment && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDepartment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Fetched selected news
+  useEffect(() => {
+    if (!selectedNewsId) return;
+
+    const fetchSelectedNews = async () => {
+      try {
+        const response = await getNewsById(selectedNewsId);
+        setSelectedNews(response.data);
+      } catch (error) {
+        console.error("Failed to fetch selected news:", error);
+      }
+    };
+
+    fetchSelectedNews();
+  }, [selectedNewsId]);
+
+  // Search & Filter State
+  const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
+  // Filter & Search Logic
+  const filteredEmployee = useMemo(() => {
+    return employees.filter((item) => {
+      const matchesSearch =
+        item.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.position.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesType =
+        typeFilter === "All" || item.departmentId.department === typeFilter;
+
+      return matchesSearch && matchesType;
+    });
+  }, [searchTerm, typeFilter, employees]);
+
+  // Pagination
+  const totalPages = Math.ceil(filteredEmployee.length / itemsPerPage) || 1;
+  const paginatedEmployee = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredEmployee.slice(start, start + itemsPerPage);
+  }, [filteredEmployee, currentPage]);
+  const totalNews = filteredEmployee.length;
+
+  // Action handlers
+  const handleOpenModal = () => {
+    setOpenAddModal(!openAddModal);
   };
 
-  // Delete Employee Handler
-  const handleDeleteEmployee = (empId: string) => {
-    setEmployees((prev) => prev.filter((emp) => emp.id !== empId));
+  const handleCloseEventModal = () => {
+    setOpenAddModal(false);
+    setSelectedNews(undefined);
+    setSelectedNewsId("");
+  };
+
+  const handleEditNews = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedNewsId(id);
+  };
+  const handleDeleteEmployee = (
+    e: React.MouseEvent,
+    id: string,
+    title: string,
+  ) => {
+    e.stopPropagation();
+
+    setDeleteEmployeeId(id);
+    setDeleteEmployeeName(title);
+    setOpenDeleteModal(true);
+  };
+  const handleConfirmDelete = async () => {
+    if (!deleteEmployeeId) return;
+
+    try {
+      setIsDeleting(true);
+
+      const response = await deleteNews(deleteEmployeeId);
+
+      if (!response.success) {
+        throw new Error(response.message || "Failed to delete reel item.");
+      }
+
+      // Remove immediately from UI
+      setEmployees((prev) =>
+        prev.filter((emp) => emp._id !== deleteEmployeeId),
+      );
+
+      setOpenDeleteModal(false);
+      setDeleteEmployeeId("");
+      setDeleteEmployeeName("");
+
+      // Revalidate cache/backend data
+      await fetchEmployee();
+
+      toast.success(response.message || "Reel item deleted successfully.");
+    } catch (error) {
+      console.error("Failed to delete reel item:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to delete legislative item.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 py-12 px-4 sm:px-8 text-slate-800">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* HEADER */}
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Organization Directory</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Departments & Employee Directory
-          </h1>
-          <p className="text-sm text-slate-500 max-w-2xl">
-            Select a department card below to view, add, or update employee
-            records for that specific division.
-          </p>
-        </div>
+    <>
+      <section
+        id="transparency"
+        className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-center items-center"
+      >
+        {/* Soft Light Background Accent */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-200 h-120 bg-linear-to-tr from-emerald-200/40 via-teal-100/30 to-sky-200/40 rounded-full blur-3xl pointer-events-none" />
 
-        {/* DEPARTMENT CARDS GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {departments.map((dept) => {
-            const empCount = employees.filter(
-              (e) => e.departmentId === dept.id,
-            ).length;
-
-            return (
-              <motion.div
-                key={dept.id}
-                whileHover={{ y: -4, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleOpenDeptModal(dept)}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden"
-              >
-                <div
-                  className={`absolute top-0 left-0 right-0 h-1.5 bg-linear-to-r ${dept.accentColor}`}
-                />
-
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="p-3 rounded-2xl bg-slate-100 text-slate-700 group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors">
-                      <Building2 className="w-6 h-6" />
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 group-hover:bg-emerald-100 group-hover:text-emerald-800 text-slate-600 text-xs font-bold transition-colors">
-                      <Users className="w-3.5 h-3.5" />
-                      {empCount} {empCount === 1 ? "Member" : "Members"}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
-                      {dept.name}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                      {dept.description}
-                    </p>
-                  </div>
+        {/* Main Container */}
+        <motion.div
+          variants={animate.containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ amount: 0.15 }}
+          className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
+        >
+          {/* Hero Banner  */}
+          <motion.div
+            variants={animate.itemVariants}
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
+          >
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-400 font-medium">Head:</span>
-                  <span className="font-semibold text-slate-700">
-                    {dept.leadName}
-                  </span>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* DEPARTMENT EMPLOYEES MODAL */}
-      <AnimatePresence>
-        {selectedDept && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-4xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border border-slate-200"
-            >
-              <button
-                onClick={() => setSelectedDept(null)}
-                className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 pr-10">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-2xl font-bold text-slate-900">
-                      {selectedDept.name}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                      {
-                        employees.filter(
-                          (e) => e.departmentId === selectedDept.id,
-                        ).length
-                      }{" "}
-                      Total
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Manage department personnel records and active status
-                    assignments.
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Municipal Employees Overview
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish LGU employee information to keep the
+                    people of Lupi informed about municipal personnel and their
+                    respective departments.
                   </p>
                 </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
+            </div>
 
-                <button
-                  onClick={() => {
-                    setEditingEmpId(null);
-                    setEditFormData(EMPTY_EMPLOYEE);
-                    setIsAddingNew(true);
-                  }}
-                  disabled={isAddingNew}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 disabled:opacity-50 cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span>Add Employee</span>
-                </button>
+            {/* Decorative Overlay Pattern */}
+          </motion.div>
+
+          {/* ================= 2. TRANSPARENCY LEGISLATIVE DATA TABLE ================= */}
+          <motion.div
+            variants={animate.itemVariants}
+            className="rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50 p-6 sm:p-8 flex flex-col gap-6"
+          >
+            {/* Header Controls & Add Button */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wider mb-1">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  <span>Open Data Portal</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  LGU Employees
+                </h3>
               </div>
 
-              <div className="my-4">
-                <div className="relative">
+              {/* Controls */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                <div className="relative w-full sm:w-60">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search by name, role, or email..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
+                    placeholder="Search employee..."
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition-all"
                   />
                 </div>
+
+                <div className="relative w-full sm:w-36">
+                  <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                  <select
+                    value={typeFilter}
+                    onChange={(e) => {
+                      setTypeFilter(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 appearance-none cursor-pointer transition-all"
+                  >
+                    <option value="All">All Data</option>
+                    {department.map((dep) => (
+                      <option key={dep._id} value={dep.department}>
+                        {dep.department}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Add New Project Button */}
+                <button
+                  onClick={handleOpenModal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Employee</span>
+                </button>
               </div>
+            </div>
 
-              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                {/* NEW EMPLOYEE FORM */}
-                {isAddingNew && (
-                  <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                        New Employee Details
-                      </span>
-                      <button
-                        onClick={() => setIsAddingNew(false)}
-                        className="text-slate-400 hover:text-slate-600"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
+            {/* Table */}
+            <div className="w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-50/50">
+              <table className="w-full text-left border-collapse min-w-220">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-4 px-5">Profile</th>
+                    <th className="py-4 px-5">Employee Name</th>
+                    <th className="py-4 px-5">Position</th>
+                    <th className="py-4 px-5">Department</th>
+                    <th className="py-4 px-5">Address</th>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <input
-                        type="text"
-                        placeholder="Full Name"
-                        value={editFormData.name}
-                        onChange={(e) =>
-                          setEditFormData({
-                            ...editFormData,
-                            name: e.target.value,
-                          })
-                        }
-                        className="px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Role / Title"
-                        value={editFormData.role}
-                        onChange={(e) =>
-                          setEditFormData({
-                            ...editFormData,
-                            role: e.target.value,
-                          })
-                        }
-                        className="px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none"
-                      />
-                      <input
-                        type="email"
-                        placeholder="Email Address"
-                        value={editFormData.email}
-                        onChange={(e) =>
-                          setEditFormData({
-                            ...editFormData,
-                            email: e.target.value,
-                          })
-                        }
-                        className="px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none"
-                      />
-                      <select
-                        value={editFormData.status}
-                        onChange={(e) =>
-                          setEditFormData({
-                            ...editFormData,
-                            status: e.target.value as Employee["status"],
-                          })
-                        }
-                        className="px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none font-medium cursor-pointer"
-                      >
-                        <option value="Active">Active</option>
-                        <option value="On Leave">On Leave</option>
-                        <option value="Inactive">Inactive</option>
-                      </select>
-                    </div>
-
-                    <div className="flex justify-end gap-2 pt-2">
-                      <button
-                        onClick={() => setIsAddingNew(false)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={handleSaveNew}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1"
-                      >
-                        <Save className="w-3.5 h-3.5" />
-                        <span>Save Record</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* EMPLOYEE LIST WITH EDIT BUTTON */}
-                {activeDeptEmployees.length > 0 ? (
-                  activeDeptEmployees.map((emp) => {
-                    const isEditing = editingEmpId === emp.id;
-
-                    return (
-                      <div
-                        key={emp.id}
-                        className={`p-4 rounded-2xl border transition-all ${
-                          isEditing
-                            ? "bg-slate-50 border-emerald-500 ring-2 ring-emerald-500/10"
-                            : "bg-white border-slate-200/80 hover:border-slate-300"
-                        }`}
-                      >
-                        {isEditing ? (
-                          /* INLINE EDIT FORM */
-                          <div className="space-y-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                              <div>
-                                <label className="block mb-1 text-[10px] font-bold text-slate-400 uppercase">
-                                  Full Name
-                                </label>
-                                <input
-                                  type="text"
-                                  value={editFormData.name}
-                                  onChange={(e) =>
-                                    setEditFormData({
-                                      ...editFormData,
-                                      name: e.target.value,
-                                    })
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none font-semibold"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block mb-1 text-[10px] font-bold text-slate-400 uppercase">
-                                  Role / Position
-                                </label>
-                                <input
-                                  type="text"
-                                  value={editFormData.role}
-                                  onChange={(e) =>
-                                    setEditFormData({
-                                      ...editFormData,
-                                      role: e.target.value,
-                                    })
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none font-semibold"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block mb-1 text-[10px] font-bold text-slate-400 uppercase">
-                                  Email Address
-                                </label>
-                                <input
-                                  type="email"
-                                  value={editFormData.email}
-                                  onChange={(e) =>
-                                    setEditFormData({
-                                      ...editFormData,
-                                      email: e.target.value,
-                                    })
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none font-semibold"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block mb-1 text-[10px] font-bold text-slate-400 uppercase">
-                                  Status
-                                </label>
-                                <select
-                                  value={editFormData.status}
-                                  onChange={(e) =>
-                                    setEditFormData({
-                                      ...editFormData,
-                                      status: e.target
-                                        .value as Employee["status"],
-                                    })
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 focus:border-emerald-500 outline-none font-semibold cursor-pointer"
-                                >
-                                  <option value="Active">Active</option>
-                                  <option value="On Leave">On Leave</option>
-                                  <option value="Inactive">Inactive</option>
-                                </select>
-                              </div>
+                    <th className="py-4 px-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 text-xs sm:text-sm bg-white">
+                  <AnimatePresence mode="wait">
+                    {paginatedEmployee.length > 0 ? (
+                      paginatedEmployee.map((emp) => (
+                        <motion.tr
+                          key={emp._id}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="hover:bg-slate-50 transition-colors group"
+                        >
+                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
+                            <img
+                              onClick={() => setLightboxImage(emp.imageUrl)}
+                              className=" w-20 rounded-2xl   cursor-pointer"
+                              src={emp.imageUrl || undefined}
+                              alt={emp.employeeName}
+                            />
+                          </td>
+                          <td className="py-4 px-5 max-w-xs">
+                            <div className="flex flex-col gap-1">
+                              <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
+                                {emp.employeeName}
+                              </h4>
                             </div>
+                          </td>
 
-                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                            {emp.position}
+                          </td>
+
+                          <td className="py-4 px-5 font-semibold text-slate-700 wrap">
+                            {emp.departmentId.department}
+                          </td>
+                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                            {emp.address}
+                          </td>
+
+                          {/* Action Buttons */}
+                          <td className="py-4 px-5 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={() => setEditingEmpId(null)}
-                                className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold"
+                                onClick={(e) => handleEditNews(e, emp._id)}
+                                className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
+                                title="Edit News"
                               >
-                                Cancel
+                                <Pencil className="w-4 h-4" />
                               </button>
                               <button
-                                onClick={() => handleSaveEdit(emp.id)}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+                                onClick={(e) =>
+                                  handleDeleteEmployee(
+                                    e,
+                                    emp._id,
+                                    emp.employeeName,
+                                  )
+                                }
+                                className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
+                                title="Delete News"
                               >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>Save Changes</span>
+                                <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
-                          </div>
-                        ) : (
-                          /* READ-ONLY DISPLAY WITH EDIT BUTTON */
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div className="flex items-start gap-3.5">
-                              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200 shrink-0">
-                                {emp.name.charAt(0)}
-                              </div>
+                          </td>
+                        </motion.tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-12 text-center text-slate-400"
+                        >
+                          <p className="text-sm font-semibold">
+                            No municipal employees match your search.
+                          </p>
+                        </td>
+                      </tr>
+                    )}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
 
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <h4 className="font-bold text-slate-900 text-sm">
-                                    {emp.name}
-                                  </h4>
-                                  <span
-                                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                                      emp.status === "Active"
-                                        ? "bg-emerald-100 text-emerald-800"
-                                        : emp.status === "On Leave"
-                                          ? "bg-amber-100 text-amber-800"
-                                          : "bg-slate-100 text-slate-600"
-                                    }`}
-                                  >
-                                    {emp.status}
-                                  </span>
-                                </div>
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+                <span>
+                  Showing page{" "}
+                  <strong className="text-slate-800">{currentPage}</strong> of{" "}
+                  <strong className="text-slate-800">{totalPages}</strong> ·{" "}
+                  <strong className="text-slate-800">{totalNews}</strong> news
+                  article in total
+                </span>
 
-                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                                  <span className="inline-flex items-center gap-1">
-                                    <Briefcase className="w-3 h-3 text-slate-400" />
-                                    {emp.role}
-                                  </span>
-                                  <span className="inline-flex items-center gap-1">
-                                    <Mail className="w-3 h-3 text-slate-400" />
-                                    {emp.email}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* EDIT & DELETE BUTTONS */}
-                            <div className="flex items-center gap-2 self-end sm:self-center">
-                              <button
-                                onClick={() => handleStartEdit(emp)}
-                                className="p-2 rounded-lg bg-slate-100 hover:bg-emerald-600 text-slate-600 hover:text-white transition-colors cursor-pointer"
-                                title="Edit Employee"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteEmployee(emp.id)}
-                                className="p-2 rounded-lg bg-slate-100 hover:bg-rose-600 text-slate-600 hover:text-white transition-colors cursor-pointer"
-                                title="Delete Employee"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="py-12 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                    <Users className="w-8 h-8 mx-auto text-slate-300 mb-2" />
-                    <p className="text-xs font-semibold">
-                      No personnel records found for this query.
-                    </p>
-                  </div>
-                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.max(prev - 1, 1))
+                    }
+                    disabled={currentPage === 1}
+                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    aria-label="Previous Page"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                    }
+                    disabled={currentPage === totalPages}
+                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    aria-label="Next Page"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </motion.div>
-          </div>
+            )}
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* ADD MODAL FOR EVENT DETAILS */}
+      <div>
+        {openAddModal && (
+          <AddModal
+            onNewsCreated={fetchEmployee}
+            closeModal={handleOpenModal}
+          />
+        )}
+      </div>
+
+      {/* EDIT MODAL FOR EVENT DETAILS */}
+      <div>
+        {selectedNews && (
+          <EditModal
+            news={selectedNews}
+            onReelUpdated={fetchEmployee}
+            closeModal={handleCloseEventModal}
+          />
+        )}
+      </div>
+      {/* DELETE MODAL CONFIRMATION */}
+      <AnimatePresence>
+        {openDeleteModal && (
+          <DeleteModal
+            isDeleting={isDeleting}
+            legislative={deleteEmployeeName}
+            setDeleteLegislative={() => {
+              if (isDeleting) return;
+
+              setOpenDeleteModal(false);
+              setDeleteEmployeeId("");
+              setDeleteEmployeeName("");
+            }}
+            handleConfirmDelete={handleConfirmDelete}
+          />
         )}
       </AnimatePresence>
-    </div>
+      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-60 bg-slate-100/20 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-950 transition-colors cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              src={lightboxImage}
+              alt="Full View"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
