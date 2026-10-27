@@ -1,32 +1,20 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   IoNotificationsSharp,
   IoCallOutline,
   IoCopyOutline,
   IoCheckmarkOutline,
 } from "react-icons/io5";
-import { FaRegCalendarAlt } from "react-icons/fa";
 import {
-  LuBuilding2,
-  LuCompass,
-  LuPhoneCall,
-  LuTrendingUp,
   LuPlus,
-  LuClock,
-  LuChevronRight,
+  LuTrendingUp,
+  LuUsers,
+  LuCalendar,
+  LuEye,
 } from "react-icons/lu";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
-
-interface MetricCard {
-  title: string;
-  value: number;
-  change: string;
-  icon: React.ReactNode;
-  color: string;
-  accentBg: string;
-}
 
 interface Hotline {
   name: string;
@@ -34,86 +22,88 @@ interface Hotline {
   department: string;
 }
 
+// Updated Monthly Data with Full Month Names for Clearer Labeling
+const MONTHLY_DATA = [
+  { label: "January", count: 2400 },
+  { label: "February", count: 3200 },
+  { label: "March", count: 2800 },
+  { label: "April", count: 4500 },
+  { label: "May", count: 5200 },
+  { label: "June", count: 4800 },
+  { label: "July", count: 6100 },
+  { label: "August", count: 5900 },
+  { label: "September", count: 7200 },
+  { label: "October", count: 8100 },
+  { label: "November", count: 7600 },
+  { label: "December", count: 9400 },
+];
+
+const YEARLY_DATA = [
+  { label: "2021", count: 28000 },
+  { label: "2022", count: 42000 },
+  { label: "2023", count: 58000 },
+  { label: "2024", count: 74000 },
+  { label: "2025", count: 89000 },
+  { label: "2026", count: 105000 },
+];
+
 export default function DashboardPage() {
   const animate = useInOutAnimation();
   const [copiedNumber, setCopiedNumber] = useState<string | null>(null);
-
-  const metrics: MetricCard[] = [
-    {
-      title: "Total Announcements",
-      value: 30,
-      change: "+12% this month",
-      icon: <FaRegCalendarAlt className="w-5 h-5" />,
-      color: "text-emerald-700",
-      accentBg: "bg-emerald-50 border-emerald-200/80",
-    },
-    {
-      title: "Active Projects",
-      value: 18,
-      change: "+4 in progress",
-      icon: <LuBuilding2 className="w-5 h-5" />,
-      color: "text-teal-700",
-      accentBg: "bg-teal-50 border-teal-200/80",
-    },
-    {
-      title: "Job Vacancies",
-      value: 12,
-      change: "All active",
-      icon: <LuCompass className="w-5 h-5" />,
-      color: "text-cyan-700",
-      accentBg: "bg-cyan-50 border-cyan-200/80",
-    },
-    {
-      title: "Emergency Hotlines",
-      value: 6,
-      change: "24/7 Monitored",
-      icon: <LuPhoneCall className="w-5 h-5" />,
-      color: "text-amber-700",
-      accentBg: "bg-amber-50 border-amber-200/80",
-    },
-  ];
+  const [timeframe, setTimeframe] = useState<"monthly" | "yearly">("monthly");
+  const [hoveredDataIndex, setHoveredDataIndex] = useState<number | null>(null);
 
   const hotlines: Hotline[] = [
     {
       name: "MDRRMO Lupi",
-      number: "0912-345-6789",
+      number: "0909-821-4054",
       department: "Disaster Response",
     },
     {
       name: "Lupi PNP Station",
-      number: "0998-765-4321",
+      number: "0998-598-5973",
       department: "Police Emergency",
     },
     {
-      name: "Lupi Rural Health Unit",
-      number: "(054) 881-1234",
-      department: "Medical Hotline",
+      name: "Lupi Bureau of Fire Protection",
+      number: "0906-706-6481",
+      department: "Fire Response",
     },
   ];
 
-  const recentActivities = [
-    {
-      action: "New Announcement Posted",
-      target: "Coastal Clean-up Drive 2026",
-      time: "10 mins ago",
-    },
-    {
-      action: "Project Status Updated",
-      target: "Bridge Improvement Barangay San Pedro",
-      time: "2 hours ago",
-    },
-    {
-      action: "Hotline Updated",
-      target: "MDRRMO Secondary Line",
-      time: "Yesterday",
-    },
-  ];
 
   const handleCopy = (number: string) => {
     navigator.clipboard.writeText(number);
     setCopiedNumber(number);
     setTimeout(() => setCopiedNumber(null), 2000);
   };
+
+  // Dynamic calculations for chart
+  const activeDataset = timeframe === "monthly" ? MONTHLY_DATA : YEARLY_DATA;
+  const maxCount = Math.max(...activeDataset.map((d) => d.count));
+  const totalVisitors = activeDataset.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  );
+  const avgVisitors = Math.round(totalVisitors / activeDataset.length);
+
+  // SVG Chart path generation (wider width for full month labels)
+  const chartHeight = 185;
+  const chartWidth = 850;
+  const points = activeDataset.map((d, idx) => {
+    const x = (idx / (activeDataset.length - 1)) * (chartWidth - 80) + 40;
+    const y = chartHeight - (d.count / maxCount) * (chartHeight - 40) - 20;
+    return { x, y, ...d };
+  });
+
+  const pathD = points.reduce((acc, point, i) => {
+    if (i === 0) return `M ${point.x} ${point.y}`;
+    const prev = points[i - 1];
+    const cx = (prev.x + point.x) / 2;
+    return `${acc} C ${cx} ${prev.y}, ${cx} ${point.y}, ${point.x} ${point.y}`;
+  }, "");
+
+  const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight} L ${points[0].x} ${chartHeight} Z`;
 
   return (
     <motion.div
@@ -151,7 +141,7 @@ export default function DashboardPage() {
       {/* Hero Banner with Emergency Hotlines */}
       <motion.div
         variants={animate.itemVariants}
-        className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
+        className="w-full relative rounded-3xl overflow-hidden bg-linear-to-r from-emerald-900 via-teal-800 to-slate-900 shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
       >
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -209,7 +199,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Decorative Overlay Pattern */}
-        <div className="absolute inset-x-0 bottom-0 pointer-events-none opacity-50 mix-blend-overlay">
+        <div className="absolute inset-x-0 bottom-0 pointer-events-none opacity-40 mix-blend-overlay">
           <img
             src={Pattern}
             className="w-full object-cover -scale-y-100 h-32"
@@ -218,109 +208,232 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* Metrics Cards Grid */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {metrics.map((card, idx) => (
-          <motion.div
-            variants={animate.itemVariants}
-            key={idx}
-            className="group relative rounded-2xl  bg-white border border-slate-200/80 hover:border-emerald-300 p-5 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col justify-between h-44"
-          >
-            {/* Top row with icon & status badge */}
-            <div className="flex items-center justify-between">
-              <div
-                className={`p-3 rounded-2xl border ${card.accentBg} ${card.color}`}
-              >
-                {card.icon}
-              </div>
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                <LuTrendingUp className="w-3 h-3 text-emerald-600" />
-                {card.change}
-              </span>
-            </div>
-
-            {/* Bottom Info */}
-            <div>
-              <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-1">
-                {card.value}
-              </h3>
-              <p className="text-xs font-semibold text-slate-500 group-hover:text-slate-700 transition-colors">
-                {card.title}
-              </p>
-            </div>
-
-            {/* Hover Accent Glow */}
-            <div className="absolute inset-0 bg-linear-to-tr from-emerald-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Bottom Section: Recent Activity & Quick Operations */}
+      {/* VISITOR ANALYTICS SECTION WITH MONTHLY & YEARLY LABELS */}
       <motion.div
         variants={animate.itemVariants}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        className="w-full rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col gap-6"
       >
-        {/* Recent Activity Log */}
-        <div className="lg:col-span-2 rounded-2xl bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <LuClock className="text-emerald-700" />
-              Recent System Activity
-            </h3>
-            <span className="text-xs font-medium text-slate-500">
-              Real-time Log
-            </span>
+        {/* Analytics Top Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <LuTrendingUp className="text-emerald-600 w-5 h-5" />
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                Portal Visitor Analytics (
+                {timeframe === "monthly"
+                  ? "Monthly Breakdown"
+                  : "Yearly Trends"}
+                )
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Real-time public portal traffic & engagement statistics
+            </p>
           </div>
 
-          <div className="space-y-3">
-            {recentActivities.map((act, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/60 text-xs"
-              >
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold text-slate-800">
-                    {act.action}
-                  </span>
-                  <span className="text-slate-500">{act.target}</span>
-                </div>
-                <span className="text-slate-400 text-[11px] font-mono">
-                  {act.time}
-                </span>
-              </div>
-            ))}
+          {/* Timeframe Filter Switch Button */}
+          <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 self-start sm:self-auto">
+            <button
+              onClick={() => setTimeframe("monthly")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                timeframe === "monthly"
+                  ? "bg-white text-emerald-800 shadow-sm border border-slate-200/60"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <LuCalendar className="w-3.5 h-3.5" />
+              <span>Monthly</span>
+            </button>
+            <button
+              onClick={() => setTimeframe("yearly")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                timeframe === "yearly"
+                  ? "bg-white text-emerald-800 shadow-sm border border-slate-200/60"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <LuUsers className="w-3.5 h-3.5" />
+              <span>Yearly</span>
+            </button>
           </div>
         </div>
 
-        {/* System Quick Links */}
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
-          <h3 className="text-base font-bold text-slate-900 mb-4">
-            Quick Shortcuts
-          </h3>
-          <div className="grid grid-cols-1 gap-2.5">
-            <button className="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-200 text-left text-xs font-semibold text-slate-700 hover:text-emerald-800 transition-colors flex items-center justify-between cursor-pointer">
-              <div className="flex items-center gap-2.5">
-                <LuBuilding2 className="text-emerald-700 w-4 h-4" />
-                <span>Manage Municipal Projects</span>
-              </div>
-              <LuChevronRight className="text-slate-400" />
-            </button>
+        {/* Analytics Stats Overview Widgets */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center gap-3">
+            <div className="p-3 bg-emerald-500/10 text-emerald-700 rounded-xl">
+              <LuEye className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-xs text-slate-500 font-medium block">
+                Total Visitors ({timeframe})
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-900">
+                {totalVisitors.toLocaleString()}
+              </span>
+            </div>
+          </div>
 
-            <button className="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-200 text-left text-xs font-semibold text-slate-700 hover:text-emerald-800 transition-colors flex items-center justify-between cursor-pointer">
-              <div className="flex items-center gap-2.5">
-                <LuCompass className="text-emerald-700 w-4 h-4" />
-                <span>Update Tourist Destinations</span>
-              </div>
-              <LuChevronRight className="text-slate-400" />
-            </button>
+          <div className="p-4 rounded-2xl bg-teal-50/50 border border-teal-100 flex items-center gap-3">
+            <div className="p-3 bg-teal-500/10 text-teal-700 rounded-xl">
+              <LuTrendingUp className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-xs text-slate-500 font-medium block">
+                Average Traffic
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-900">
+                {avgVisitors.toLocaleString()} /{" "}
+                {timeframe === "monthly" ? "mo" : "yr"}
+              </span>
+            </div>
+          </div>
 
-            <button className="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-200 text-left text-xs font-semibold text-slate-700 hover:text-emerald-800 transition-colors flex items-center justify-between cursor-pointer">
-              <div className="flex items-center gap-2.5">
-                <LuPhoneCall className="text-emerald-700 w-4 h-4" />
-                <span>Edit Emergency Hotline List</span>
+          <div className="p-4 rounded-2xl bg-cyan-50/50 border border-cyan-100 flex items-center gap-3">
+            <div className="p-3 bg-cyan-500/10 text-cyan-700 rounded-xl">
+              <LuUsers className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-xs text-slate-500 font-medium block">
+                Peak Traffic
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-900">
+                {maxCount.toLocaleString()}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* SVG Animated Line Chart with Month Labels */}
+        <div className="relative w-full overflow-x-auto pt-4 pb-4">
+          <div className="min-w-187.5 relative">
+            <svg
+              viewBox={`0 0 ${chartWidth} ${chartHeight + 25}`}
+              className="w-full h-auto overflow-visible"
+            >
+              <defs>
+                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#059669" />
+                  <stop offset="50%" stopColor="#0d9488" />
+                  <stop offset="100%" stopColor="#0891b2" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Background Grid Lines */}
+              {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
+                const y = chartHeight * ratio;
+                return (
+                  <line
+                    key={i}
+                    x1="20"
+                    y1={y}
+                    x2={chartWidth - 20}
+                    y2={y}
+                    stroke="#e2e8f0"
+                    strokeDasharray="4 4"
+                  />
+                );
+              })}
+
+              <AnimatePresence mode="wait">
+                {/* Area Gradient Fill */}
+                <motion.path
+                  key={`area-${timeframe}`}
+                  d={areaD}
+                  fill="url(#chartGradient)"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6 }}
+                />
+
+                {/* Main Line */}
+                <motion.path
+                  key={`line-${timeframe}`}
+                  d={pathD}
+                  fill="none"
+                  stroke="url(#lineGradient)"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: 1.2, ease: "easeInOut" }}
+                />
+              </AnimatePresence>
+
+              {/* Interactive Data Points and Month Labels */}
+              {points.map((p, idx) => (
+                <g key={idx} className="cursor-pointer">
+                  {/* Invisible hover area */}
+                  <rect
+                    x={p.x - 30}
+                    y={0}
+                    width={60}
+                    height={chartHeight + 25}
+                    fill="transparent"
+                    onMouseEnter={() => setHoveredDataIndex(idx)}
+                    onMouseLeave={() => setHoveredDataIndex(null)}
+                  />
+
+                  {/* Pulsing Outer Ring on Hover */}
+                  {hoveredDataIndex === idx && (
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={10}
+                      className="fill-emerald-400/30 stroke-emerald-500 animate-ping"
+                    />
+                  )}
+
+                  {/* Circle Marker */}
+                  <motion.circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={hoveredDataIndex === idx ? 6 : 4.5}
+                    className={`${
+                      hoveredDataIndex === idx
+                        ? "fill-emerald-600 stroke-white stroke-2"
+                        : "fill-white stroke-emerald-600 stroke-2"
+                    } transition-all duration-200`}
+                  />
+
+                  {/* X-Axis Month / Year Labels */}
+                  <text
+                    x={p.x}
+                    y={chartHeight + 22}
+                    textAnchor="middle"
+                    className={`text-[11px] font-bold ${
+                      hoveredDataIndex === idx
+                        ? "fill-emerald-700 font-extrabold"
+                        : "fill-slate-500"
+                    } transition-colors`}
+                  >
+                    {p.label}
+                  </text>
+                </g>
+              ))}
+            </svg>
+
+            {/* Hover Tooltip Overlay */}
+            {hoveredDataIndex !== null && (
+              <div
+                className="absolute pointer-events-none transform -translate-x-1/2 -translate-y-full bg-slate-900 text-white text-xs py-1.5 px-3 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center gap-0.5 z-20"
+                style={{
+                  left: `${(points[hoveredDataIndex].x / chartWidth) * 100}%`,
+                  top: `${points[hoveredDataIndex].y + 5}px`,
+                }}
+              >
+                <span className="text-[10px] text-emerald-400 font-semibold uppercase">
+                  {points[hoveredDataIndex].label}
+                </span>
+                <span className="font-extrabold text-sm">
+                  {points[hoveredDataIndex].count.toLocaleString()} visitors
+                </span>
               </div>
-              <LuChevronRight className="text-slate-400" />
-            </button>
+            )}
           </div>
         </div>
       </motion.div>

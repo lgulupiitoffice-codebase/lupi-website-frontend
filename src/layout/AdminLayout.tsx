@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 
 export default function AdminLayout() {
-  const { logout } = useAuth();
+  const { logoutAll } = useAuth();
   const [ clickedLogout, setClickedLogout] = useState<boolean>(false);
 const handleLogoutModal = () =>{
   setClickedLogout(!clickedLogout);
@@ -17,7 +17,7 @@ const handleLogoutModal = () =>{
     <div className="flex w-screen">
       {clickedLogout && 
       <div className="inset-0 z-80 fixed bg-slate-950/40 flex items-center justify-center">
-        <LogoutConfirmationModal close={handleLogoutModal} onLogout={logout}/>
+        <LogoutConfirmationModal close={handleLogoutModal} onLogout={logoutAll}/>
       </div> }
       <Sidebar openLogoutModal={handleLogoutModal} />
       <main className="w-full">
