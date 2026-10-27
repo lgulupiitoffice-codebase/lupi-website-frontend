@@ -7,7 +7,6 @@ import {
   IoCheckmarkOutline,
 } from "react-icons/io5";
 import {
-  LuPlus,
   LuTrendingUp,
   LuUsers,
   LuCalendar,
@@ -19,7 +18,6 @@ import {
   fetchFreshVisitor,
   getCachedVisitor,
   isVisitorCacheStale,
-  type IVisitor,
   type IVisitorAnalyticsResponse,
 } from "@/axios/visitor/visitor-api";
 import toast from "react-hot-toast";
@@ -30,30 +28,8 @@ interface Hotline {
   department: string;
 }
 
-// Updated Monthly Data with Full Month Names for Clearer Labeling
-const MONTHLY_DATA = [
-  { label: "January", count: 2400 },
-  { label: "February", count: 3200 },
-  { label: "March", count: 2800 },
-  { label: "April", count: 4500 },
-  { label: "May", count: 5200 },
-  { label: "June", count: 4800 },
-  { label: "July", count: 6100 },
-  { label: "August", count: 5900 },
-  { label: "September", count: 7200 },
-  { label: "October", count: 8100 },
-  { label: "November", count: 7600 },
-  { label: "December", count: 9400 },
-];
 
-const YEARLY_DATA = [
-  { label: "2021", count: 28000 },
-  { label: "2022", count: 42000 },
-  { label: "2023", count: 58000 },
-  { label: "2024", count: 74000 },
-  { label: "2025", count: 89000 },
-  { label: "2026", count: 105000 },
-];
+
 
 export default function DashboardPage() {
   const animate = useInOutAnimation();
