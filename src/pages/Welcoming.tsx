@@ -9,7 +9,8 @@ import Background from "@/assets/back.jpg";
 import { FaFacebook } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import SplashScreen from "@/components/SplashScreen/SplashScreen";
-import EyeTicker from "@/components/Gallery/EyeTicker";
+import toast from "react-hot-toast";
+import { trackVisitor } from "@/axios/visitor/visitor-api";
 
 interface WelcomingProps {
   onClose?: () => void;
@@ -45,6 +46,19 @@ export default function Welcoming({ onClose }: WelcomingProps) {
   if (showSplash) {
     return <SplashScreen />;
   }
+
+  const handleCountVisitor = async () => {
+    try {
+      await trackVisitor();
+      handleClose();
+    } catch (error) {
+      console.error("Failed to track visitor:", error);
+
+      toast.error(
+        error instanceof Error ? error.message : "Failed to track visitor.",
+      );
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -136,7 +150,7 @@ export default function Welcoming({ onClose }: WelcomingProps) {
                 transition={{ delay: 0.5 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={handleClose}
+                onClick={handleCountVisitor}
                 className="mt-2 px-6 py-2.5 rounded-full bg-linear-to-r from-emerald-500 to-teal-600 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-300 cursor-pointer border border-emerald-400/30"
               >
                 Explore Lupi Website &rarr;

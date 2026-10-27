@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   IoNotificationsSharp,
@@ -15,6 +15,14 @@ import {
 } from "react-icons/lu";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
+import {
+  fetchFreshVisitor,
+  getCachedVisitor,
+  isVisitorCacheStale,
+  type IVisitor,
+  type IVisitorAnalyticsResponse,
+} from "@/axios/visitor/visitor-api";
+import toast from "react-hot-toast";
 
 interface Hotline {
   name: string;
@@ -52,6 +60,78 @@ export default function DashboardPage() {
   const [copiedNumber, setCopiedNumber] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<"monthly" | "yearly">("monthly");
   const [hoveredDataIndex, setHoveredDataIndex] = useState<number | null>(null);
+  const [analytics, setAnalytics] = useState<IVisitorAnalyticsResponse>();
+  const [loading, setLoading] = useState(true);
+
+  // Fetch Visitor Analytics
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadVisitor = async () => {
+      try {
+        /*
+         * 1. READ CACHE FIRST
+         */
+        const cachedVisitor = getCachedVisitor();
+
+        if (cachedVisitor && isMounted) {
+          setAnalytics(cachedVisitor);
+          setLoading(false);
+        } else if (isMounted) {
+          setLoading(true);
+        }
+
+        /*
+         * 2. CHECK IF REVALIDATION IS NEEDED
+         */
+        const shouldRevalidate = !cachedVisitor || isVisitorCacheStale();
+
+        if (!shouldRevalidate) {
+          return;
+        }
+
+        /*
+         * 3. FETCH FRESH DATA FROM BACKEND
+         */
+        const response = await fetchFreshVisitor();
+
+        if (!isMounted) return;
+
+        /*
+         * 4. UPDATE ONLY IF DATA CHANGED
+         */
+        setAnalytics((currentAnalytics) => {
+          const currentData = JSON.stringify(currentAnalytics);
+          const freshData = JSON.stringify(response);
+
+          if (currentData === freshData) {
+            return currentAnalytics;
+          }
+
+          return response;
+        });
+      } catch (error) {
+        console.error("Failed to load visitor analytics:", error);
+
+        /*
+         * 5. SHOW ERROR ONLY IF NO CACHE EXISTS
+         */
+        if (!getCachedVisitor() && isMounted) {
+          toast.error("Failed to load visitor analytics.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadVisitor();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const hotlines: Hotline[] = [
     {
@@ -71,15 +151,16 @@ export default function DashboardPage() {
     },
   ];
 
-
   const handleCopy = (number: string) => {
     navigator.clipboard.writeText(number);
     setCopiedNumber(number);
     setTimeout(() => setCopiedNumber(null), 2000);
   };
 
+  if (!analytics?.monthlyData) return;
   // Dynamic calculations for chart
-  const activeDataset = timeframe === "monthly" ? MONTHLY_DATA : YEARLY_DATA;
+  const activeDataset =
+    timeframe === "monthly" ? analytics?.monthlyData : analytics?.yearlyData;
   const maxCount = Math.max(...activeDataset.map((d) => d.count));
   const totalVisitors = activeDataset.reduce(
     (sum, item) => sum + item.count,
@@ -128,13 +209,6 @@ export default function DashboardPage() {
           <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
             Welcome back to Lupi Municipal Administrative Control Center.
           </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm transition-all shadow-md shadow-emerald-700/20 active:scale-95 cursor-pointer">
-            <LuPlus className="w-4 h-4 stroke-3" />
-            <span>New Announcement</span>
-          </button>
         </div>
       </motion.div>
 
