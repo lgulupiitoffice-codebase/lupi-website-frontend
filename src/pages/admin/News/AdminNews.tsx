@@ -528,7 +528,7 @@ export default function AdminNews() {
         {selectedNews && (
           <EditModal
             news={selectedNews}
-            onReelUpdated={fetchNews}
+            onNewsUpdated={fetchNews}
             closeModal={handleCloseEventModal}
           />
         )}

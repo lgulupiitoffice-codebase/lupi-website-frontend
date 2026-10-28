@@ -32,7 +32,7 @@ export default function DeleteModal({
           <AlertTriangle className="w-6 h-6" />
         </div>
 
-        <h3 className="text-lg font-extrabold text-slate-900">Delete Legislative?</h3>
+        <h3 className="text-lg font-extrabold text-slate-900">Delete News?</h3>
         <p className="text-xs text-slate-500 mt-2 leading-relaxed">
           Are you sure you want to delete{" "}
           <strong className="text-slate-800">"{legislative}"</strong>? This action
