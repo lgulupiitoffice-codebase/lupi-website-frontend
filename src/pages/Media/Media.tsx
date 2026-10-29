@@ -166,6 +166,9 @@ export default function Media() {
       year: "numeric",
     });
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <section
@@ -252,8 +255,6 @@ export default function Media() {
                   community cultural events, and municipal announcements.
                 </p>
               </div>
-
-            
             </div>
           </div>
         </motion.div>

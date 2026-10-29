@@ -340,6 +340,9 @@ export default function AdminProjects() {
       setIsDeleting(false);
     }
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <>
       <section

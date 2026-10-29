@@ -2,7 +2,6 @@ import {
   updateLegislative,
   type Legislative,
 } from "@/axios/legislative/legislative-api";
-import { updateProject, type Projects } from "@/axios/project/project-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,

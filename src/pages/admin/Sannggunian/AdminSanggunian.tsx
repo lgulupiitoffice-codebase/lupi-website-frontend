@@ -274,6 +274,9 @@ export default function AdminSanggunian() {
       year: "numeric",
     });
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <>

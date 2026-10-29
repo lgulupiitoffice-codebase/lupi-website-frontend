@@ -4,23 +4,9 @@ import {
   isDepartmentCacheStale,
   type Department,
 } from "@/axios/department/departement-api";
-import { createEvent } from "@/axios/events/event-api";
 import { createService } from "@/axios/services/service-api";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Calendar,
-  Clock,
-  FileText,
-  Globe,
-  Info,
-  MapPin,
-  Phone,
-  Pin,
-  Plus,
-  Trash2,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { Clock, FileText, Globe, MapPin, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -252,7 +238,9 @@ export default function AddModal({
       setIsSubmitting(false);
     }
   };
-
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <AnimatePresence>
       <motion.div

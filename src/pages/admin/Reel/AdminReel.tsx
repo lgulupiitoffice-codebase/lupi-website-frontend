@@ -5,12 +5,10 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,
   Trash2,
-  Eye,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 
@@ -18,14 +16,7 @@ import toast from "react-hot-toast";
 import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
-import {
-  deleteLegislative,
-  fetchFreshLegislative,
-  getCachedLegislatives,
-  getLegislativeById,
-  isLegislativeCacheStale,
-  type Legislative,
-} from "@/axios/legislative/legislative-api";
+
 import {
   deleteReel,
   fetchFreshReel,
@@ -269,6 +260,9 @@ export default function AdminReel() {
       year: "numeric",
     });
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <>

@@ -297,6 +297,9 @@ export default function AdminBarangay() {
       setIsDeleting(false);
     }
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <>
       <section

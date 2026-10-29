@@ -18,7 +18,7 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 
-import {  getNewsById, type News } from "@/axios/news/news-api";
+import { getNewsById, type News } from "@/axios/news/news-api";
 import { IoNotificationsSharp } from "react-icons/io5";
 import {
   deleteEmployee,
@@ -355,6 +355,10 @@ export default function AdminNews() {
       setIsDeleting(false);
     }
   };
+
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <>

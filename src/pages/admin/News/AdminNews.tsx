@@ -26,9 +26,7 @@ import {
   isNewsCacheStale,
   type News,
 } from "@/axios/news/news-api";
-import {
-  IoNotificationsSharp,
-} from "react-icons/io5";
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export default function AdminNews() {
   const animate = useInOutAnimation();
@@ -265,7 +263,9 @@ export default function AdminNews() {
       year: "numeric",
     });
   };
-
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <>
       <section
@@ -283,7 +283,6 @@ export default function AdminNews() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          
           {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
@@ -310,8 +309,6 @@ export default function AdminNews() {
                 System Live
               </span>
             </div>
-
-          
 
             {/* Decorative Overlay Pattern */}
           </motion.div>

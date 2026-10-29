@@ -324,7 +324,9 @@ export default function AdminService() {
       setIsDeleting(false);
     }
   };
-
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <>
       <section

@@ -6,12 +6,7 @@ import {
   IoCopyOutline,
   IoCheckmarkOutline,
 } from "react-icons/io5";
-import {
-  LuTrendingUp,
-  LuUsers,
-  LuCalendar,
-  LuEye,
-} from "react-icons/lu";
+import { LuTrendingUp, LuUsers, LuCalendar, LuEye } from "react-icons/lu";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import {
@@ -27,9 +22,6 @@ interface Hotline {
   number: string;
   department: string;
 }
-
-
-
 
 export default function DashboardPage() {
   const animate = useInOutAnimation();
@@ -161,6 +153,10 @@ export default function DashboardPage() {
   }, "");
 
   const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight} L ${points[0].x} ${chartHeight} Z`;
+
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <motion.div

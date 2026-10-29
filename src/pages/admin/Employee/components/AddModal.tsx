@@ -7,7 +7,7 @@ import {
 import { createEmployee } from "@/axios/employee/employee-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
+import { Clock, FolderBookmark,  UploadCloud, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -158,6 +158,9 @@ export default function AddModal({
       isMounted = false;
     };
   }, []);
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <AnimatePresence>

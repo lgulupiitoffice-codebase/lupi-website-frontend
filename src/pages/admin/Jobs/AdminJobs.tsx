@@ -267,6 +267,9 @@ export default function AdminJobs() {
       setIsDeleting(false);
     }
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <>
       <section
