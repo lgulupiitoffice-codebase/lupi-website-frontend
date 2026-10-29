@@ -7,7 +7,6 @@ import {
   Users,
   Waves,
 } from "lucide-react";
-import Mayor from "@/assets/Official-Mayor-removebg.png";
 
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";

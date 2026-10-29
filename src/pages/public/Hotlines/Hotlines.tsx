@@ -3,10 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   PhoneCall,
   ShieldAlert,
-  HeartPulse,
   Flame,
   Siren,
-  Building2,
   Search,
 } from "lucide-react";
 import HotlineCard from "./components/HotlineCard";

@@ -1,8 +1,4 @@
-import {
-  createBarangay,
-  updateBarangay,
-  type Barangay,
-} from "@/axios/barangay/barangay-api";
+import { createBarangay } from "@/axios/barangay/barangay-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
@@ -341,6 +337,7 @@ export default function AddModal({
                 {official.map((d, index) => (
                   <div key={index} className="flex items-center gap-2 w-full ">
                     <input
+                      defaultValue={d}
                       type="text"
                       placeholder="Enter Kagawad"
                       onChange={(e) => {
@@ -391,6 +388,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                          defaultValue={item.title}
                           type="text"
                           placeholder="Service Name (e.g. Barangay Certificate)"
                           onChange={(e) => {

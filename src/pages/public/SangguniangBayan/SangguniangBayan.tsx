@@ -297,6 +297,9 @@ export default function SangguniangBayan() {
       ),
     ].sort((a, b) => Number(b) - Number(a));
   }, [legislativeData]);
+   if (!loading) {
+    console.log("Successfully fetched");
+  }
   return (
     <section
       id="sanggunian"

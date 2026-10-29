@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import TreePlanting from "@/assets/news/mayor-2.jpg";
-import SB from "@/assets/news/image_lupi30.jpg";
-import Multipurpose from "@/assets/news/image_lupi6.jpg";
+
 import Municipal from "@/assets/logos-webp/LGU-NEW.webp";
 import {
   Search,
@@ -24,96 +22,6 @@ import {
   type News,
 } from "@/axios/news/news-api";
 import toast from "react-hot-toast";
-
-interface NewsItem {
-  id: string;
-  title: string;
-  excerpt: string;
-  content: string[]; // Expanded rich content array for detailed modal view
-  category: "Government" | "Advisory" | "Community" | "Infrastructure";
-  date: string;
-  readTime: string;
-  image: string;
-  author?: string;
-  department?: string;
-  isPinned?: boolean;
-  isAlert?: boolean;
-}
-
-const NEWS_DATA: NewsItem[] = [
-  {
-    id: "1",
-    title: "DPWH & LGU Road Maintenance Update along Andaya Highway",
-    excerpt:
-      "Engineers are regulating traffic along the main thoroughfare to complete ongoing road stabilization and box culvert repairs safely.",
-    content: [
-      "The Department of Public Works and Highways (DPWH), in coordination with the Local Government Unit (LGU) of Lupi, Camarines Sur, announces ongoing road maintenance and structural reinforcement operations along critical sections of the Maharlika / Andaya Highway.",
-      "Heavy machinery and engineering teams are actively rehabilitating box culverts and reinforcing slopes prone to erosion during heavy rainfall. To maintain public safety, continuous single-lane traffic schemes are being implemented in affected barangays.",
-      "Motorists and commercial transport operators are advised to expect minor travel delays during peak hours (6:00 AM – 9:00 AM and 4:00 PM – 7:00 PM). LGU traffic enforcers and PNP officers are deployed 24/7 on-site to direct vehicle flow.",
-      "For urgent road emergencies or roadside assistance, please contact the Lupi Disaster Risk Reduction and Management Office (MDRRMO) hotline.",
-    ],
-    category: "Advisory",
-    date: "Sep 05, 2026",
-    readTime: "2 min read",
-    author: "Engr. R. Santos",
-    department: "Municipal Engineering & MDRRMO",
-    image:
-      "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800",
-    isPinned: true,
-    isAlert: true,
-  },
-  {
-    id: "2",
-    title: "Tree Planting Initiative at Bicol Natural Park (Brgy. Sooc)",
-    excerpt:
-      "Over 8,000 volunteers and LGU officials join hands to plant native trees in an effort to rehabilitate open forest lands.",
-    content: [
-      "In observance of National Environmental Month, over 8,000 community volunteers, youth organizations, and LGU officials gathered at Barangay Sooc to participate in the 2026 Tree Planting Initiative across the Bicol Natural Park reserve.",
-      "The activity targeted degraded forest boundaries, planting thousands of native hardwood seedlings including Narra, Molave, and White Lauan. The initiative aims to enhance local biodiversity and mitigate soil erosion across watersheds.",
-      "Mayor and local council members expressed gratitude to the DENR and local barangay councils for providing logistical support and ensuring post-planting monitoring programs.",
-    ],
-    category: "Community",
-    date: "Aug 28, 2026",
-    readTime: "4 min read",
-    author: "Environment Office",
-    department: "MENRO Lupi",
-    image: TreePlanting,
-  },
-  {
-    id: "3",
-    title: "Lupi Municipal Council Passes New Farmers Support Resolution",
-    excerpt:
-      "The Sangguniang Bayan approves financial assistance packages and seed allocation programs for local agricultural cooperatives.",
-    content: [
-      "The Sangguniang Bayan of Lupi has officially passed Resolution No. 42-2026, granting comprehensive financial subsidies, organic fertilizer grants, and high-yield seed allocations to recognized local farming cooperatives.",
-      "This ordinance is structured to cushion local agricultural workers against fluctuating market prices and climate uncertainties while promoting sustainable farming techniques.",
-      "Registration for beneficiary validation is currently ongoing across all barangay halls through the Municipal Agriculture Office (MAO).",
-    ],
-    category: "Government",
-    date: "Aug 20, 2026",
-    readTime: "3 min read",
-    author: "Office of the Secretary",
-    department: "Sangguniang Bayan",
-    image: SB,
-  },
-  {
-    id: "4",
-    title: "Multi-Purpose Gymnasium Construction Reaches Phase 2",
-    excerpt:
-      "Progress continues on schedule for the new town center facility designed to house local sports leagues and emergency shelter operations.",
-    content: [
-      "Construction for the Lupi Civic & Sports Multi-Purpose Gymnasium has officially entered Phase 2, focusing on the installation of structural steel roofing trusses and interior concrete stands.",
-      "Once completed, the state-of-the-art complex will serve dual roles: hosting municipal sporting events and serving as a disaster-resilient evacuation facility capable of housing up to 1,200 individuals.",
-      "Completion for Phase 2 is targeted for late Q4 2026.",
-    ],
-    category: "Infrastructure",
-    date: "Aug 12, 2026",
-    readTime: "5 min read",
-    author: "Project Management Team",
-    department: "Lupi Infrastructure Office",
-    image: Multipurpose,
-  },
-];
 
 const CATEGORIES = [
   "All",
@@ -250,7 +158,6 @@ export default function NewsSection() {
     return matchesCategory && matchesSearch;
   });
 
- 
   // Format Date
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -259,6 +166,9 @@ export default function NewsSection() {
       year: "numeric",
     });
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <section className="py-25 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-screen font-sans relative">

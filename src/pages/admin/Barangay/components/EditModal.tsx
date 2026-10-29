@@ -2,8 +2,6 @@ import { updateBarangay, type Barangay } from "@/axios/barangay/barangay-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
-  Calendar,
-  CircleCheckBig,
   CircleDollarSign,
   Clock,
   FileText,

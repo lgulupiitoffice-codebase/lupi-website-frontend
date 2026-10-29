@@ -382,6 +382,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                          defaultValue={item.requirement}
                           type="text"
                           placeholder="Enter Requirements"
                           onChange={(e) => {
@@ -449,6 +450,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                          defaultValue={item.step}
                           type="text"
                           placeholder="Enter Step"
                           onChange={(e) => {
@@ -558,6 +560,7 @@ export default function AddModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <input
+                          defaultValue={item.title}
                           type="text"
                           placeholder="Form's title..."
                           onChange={(e) => {

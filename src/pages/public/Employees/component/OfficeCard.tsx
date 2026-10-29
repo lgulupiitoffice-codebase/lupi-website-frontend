@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { BsBank } from "react-icons/bs";
 
 interface OfficeCardProps {
@@ -10,12 +10,10 @@ interface OfficeCardProps {
 }
 
 export default function OfficeCard({
-  title ,
-  value = 0 ,
+  title,
+  value = 0,
   icon,
 }: OfficeCardProps) {
-  const [count, setCount] = useState(0);
-
   useEffect(() => {
     let frame: number;
     const duration = 900;
@@ -23,8 +21,6 @@ export default function OfficeCard({
 
     const tick = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
-      setCount(Math.round(eased * value));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
 
@@ -71,7 +67,6 @@ export default function OfficeCard({
         <h1 className=" text-xl font-semibold tracking-wide text-slate-900">
           {title}
         </h1>
-       
       </div>
     </div>
   );

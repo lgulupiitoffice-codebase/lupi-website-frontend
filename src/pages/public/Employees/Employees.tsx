@@ -17,8 +17,6 @@ import {
   type Department,
 } from "@/axios/department/departement-api";
 
-
-
 export default function Employees() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [department, setDepartment] = useState<Department[]>([]);
@@ -207,6 +205,9 @@ export default function Employees() {
       emp.employeeName.toLowerCase().includes(filterQuery.toLowerCase()) ||
       emp.position.toLowerCase().includes(filterQuery.toLowerCase()),
   );
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <section className="min-h-screen w-screen relative py-20 lg:px-20 px-5 flex flex-col items-center bg-slate-50">
@@ -268,7 +269,7 @@ export default function Employees() {
               <div className="p-6 bg-slate-100/80 border-b border-slate-200 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="p-3 rounded-xl bg-emerald-100 text-emerald-700 text-xl border border-emerald-200">
-                    <BsBank className="w-3 h-3"/>
+                    <BsBank className="w-3 h-3" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -301,7 +302,7 @@ export default function Employees() {
               </div>
 
               {/* Employee List */}
-              
+
               <div className="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50/30">
                 {filteredEmployees && filteredEmployees.length > 0 ? (
                   employees

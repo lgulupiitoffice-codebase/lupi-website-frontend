@@ -186,8 +186,6 @@ export default function JobVacanciesSection() {
     return filteredJobs.slice(start, start + itemsPerPage);
   }, [filteredJobs, currentPage]);
 
-  
-
   // Format Date
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -196,6 +194,9 @@ export default function JobVacanciesSection() {
       year: "numeric",
     });
   };
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <section
@@ -475,7 +476,6 @@ export default function JobVacanciesSection() {
                         </td>
                         <td className="py-3.5 px-5 font-bold text-emerald-800">
                           {selectedJob.jobPosition}{" "}
-                          
                         </td>
                       </tr>
                       <tr>

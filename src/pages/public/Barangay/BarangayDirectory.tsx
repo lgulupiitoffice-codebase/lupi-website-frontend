@@ -217,6 +217,9 @@ export default function BarangayDirectory() {
   };
 
   const animate = useInOutAnimation();
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
 
   return (
     <section className="w-full bg-slate-50 text-slate-900 font-sans min-h-screen pb-24">
