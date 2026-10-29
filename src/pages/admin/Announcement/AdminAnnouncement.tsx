@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar as CalendarIcon,
   ArrowRight,
-  Bell,
   X,
   Search,
   ChevronLeft,
@@ -51,7 +50,6 @@ export default function Announcement() {
   const [selectedEvents, setSelectedEvents] = useState<Event[]>([]);
   const [openEventListModal, setOpenEventListModal] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
-  const [loading, setLoading] = useState(true);
   const [openEventModal, setOpenEventModal] = useState(false);
   const [selectedEventID, setSelectedEventID] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<Event>();
@@ -89,8 +87,6 @@ export default function Announcement() {
       });
     } catch (error) {
       console.error("Failed to load announcements:", error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -103,9 +99,6 @@ export default function Announcement() {
 
         if (cachedEvents && isMounted) {
           setEvents(cachedEvents);
-          setLoading(false);
-        } else if (isMounted) {
-          setLoading(true);
         }
 
         const shouldRevalidate = !cachedEvents || isEventsCacheStale();
@@ -134,9 +127,6 @@ export default function Announcement() {
         if (isMounted) {
         }
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
       }
     };
 
