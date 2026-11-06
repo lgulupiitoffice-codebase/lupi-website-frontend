@@ -26,13 +26,7 @@ export default function Footer() {
     { name: "Contact Us", href: "#contact" },
   ];
 
-  const publicServices = [
-    { name: "Mayor's Permit", href: "#" },
-    { name: "Civil Registry", href: "#" },
-    { name: "Social Welfare (MSWDO)", href: "#" },
-    { name: "Barangay Affairs", href: "#" },
-    { name: "Disaster Risk Reduction (MDRRMO)", href: "#" },
-  ];
+
 
   return (
     <footer className="relative w-full bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white overflow-hidden font-sans">
@@ -112,25 +106,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* PUBLIC SERVICES (3 Cols) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-300 border-b border-emerald-800/80 pb-2">
-              Municipal Services
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm font-medium">
-              {publicServices.map((service) => (
-                <li key={service.name}>
-                  <a
-                    href={service.href}
-                    className="text-emerald-100/70 hover:text-white hover:translate-x-1 flex items-center gap-1.5 transition-all"
-                  >
-                    <ChevronRight className="h-3 w-3 text-teal-400" />
-                    <span>{service.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+        
 
           {/* DIRECT CONTACT INFO (3 Cols) */}
           <div className="lg:col-span-3 space-y-4">
