@@ -49,8 +49,8 @@ export default function Welcoming({ onClose }: WelcomingProps) {
 
   const handleCountVisitor = async () => {
     try {
-      await trackVisitor();
       handleClose();
+      await trackVisitor();
     } catch (error) {
       console.error("Failed to track visitor:", error);
 
