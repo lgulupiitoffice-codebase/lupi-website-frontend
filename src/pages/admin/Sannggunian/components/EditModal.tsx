@@ -13,15 +13,19 @@ import {
   Info,
   UploadCloud,
   X,
+  Trash2,
+  ExternalLink,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+
 type EditModalProps = {
   legislative: Legislative;
   closeModal: () => void;
   onLegislativeUpdated: () => void;
 };
+
 export default function EditModal({
   closeModal,
   legislative,
@@ -90,6 +94,7 @@ export default function EditModal({
       setIsSubmitting(false);
     }
   };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -254,40 +259,106 @@ export default function EditModal({
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
-              {/* Media Upload Area */}
+
+              {/* Media Upload & Preview Area */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
                   Legislative Document (PDF)
                 </label>
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
-                  <input
-                    type="file"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] ?? null;
 
-                      console.log("Selected image:", file);
-                      if (!file) return;
-                      setDocument(file);
-                    }}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  />
-
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
-                      <UploadCloud className="w-5 h-5" />
+                {document ? (
+                  /* Case 1: User has selected a NEW document to replace the old one */
+                  <div className="flex items-center justify-between p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div className="overflow-hidden">
+                        <p className="text-xs font-semibold text-slate-700 truncate">
+                          {document.name}
+                        </p>
+                        <p className="text-[10px] text-emerald-600">
+                          New file selected • {(document.size / (1024 * 1024)).toFixed(2)} MB
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-600">
-                      <span className="font-semibold text-emerald-700">
-                        Click to upload
-                      </span>{" "}
-                      or drag and drop
-                    </div>
-                    <p className="text-[10px] text-slate-400">
-                      PDF only (max. 800x400px)
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDocument(null)}
+                      className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                      title="Remove new file"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
+                ) : legislative.documentUrl ? (
+                  /* Case 2: Showing the existing uploaded file from the database */
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50">
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="p-2.5 rounded-xl bg-slate-200 text-slate-700 shrink-0">
+                          <FileText className="w-5 h-5" />
+                        </div>
+                        <div className="overflow-hidden">
+                          <p className="text-xs font-semibold text-slate-700 truncate">
+                            Current Document Attached
+                          </p>
+                          <a
+                            href={legislative.documentUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-emerald-600 hover:underline flex items-center gap-1 mt-0.5"
+                          >
+                            View current PDF <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                      <label className="text-xs font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg cursor-pointer transition-colors shrink-0">
+                        Replace File
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] ?? null;
+                            if (!file) return;
+                            setDocument(file);
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  /* Case 3: No existing file, and no new file selected yet */
+                  <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-emerald-50/30">
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        if (!file) return;
+                        setDocument(file);
+                      }}
+                      className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+                    />
+
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <div className="p-3 rounded-full bg-emerald-100 text-emerald-600">
+                        <UploadCloud className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        <span className="font-semibold text-emerald-700">
+                          Click to upload
+                        </span>{" "}
+                        or drag and drop
+                      </div>
+                      <p className="text-[10px] text-slate-400">
+                        PDF format only
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="">

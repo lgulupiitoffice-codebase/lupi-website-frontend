@@ -1,4 +1,4 @@
-import { createNews, type News } from "@/axios/news/news-api";
+import {  updateNews, type News } from "@/axios/news/news-api";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
@@ -11,7 +11,7 @@ type EditModalProps = {
   onNewsUpdated: () => void;
 };
 
-export default function AddModal({
+export default function EditModal({
   news,
   closeModal,
   onNewsUpdated,
@@ -22,7 +22,7 @@ export default function AddModal({
   const [readingTime, setReadingTime] = useState(news.readingTime || "");
   const [author, setAuthor] = useState(news.author || "");
   const [department, setDepartment] = useState(news.department || "");
-  const [date, setDate] = useState(news.department || "");
+  const [date, setDate] = useState( news.date ? new Date(news.date).toISOString().split("T")[0] : "",);
   const [content, setContent] = useState(news.content || "");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -38,6 +38,7 @@ export default function AddModal({
 
       const formData = new FormData();
 
+
       formData.append("title", title);
       formData.append("category", category);
       formData.append("desc", desc);
@@ -52,13 +53,13 @@ export default function AddModal({
         formData.append("image", image);
       }
 
-      const response = await createNews(formData);
+      const response = await updateNews(news._id,formData);
 
       if (!response.success) {
-        throw new Error(response.message || "Failed to create news.");
+        throw new Error(response.message || "Failed to update news.");
       }
 
-      toast.success(response.message || "News craeted successfully!");
+      toast.success(response.message || "News updated successfully!");
       onNewsUpdated();
 
       closeModal();
@@ -66,7 +67,7 @@ export default function AddModal({
       console.error("Failed to update news:", error);
 
       toast.error(
-        error instanceof Error ? error.message : "Failed to create news.",
+        error instanceof Error ? error.message : "Failed to updated news.",
       );
     } finally {
       setIsSubmitting(false);
