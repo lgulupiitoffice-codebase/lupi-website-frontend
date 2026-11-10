@@ -197,7 +197,7 @@ export default function EditModal({
                   onChange={(e) => setAreaKm2(Number(e.target.value))}
                   type="number"
                   required
-                  placeholder="e.g 8:00-10:00 AM"
+                  placeholder="Enter Area Km2"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -214,7 +214,7 @@ export default function EditModal({
                   onChange={(e) => setEmail(e.target.value)}
                   type="text"
                   required
-                  placeholder="Enter Office Hours"
+                  placeholder="Enter Email"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -229,7 +229,7 @@ export default function EditModal({
                   onChange={(e) => setPhone(e.target.value)}
                   type="text"
                   required
-                  placeholder="e.g 8:00-10:00 AM"
+                  placeholder="Enter Phone Number"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -246,7 +246,7 @@ export default function EditModal({
                   onChange={(e) => setPopulation(Number(e.target.value))}
                   type="number"
                   required
-                  placeholder="Enter Project Cost"
+                  placeholder="Enter Population"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -260,7 +260,7 @@ export default function EditModal({
                   onChange={(e) => setHouseHold(Number(e.target.value))}
                   type="number"
                   required
-                  placeholder="Enter Project Cost"
+                  placeholder="Enter Household"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -277,7 +277,7 @@ export default function EditModal({
                   onChange={(e) => setBarangayName(e.target.value)}
                   type="text"
                   required
-                  placeholder="Project Name"
+                  placeholder="Barangay Name"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -291,7 +291,7 @@ export default function EditModal({
                   onChange={(e) => setCaptain(e.target.value)}
                   type="text"
                   required
-                  placeholder="Contractor Name"
+                  placeholder="Barangay Captain"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
@@ -304,7 +304,7 @@ export default function EditModal({
                   defaultValue={barangay.address}
                   onChange={(e) => setAddress(e.target.value)}
                   rows={3}
-                  placeholder="Describe your project..."
+                  placeholder="Enter Address"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
@@ -318,7 +318,7 @@ export default function EditModal({
                   defaultValue={barangay.desc}
                   onChange={(e) => setDesc(e.target.value)}
                   rows={3}
-                  placeholder="Describe your project..."
+                  placeholder="Describe the barangay..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
