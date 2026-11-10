@@ -212,7 +212,7 @@ export default function EditModal({
                   defaultValue={reel.description}
                   rows={3}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe your legislative..."
+                  placeholder="Describe the reel..."
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>

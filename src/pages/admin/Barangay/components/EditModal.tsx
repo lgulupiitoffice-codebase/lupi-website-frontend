@@ -79,7 +79,7 @@ export default function EditModal({
       formData.append("captain", captain);
 
       formData.append(
-        "official",
+        "officials",
         JSON.stringify(official.filter((official) => official !== "")),
       );
 
@@ -437,7 +437,7 @@ export default function EditModal({
                           setServices((prev) =>
                             prev.map((link, i) =>
                               i === idx
-                                ? { ...link, link: e.target.value }
+                                ? { ...link, serviceDesc: e.target.value }
                                 : link,
                             ),
                           );
