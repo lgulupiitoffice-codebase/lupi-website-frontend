@@ -18,12 +18,12 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 
-import { getNewsById, type News } from "@/axios/news/news-api";
 import { IoNotificationsSharp } from "react-icons/io5";
 import {
   deleteEmployee,
   fetchFreshEmployees,
   getCachedEmployees,
+  getEmployeeById,
   isEmployeeCacheStale,
   type Employee,
 } from "@/axios/employee/employee-api";
@@ -47,7 +47,7 @@ export default function AdminNews() {
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
-  const [selectedEmployee, setSelectedEmployee] = useState<News>();
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee>();
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteEmployeeId, setDeleteEmployeeId] = useState("");
@@ -252,16 +252,16 @@ export default function AdminNews() {
   useEffect(() => {
     if (!selectedEmployeeId) return;
 
-    const fetchSelectedNews = async () => {
+    const fetchSelectedEmployee = async () => {
       try {
-        const response = await getNewsById(selectedEmployeeId);
+        const response = await getEmployeeById(selectedEmployeeId);
         setSelectedEmployee(response.data);
       } catch (error) {
-        console.error("Failed to fetch selected news:", error);
+        console.error("Failed to fetch selected employee:", error);
       }
     };
 
-    fetchSelectedNews();
+    fetchSelectedEmployee();
   }, [selectedEmployeeId]);
 
   // Search & Filter State
@@ -620,8 +620,8 @@ export default function AdminNews() {
       <div>
         {selectedEmployee && (
           <EditModal
-            news={selectedEmployee}
-            onReelUpdated={fetchEmployee}
+            employee={selectedEmployee}
+            onEmployeeUpdated={fetchEmployee}
             closeModal={handleCloseEventModal}
           />
         )}

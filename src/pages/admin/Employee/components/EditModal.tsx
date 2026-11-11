@@ -1,31 +1,34 @@
-import { updateNews, type News } from "@/axios/news/news-api";
+import {
+  fetchFreshDepartment,
+  getCachedDepartment,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
+import { updateEmployee, type Employee } from "@/axios/employee/employee-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
-import { useState } from "react";
+import { Clock, FolderBookmark, UploadCloud, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
 type EditModalProps = {
-  news: News;
+  employee: Employee;
   closeModal: () => void;
-  onReelUpdated: () => void;
+  onEmployeeUpdated: () => void;
 };
 
 export default function EditModal({
+  employee,
   closeModal,
-  news,
-  onReelUpdated,
+  onEmployeeUpdated,
 }: EditModalProps) {
-  const [title, setTitle] = useState(news.title || "");
-  const [category, setCategory] = useState(news.category || "");
-  const [desc, setDesc] = useState(news.desc || "");
-  const [readingTime, setReadingTime] = useState(news.readingTime || "");
-  const [author, setAuthor] = useState(news.author || "");
-  const [department, setDepartment] = useState(news.department || "");
-  const [date, setDate] = useState(
-    news.date ? new Date(news.date).toISOString().split("T")[0] : "",
-  );
-  const [content, setContent] = useState(news.content || "");
+  const [dep, setDep] = useState<Department[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const [employeeName, setEmployeeName] = useState(employee.employeeName || "");
+  const [position, setPosition] = useState(employee.position || "");
+  const [address, setAddress] = useState(employee.address || "");
+  const [department, setDepartment] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -40,40 +43,127 @@ export default function EditModal({
 
       const formData = new FormData();
 
-      formData.append("title", title);
-      formData.append("category", category);
-      formData.append("desc", desc);
-      formData.append("author", author);
-      formData.append("content", content);
-      formData.append("department", department);
-      formData.append("readingTime", readingTime);
-      formData.append("date", date);
+      formData.append("employeeName", employeeName);
+      formData.append("position", position);
+      formData.append("address", address);
+      formData.append("departmentId", department);
 
       // Only append document if user selected a NEW document
       if (image) {
         formData.append("image", image);
       }
 
-      const response = await updateNews(news._id, formData);
+      const response = await updateEmployee(employee._id, formData);
 
       if (!response.success) {
-        throw new Error(response.message || "Failed to update news.");
+        throw new Error(response.message || "Failed to create employee.");
       }
 
-      toast.success(response.message || "News updated successfully!");
-      onReelUpdated();
+      toast.success(response.message || "Employee added successfully!");
+      onEmployeeUpdated();
 
       closeModal();
     } catch (error) {
-      console.error("Failed to update news:", error);
+      console.error("Failed to add news:", error);
 
       toast.error(
-        error instanceof Error ? error.message : "Failed to update news.",
+        error instanceof Error ? error.message : "Failed to add employee.",
       );
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  // Fetch of Department with Cache
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDepartment = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedDepartment = getCachedDepartment();
+
+        if (cachedDepartment && isMounted) {
+          // Show cached events immediately
+          setDep(cachedDepartment);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedDepartment || isDepartmentCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshDepartment();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setDep((currentDepartment) => {
+          const currentData = JSON.stringify(currentDepartment);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentDepartment;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load departments data:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedDepartment && isMounted) {
+          toast.error("Failed to load news.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDepartment();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  if (!loading) {
+    console.log("Successfully fetched");
+  }
+
   return (
     <AnimatePresence>
       <motion.div
@@ -95,12 +185,12 @@ export default function EditModal({
                 <FaRegCalendarAlt className="text-2xl text-slate-300" />
               </span>
               <h1 className="poppins-medium text-xl text-slate-200">
-                Update News
+                Update Employee
               </h1>
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Update existing news by filling in the required details below..
+              Update employee by filling in the required details below..
             </p>
           </div>
 
@@ -113,69 +203,21 @@ export default function EditModal({
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-emerald-600" />
-                  Category
-                </label>
-                <input
-                  defaultValue={news.category}
-                  type="text"
-                  required
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Enter Category"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
-              </div>
-
-              {/* Time Input */}
-              <div className="space-y-2 w-full">
-                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
-                  Date
-                </label>
-                <input
-                  defaultValue={
-                    news.date
-                      ? new Date(news.date).toISOString().split("T")[0]
-                      : ""
-                  }
-                  type="date"
-                  required
-                  onChange={(e) => setDate(e.target.value)}
-                  placeholder="e.g 8:00-10:00 AM"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2 w-full">
-              {/* Category Input */}
-              <div className="space-y-2 w-full">
-                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
                   Department
                 </label>
-                <input
-                  defaultValue={news.department}
-                  type="text"
-                  required
+                <select
                   onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="Enter Department"
+                  name=""
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
-              </div>
-
-              {/* Time Input */}
-              <div className="space-y-2 w-full">
-                <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
-                  Reading Time
-                </label>
-                <input
-                  defaultValue={news.readingTime}
-                  type="text"
-                  required
-                  onChange={(e) => setReadingTime(e.target.value)}
-                  placeholder="e.g 4 mins"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
-                />
+                  id=""
+                >
+                  <option value="">Select Department</option>
+                  {dep.map((d) => (
+                    <option key={d._id} value={d._id}>
+                      {d.department}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="flex gap-2 w-full"></div>
@@ -183,65 +225,51 @@ export default function EditModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Title
+                  Position
                 </label>
                 <input
-                  defaultValue={news.title}
+                  defaultValue={position}
                   type="text"
                   required
-                  placeholder="Title"
-                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Enter position"
+                  onChange={(e) => setPosition(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <FolderBookmark className="w-4 h-4 text-emerald-600" />
-                  Author
+                  Employee Name
                 </label>
                 <input
-                  defaultValue={news.author}
+                  defaultValue={employeeName}
                   type="text"
                   required
-                  onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="Enter Author"
+                  onChange={(e) => setEmployeeName(e.target.value)}
+                  placeholder="Enter employee name"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  Address
+                </label>
+                <input
+                  defaultValue={address}
+                  type="text"
+                  required
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Enter Address"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
                 />
               </div>
 
-              {/* Description Input */}
-              <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Info className="w-4 h-4 text-emerald-600" />
-                  Description
-                </label>
-                <textarea
-                  defaultValue={news.desc}
-                  rows={3}
-                  onChange={(e) => setDesc(e.target.value)}
-                  placeholder="Describe your news..."
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
-                />
-              </div>
-              {/* Content Input */}
-              <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Info className="w-4 h-4 text-emerald-600" />
-                  Content
-                </label>
-                <textarea
-                  defaultValue={news.content}
-                  rows={3}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Enter content..."
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
-                />
-              </div>
               {/* Cover Image Upload Area */}
               <div className="space-y-3">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
-                  Cover Image
+                  Profile Picture
                 </label>
 
                 <div className="relative border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-6 text-center transition-all bg-slate-50/50 hover:bg-emerald-50/30">
@@ -329,7 +357,9 @@ export default function EditModal({
                 >
                   <span>
                     {" "}
-                    {isSubmitting ? " Updating News..." : " Update News"}
+                    {isSubmitting
+                      ? " Updating Employee..."
+                      : " Update Employee"}
                   </span>
                   {isSubmitting && (
                     <span className="h-6 w-6 rounded-full border-x-4 border-slate-50 animate-spin"></span>
