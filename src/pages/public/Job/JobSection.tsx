@@ -211,7 +211,7 @@ export default function JobVacanciesSection() {
         variants={animate.containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ amount: 0.1 }}
+        viewport={{ amount: 0.05 }}
         className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-12"
       >
         {/* ================= 1. SECTION HEADER ================= */}
@@ -257,16 +257,13 @@ export default function JobVacanciesSection() {
 
         {/* ================= 3. JOB CARDS GRID ================= */}
         <motion.div
-          variants={animate.containerVariants}
+          variants={animate.itemVariants}
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
           {filteredJobs.length > 0 ? (
             paginatedJobs.map((job) => (
-              <motion.div
+              <div
                 key={job._id}
-                variants={animate.itemVariants}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.2 }}
                 onClick={() => setSelectedJob(job)}
                 className="group relative p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl hover:border-emerald-300 shadow-slate-200/50 transition-all cursor-pointer flex flex-col justify-between gap-6"
               >
@@ -326,7 +323,7 @@ export default function JobVacanciesSection() {
                     <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>
-              </motion.div>
+              </div>
             ))
           ) : (
             <div className="col-span-full p-12 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">

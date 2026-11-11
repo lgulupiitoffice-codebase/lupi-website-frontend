@@ -99,7 +99,7 @@ export default function Officials() {
         variants={animate.containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ amount: 0.15 }}
+        viewport={{ amount: 0.05 }}
         className="relative z-10 mx-auto w-full max-w-7xl flex flex-col items-center"
       >
         {/* ================= 1. SECTION HEADER ================= */}
@@ -131,7 +131,7 @@ export default function Officials() {
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ amount: 0.25 }}
+          viewport={{ amount: 0.05 }}
           variants={animate.containerVariants}
           className="w-full"
         >

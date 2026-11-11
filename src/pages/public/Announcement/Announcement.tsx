@@ -311,7 +311,7 @@ export default function Announcement() {
         variants={animate.containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ amount: 0.15 }}
+        viewport={{ amount: 0.05 }}
         className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-12"
       >
         {/* Section Header */}
