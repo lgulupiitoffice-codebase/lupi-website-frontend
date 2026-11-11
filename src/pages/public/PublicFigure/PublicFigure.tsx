@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Users, Award, ChevronRight, Sparkles } from "lucide-react";
+import { Users, Award, ChevronRight, Sparkles, Link } from "lucide-react";
 import EyeTicker from "@/components/Gallery/EyeTicker";
 
 export default function PublicFigure() {
@@ -63,22 +63,22 @@ export default function PublicFigure() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 pointer-events-auto"
         >
-          <a
-            href="/officials"
+          <Link
+            to="/officials"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-xl shadow-emerald-950/50 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Award className="w-4 h-4 text-slate-950" />
             <span>Meet Our Elected Officials</span>
             <ChevronRight className="w-4 h-4" />
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/employees"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm border border-slate-700/80 backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
           >
             <Users className="w-4 h-4 text-emerald-400" />
             <span>LGU Departments & Personnel</span>
-          </a>
+          </Link>
         </motion.div>
       </div>
     </section>
