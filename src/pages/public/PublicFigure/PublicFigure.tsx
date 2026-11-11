@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { Users, Award, ChevronRight, Sparkles, Link } from "lucide-react";
+import { Users, Award, ChevronRight, Sparkles} from "lucide-react";
 import EyeTicker from "@/components/Gallery/EyeTicker";
+import { Link } from "react-router-dom";
 
 export default function PublicFigure() {
   return (
@@ -73,7 +74,7 @@ export default function PublicFigure() {
           </Link>
 
           <Link
-            href="/employees"
+            to="/employees"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm border border-slate-700/80 backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
           >
             <Users className="w-4 h-4 text-emerald-400" />
