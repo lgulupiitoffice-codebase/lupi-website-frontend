@@ -9,6 +9,7 @@ import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
+  const [ loading, setLoading ] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +19,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const response = await loginApi({
@@ -41,6 +43,7 @@ export default function LoginPage() {
         toast.error("Something went wrong. Please try again.");
       }
     }
+    setLoading(false);
   };
 
   return (
@@ -182,11 +185,22 @@ export default function LoginPage() {
 
             {/* Submit Button */}
             <button
+            disabled={loading}
               type="submit"
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer group"
+              className="w-full mt-2 py-3 px-4 rounded-xl disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer group"
             >
-              <span>Sign In</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              {loading ? (
+                <>
+                <span>Signing in...</span>
+                <div className="w-5 h-5 rounded-full border-white border-2 border-t-transparent animate-spin"></div>
+                </>
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </>
+              )}
+            
             </button>
           </form>
         </div>
