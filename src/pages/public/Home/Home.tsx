@@ -5,14 +5,14 @@ import {
   ChevronDown,
   Landmark,
   Users,
-  MapPin,
   Waves,
   Building2,
   History,
+  ToolCaseIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
-import Pattern from "@/assets/pattern/pattern7.svg";
+import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import HeroVideo from "@/assets/LGU-Video.mp4";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Welcoming from "@/pages/Welcoming";
@@ -81,12 +81,12 @@ export default function Home() {
       icon: Landmark,
       label: "Public Services Guide",
       value: "24/7 Digital",
-      link: "/coming-soon",
+      link: "/services",
     },
     {
-      icon: MapPin,
-      label: "Tourist Spots",
-      value: "4 Places",
+      icon: ToolCaseIcon,
+      label: "Citizen Systems",
+      value: "Complain Systems",
       link: "/coming-soon",
     },
   ];
@@ -110,9 +110,16 @@ export default function Home() {
       ref={sectionRef}
       className="relative flex min-h-svh w-full flex-col items-center justify-between overflow-hidden pt-24 pb-10 sm:pb-16 lg:pt-32"
     >
-      
-      <div className="inset-x-0 bottom-0 absolute z-20">
-        <img src={Pattern} className="-scale-y-100" alt="" />
+      <div className="inset-x-0 bottom-0 absolute lg:block hidden z-10 h-30 bg-slate-50 ">
+        <img src={Pattern} className="-scale-y-100 absolute -top-35" alt="" />
+        {/* 1. Animated Background Patterns */}
+        <div
+          className="absolute inset-0 z-0 opacity-40 pointer-events-none"
+          style={{
+            backgroundImage: `radial-gradient(#0edb91 0.75px, transparent 0.75px)`,
+            backgroundSize: "24px 24px",
+          }}
+        />
       </div>
       {showMayor && <Welcoming />}
       <style>{`
@@ -197,7 +204,7 @@ export default function Home() {
           {/* Heritage strip — signature element */}
           <motion.div
             variants={animate.itemVariants}
-            className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-emerald-200/70"
+            className="mt-5 sm:mt-6 lg:flex md:flex  flex-wrap z-80 hidden items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-emerald-200/70"
           >
             {heritage.map((item, idx) => {
               const Icon = item.icon;
@@ -220,7 +227,7 @@ export default function Home() {
           {/* Call to Action Buttons */}
           <motion.div
             variants={animate.itemVariants}
-            className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
+            className="mt-6 sm:mt-8 flex z-80 flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
           >
             <Link
               to="/services"
@@ -252,9 +259,9 @@ export default function Home() {
                 <Link
                   to={stat.link}
                   key={idx}
-                  className="group flex items-center gap-3.5 rounded-2xl border border-white/10 bg-slate-900/40 p-4 backdrop-blur-lg transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:bg-slate-900/60 hover:shadow-xl hover:shadow-emerald-500/10"
+                  className="group flex items-center gap-3.5 rounded-2xl border border-white/10  p-4 backdrop-blur-lg transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 bg-slate-900/60 hover:shadow-xl hover:shadow-emerald-500/10"
                 >
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
+                  <div className="rounded-xl border border-emerald-500/20  p-2.5  bg-emerald-500 text-slate-950 transition-colors">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div className="text-left">

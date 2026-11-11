@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Users, Award, ChevronRight, Sparkles} from "lucide-react";
+import { Users, Award, ChevronRight, Sparkles } from "lucide-react";
 import EyeTicker from "@/components/Gallery/EyeTicker";
 import { Link } from "react-router-dom";
 
@@ -9,6 +9,13 @@ export default function PublicFigure() {
       id="publicfigure"
       className="relative w-full min-h-screen bg-slate-50 text-white flex items-center justify-center overflow-hidden py-16 px-4 sm:px-6 lg:px-12"
     >
+      <div
+        className="absolute inset-0 z-0 opacity-40 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(#0edb91 0.75px, transparent 0.75px)`,
+          backgroundSize: "24px 24px",
+        }}
+      />
       {/* 1. Underlying Ticker Layout (Unchanged & Preserved) */}
       <div className="absolute inset-0 w-full h-full  pointer-events-auto">
         <EyeTicker />
