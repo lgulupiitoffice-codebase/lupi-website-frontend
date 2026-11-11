@@ -84,6 +84,12 @@ const mainMenuItems: MenuItem[] = [
     icon: <FaToolbox />,
     path: "/admin-jobs",
   },
+   {
+    id: "11",
+    label: "Departments",
+    icon: <LuBuilding2 />,
+    path: "/admin-departments",
+  },
 ];
 type SidebarProps = {
   openLogoutModal : () => void;

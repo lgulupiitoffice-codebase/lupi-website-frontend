@@ -165,7 +165,55 @@ export const getDepartmentById = async (
   id: string,
 ): Promise<DepartmentResponse> => {
   const response = await axiosInstance.get<DepartmentResponse>(
-    `/service/${id}`,
+    `/department/${id}`,
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   DELETE DEPARTMENT API
+========================================================= */
+export interface DeleteDepartmentResponse {
+  success: boolean;
+  message?: string;
+}
+
+export const deleteDepartment = async (id: string): Promise<DeleteDepartmentResponse> => {
+  const response = await axiosInstance.delete<DeleteDepartmentResponse>(`/department/${id}`);
+
+  return response.data;
+};
+
+/* =========================================================
+   UPDATE DEPARTMENT API
+========================================================= */
+
+export const updateDepartment = async (
+  id: string,
+  departmentData: {
+    department: string;
+   
+  },
+): Promise<DepartmentResponse> => {
+  const response = await axiosInstance.patch<DepartmentResponse>(
+    `/department/${id}`,
+    departmentData,
+  );
+
+  return response.data;
+};
+
+/* =========================================================
+   CREATE JOB API
+========================================================= */
+export const createDepartment = async (departmentData: {
+    department: string;
+    
+}): Promise<DepartmentResponse> => {
+  const response = await axiosInstance.post<DepartmentResponse>(
+    "/department",
+    departmentData,
   );
 
   return response.data;
