@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { RiHonorOfKingsFill } from "react-icons/ri";
+import captainImage from "@/assets/cap.jpg"
 type Services = {
   _id: string;
   title: string;
@@ -138,7 +139,7 @@ export default function BarangayModal({
               {/* Barangay Captain Featured Card */}
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-200/80 flex flex-col sm:flex-row items-center gap-4">
                 <div className="w-20 h-20 rounded-2xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold text-xl">
-                  BC
+                  <img src={captainImage} alt={captainName} className="w-full h-full object-cover rounded-full" />
                 </div>
 
                 <div className="text-center sm:text-left space-y-1">
