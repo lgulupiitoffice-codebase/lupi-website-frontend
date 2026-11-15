@@ -230,7 +230,7 @@ export default function BarangayDirectory() {
         variants={animate.containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ amount: 0.2 }}
+        viewport={{ amount: 0.05 }}
         className="relative bg-linear-to-b from-slate-900 via-slate-900 to-emerald-950 text-white pt-24 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
       >
         {/* Subtle Map / Geographic Grid Pattern Overlay */}
@@ -284,7 +284,7 @@ export default function BarangayDirectory() {
           variants={animate.containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ amount: 0.2 }}
+          viewport={{ amount: 0.05 }}
           className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
         >
           <StatisticCard
@@ -324,7 +324,7 @@ export default function BarangayDirectory() {
           variants={animate.containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ amount: 0.2 }}
+          viewport={{ amount: 0.05 }}
           className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4"
         >
           <motion.div
@@ -413,10 +413,8 @@ export default function BarangayDirectory() {
             </div>
           ) : filteredBarangays.length > 0 ? (
             <motion.div
-              variants={animate.containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ amount: 0.2 }}
+              variants={animate.itemVariants}
+             
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
             >
               {filteredBarangays.map((barangay) => (

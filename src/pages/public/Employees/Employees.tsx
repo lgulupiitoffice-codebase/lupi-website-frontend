@@ -305,7 +305,7 @@ export default function Employees() {
 
               <div className="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50/30">
                 {filteredEmployees && filteredEmployees.length > 0 ? (
-                  employees
+                  filteredEmployees
                     .filter(
                       (employee) =>
                         employee.departmentId?.department === selectedOffice,
