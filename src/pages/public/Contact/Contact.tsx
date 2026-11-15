@@ -123,8 +123,8 @@ export default function Contact() {
                 title="Contact Number"
                 kind="Call Us"
                 link="#"
-                nameLink="+63 917 123-4567"
-                tags="+63 917 123-4567(Hotline)"
+                nameLink="N/A"
+                tags="N/A"
               />
 
               {/* Email Card */}
@@ -138,9 +138,9 @@ export default function Contact() {
                 variants={itemVariants}
                 title="Official Email"
                 kind="Email Us"
-                link="mailto:support@lupi.gov.ph"
-                nameLink="info@lupi.gov.ph"
-                tags="support@lupi.gov.ph"
+                link="mailto:lgulupimayorsoffice@gmail.com"
+                nameLink="lgulupimayorsoffice@gmail.com"
+                tags="lgulupimayorsoffice@gmail.com"
               />
 
               {/* Facebook Social Card */}
