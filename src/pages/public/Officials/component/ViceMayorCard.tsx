@@ -26,7 +26,6 @@ export default function ViceMayorCard({
   image,
 }: CardProps) {
   const honorific = viceMayor.honorific ?? "Hon.";
-  const badgeText = viceMayor.badgeText ?? "Presiding Officer";
 
   return (
     <motion.div
