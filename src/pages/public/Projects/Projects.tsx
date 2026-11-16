@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Briefcase,
-  DollarSign,
   Search,
   Filter,
   ChevronLeft,
@@ -22,6 +21,7 @@ import {
   type Projects,
 } from "@/axios/project/project-api";
 import toast from "react-hot-toast";
+import Peso from "@/assets/peso icon.png";
 
 export default function Projects() {
   const animate = useInOutAnimation();
@@ -259,7 +259,7 @@ export default function Projects() {
 
                 <div className="flex items-center gap-4">
                   <div className="p-4 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25">
-                    <DollarSign className="w-6 h-6" />
+                    <img src={Peso} className="w-6 h-6" />
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">

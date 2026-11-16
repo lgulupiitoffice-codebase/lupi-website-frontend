@@ -197,7 +197,13 @@ export default function JobVacanciesSection() {
   if (!loading) {
     console.log("Successfully fetched");
   }
-
+ const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
   return (
     <section
       id="careers"
@@ -298,7 +304,7 @@ export default function JobVacanciesSection() {
                         Monthly Salary
                       </span>
                       <span className="font-extrabold text-emerald-700">
-                        ₱{job.monthlySalary}
+                        {formatCurrency(job.monthlySalary)}
                       </span>
                     </div>
                     <div>
@@ -496,7 +502,7 @@ export default function JobVacanciesSection() {
                           Monthly Salary
                         </td>
                         <td className="py-3.5 px-5 font-extrabold text-slate-900">
-                          ₱{selectedJob.monthlySalary}
+                          {formatCurrency(selectedJob.monthlySalary)}
                         </td>
                       </tr>
                       <tr>
