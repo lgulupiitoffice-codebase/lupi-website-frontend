@@ -51,13 +51,7 @@ export default function MayorProfile({
         </div>
       </motion.div>
 
-      {/* Official Status Tag */}
-      <motion.div variants={variant} className="mb-3">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1 rounded-full shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-          Chief Executive
-        </span>
-      </motion.div>
+    
 
       {/* Name */}
       <motion.h3

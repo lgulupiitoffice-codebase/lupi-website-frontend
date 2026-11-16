@@ -83,7 +83,7 @@ export default function BarangayCard({
 
           <div className="pt-2 border-t border-slate-100 space-y-1">
             <span className="text-[10px] uppercase font-bold text-slate-400">
-              Barangay Captain
+              Punong Barangay
             </span>
             <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-amber-600 shrink-0" />

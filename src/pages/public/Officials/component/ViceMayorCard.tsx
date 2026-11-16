@@ -67,12 +67,7 @@ export default function ViceMayorCard({
           </div>
         </div>
 
-        {/* Role & Title Tag */}
-        <div className="relative z-10 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1 rounded-full mb-3">
-          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-          {badgeText}
-        </div>
-
+       
         {/* Official Name */}
         <h3 className="relative z-10 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
           <span className="text-slate-500 font-normal text-xl block sm:inline mr-1.5">

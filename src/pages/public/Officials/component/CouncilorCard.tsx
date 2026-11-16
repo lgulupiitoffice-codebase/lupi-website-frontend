@@ -50,11 +50,6 @@ export default function CouncilorCard({
           </div>
         </div>
 
-        {/* Department / Category Tag */}
-        <div className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-3 py-0.5 rounded-full mb-2.5">
-          {councilor.department || "City Council"}
-        </div>
-
         {/* Official Name */}
         <h4 className="text-xl font-bold text-slate-900 tracking-tight leading-snug group-hover:text-emerald-800 transition-colors">
           <span className="text-slate-500 font-normal text-base block sm:inline mr-1">

@@ -144,7 +144,7 @@ export default function BarangayModal({
 
                 <div className="text-center sm:text-left space-y-1">
                   <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
-                    Barangay Captain
+                    Punong Barangay
                   </span>
                   <h4 className="text-lg font-bold text-slate-900">
                     Hon. {captainName}
