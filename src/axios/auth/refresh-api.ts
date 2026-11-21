@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const refreshClient = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
+  baseURL: `${import.meta.env.VITE_API_BASE_URL}/api`,
   timeout: 30000,
   withCredentials: true,
   headers: {
