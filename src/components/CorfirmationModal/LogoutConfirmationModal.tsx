@@ -88,7 +88,7 @@ export default function LogoutConfirmationModal({
               type="button"
               onClick={onLogout}
               disabled={isLoading}
-              className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-xl disabled:cursor-not-allowed bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
               {isLoading && (
                 <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
