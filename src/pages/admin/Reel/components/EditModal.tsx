@@ -239,6 +239,15 @@ export default function EditModal({
                         e.target.value = "";
                         return;
                       }
+                       const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+                      if (file.size > MAX_FILE_SIZE) {
+                        toast.error("Video size must be below 50MB only.");
+                        e.target.value = "";
+                        setVideo(null);
+                        setVideoPreview(null);
+                        return;
+                      }
 
                       setVideo(file);
                     }}

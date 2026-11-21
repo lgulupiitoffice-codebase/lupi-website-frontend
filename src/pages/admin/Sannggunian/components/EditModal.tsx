@@ -279,7 +279,8 @@ export default function EditModal({
                           {document.name}
                         </p>
                         <p className="text-[10px] text-emerald-600">
-                          New file selected • {(document.size / (1024 * 1024)).toFixed(2)} MB
+                          New file selected •{" "}
+                          {(document.size / (1024 * 1024)).toFixed(2)} MB
                         </p>
                       </div>
                     </div>
@@ -310,7 +311,8 @@ export default function EditModal({
                             rel="noopener noreferrer"
                             className="text-[10px] text-emerald-600 hover:underline flex items-center gap-1 mt-0.5"
                           >
-                            View current PDF <ExternalLink className="w-3 h-3" />
+                            View current PDF{" "}
+                            <ExternalLink className="w-3 h-3" />
                           </a>
                         </div>
                       </div>
@@ -322,6 +324,15 @@ export default function EditModal({
                           onChange={(e) => {
                             const file = e.target.files?.[0] ?? null;
                             if (!file) return;
+                            // Maximum file size: 10MB
+                            const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+                            if (file.size > MAX_FILE_SIZE) {
+                              toast.error("PDF size must be below 10MB only.");
+                              e.target.value = "";
+                              setDocument(null);
+                              return;
+                            }
                             setDocument(file);
                           }}
                           className="hidden"
@@ -338,6 +349,15 @@ export default function EditModal({
                       onChange={(e) => {
                         const file = e.target.files?.[0] ?? null;
                         if (!file) return;
+                        // Maximum file size: 10MB
+                        const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+                        if (file.size > MAX_FILE_SIZE) {
+                          toast.error("PDF size must be below 10MB only.");
+                          e.target.value = "";
+                          setDocument(null);
+                          return;
+                        }
                         setDocument(file);
                       }}
                       className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"

@@ -452,6 +452,16 @@ export default function AddModal({
                         e.target.value = "";
                         return;
                       }
+                      // Maximum file size: 5MB
+                      const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+                      if (file.size > MAX_FILE_SIZE) {
+                        toast.error("Image size must be below 5MB only.");
+                        e.target.value = "";
+                        setImage(null);
+                        setImagePreview(null);
+                        return;
+                      }
 
                       setImage(file);
                       setImagePreview(URL.createObjectURL(file));

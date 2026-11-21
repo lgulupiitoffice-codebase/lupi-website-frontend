@@ -1,6 +1,17 @@
 import { createLegislative } from "@/axios/legislative/legislative-api";
 import { AnimatePresence, motion } from "framer-motion";
-import { BuildingIcon, CircleCheckBig, CircleDollarSign, Clock, FileText, FolderBookmark, Info, UploadCloud, X, Trash2 } from "lucide-react";
+import {
+  BuildingIcon,
+  CircleCheckBig,
+  CircleDollarSign,
+  Clock,
+  FileText,
+  FolderBookmark,
+  Info,
+  UploadCloud,
+  X,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -100,8 +111,8 @@ export default function AddModal({
             </div>
 
             <p className="text-slate-300 text-xs poppins-regular pl-6">
-              Add legislative document by filling in the required
-              details below..
+              Add legislative document by filling in the required details
+              below..
             </p>
           </div>
 
@@ -240,6 +251,15 @@ export default function AddModal({
                       onChange={(e) => {
                         const file = e.target.files?.[0] ?? null;
                         if (!file) return;
+                        // Maximum file size: 10MB
+                        const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+                        if (file.size > MAX_FILE_SIZE) {
+                          toast.error("PDF size must be below 10MB only.");
+                          e.target.value = "";
+                          setDocument(null);
+                          return;
+                        }
                         setDocument(file);
                       }}
                       className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
@@ -271,7 +291,8 @@ export default function AddModal({
                           {document.name}
                         </p>
                         <p className="text-[10px] text-slate-500">
-                          {(document.size / (1024 * 1024)).toFixed(2)} MB • PDF Document
+                          {(document.size / (1024 * 1024)).toFixed(2)} MB • PDF
+                          Document
                         </p>
                       </div>
                     </div>
@@ -293,9 +314,7 @@ export default function AddModal({
                   type="submit"
                   className="py-3 w-full bg-emerald-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 text-slate-100 poppins-bold text-sm text-center rounded-2xl mt-2"
                 >
-                  {isSubmitting
-                    ? " Creating Legislative"
-                    : " Add Legislative"}
+                  {isSubmitting ? " Creating Legislative" : " Add Legislative"}
                 </button>
               </div>
             </div>

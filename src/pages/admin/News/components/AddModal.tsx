@@ -221,7 +221,7 @@ export default function AddModal({
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm resize-none"
                 />
               </div>
-             {/* Cover Image Upload Area */}
+              {/* Cover Image Upload Area */}
               <div className="space-y-3">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
                   <UploadCloud className="w-4 h-4 text-emerald-600" />
@@ -240,6 +240,16 @@ export default function AddModal({
                       if (!file.type.startsWith("image/")) {
                         toast.error("Please select a valid image.");
                         e.target.value = "";
+                        return;
+                      }
+                      // Maximum file size: 5MB
+                      const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+                      if (file.size > MAX_FILE_SIZE) {
+                        toast.error("Image size must be below 5MB only.");
+                        e.target.value = "";
+                        setImage(null);
+                        setImagePreview(null);
                         return;
                       }
 
@@ -304,7 +314,6 @@ export default function AddModal({
                   </div>
                 )}
               </div>
-
 
               <div className="">
                 <button

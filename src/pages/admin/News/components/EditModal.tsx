@@ -1,4 +1,4 @@
-import {  updateNews, type News } from "@/axios/news/news-api";
+import { updateNews, type News } from "@/axios/news/news-api";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
@@ -22,7 +22,9 @@ export default function EditModal({
   const [readingTime, setReadingTime] = useState(news.readingTime || "");
   const [author, setAuthor] = useState(news.author || "");
   const [department, setDepartment] = useState(news.department || "");
-  const [date, setDate] = useState( news.date ? new Date(news.date).toISOString().split("T")[0] : "",);
+  const [date, setDate] = useState(
+    news.date ? new Date(news.date).toISOString().split("T")[0] : "",
+  );
   const [content, setContent] = useState(news.content || "");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -38,7 +40,6 @@ export default function EditModal({
 
       const formData = new FormData();
 
-
       formData.append("title", title);
       formData.append("category", category);
       formData.append("desc", desc);
@@ -53,7 +54,7 @@ export default function EditModal({
         formData.append("image", image);
       }
 
-      const response = await updateNews(news._id,formData);
+      const response = await updateNews(news._id, formData);
 
       if (!response.success) {
         throw new Error(response.message || "Failed to update news.");
@@ -255,6 +256,16 @@ export default function EditModal({
                       if (!file.type.startsWith("image/")) {
                         toast.error("Please select a valid image.");
                         e.target.value = "";
+                        return;
+                      }
+                      // Maximum file size: 5MB
+                      const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+                      if (file.size > MAX_FILE_SIZE) {
+                        toast.error("Image size must be below 5MB only.");
+                        e.target.value = "";
+                        setImage(null);
+                        setImagePreview(null);
                         return;
                       }
 
