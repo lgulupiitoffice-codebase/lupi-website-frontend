@@ -9,7 +9,7 @@ export interface Employee {
   employeeName: string;
   position: string;
   address: string;
-  departmentId: DepartmentId;
+  departmentId: string;
   imageUrl: string | null;
   imagePublicId: string | null;
   optimizedImageUrl: string | null;

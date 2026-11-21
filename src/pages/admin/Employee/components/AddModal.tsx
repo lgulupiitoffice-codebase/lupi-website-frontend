@@ -7,7 +7,7 @@ import {
 import { createEmployee } from "@/axios/employee/employee-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FolderBookmark,  UploadCloud, X } from "lucide-react";
+import { Clock, FolderBookmark, UploadCloud, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -279,6 +279,16 @@ export default function AddModal({
                       if (!file.type.startsWith("image/")) {
                         toast.error("Please select a valid image.");
                         e.target.value = "";
+                        return;
+                      }
+                      // Maximum file size: 5MB
+                      const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+                      if (file.size > MAX_FILE_SIZE) {
+                        toast.error("Image size must be below 5MB only.");
+                        e.target.value = "";
+                        setImage(null);
+                        setImagePreview(null);
                         return;
                       }
 
