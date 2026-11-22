@@ -223,3 +223,25 @@ export const getServiceById = async (
 
   return response.data;
 };
+
+
+/* =========================================================
+   UPDATE SERVICE API
+========================================================= */
+
+export const updateService = async (
+  id: string,
+  formData: FormData,
+): Promise<ServiceResponse> => {
+  const response = await axiosInstance.put<ServiceResponse>(
+    `/service/${id}`,
+    formData,
+  );
+
+  // Invalidate cache after successful update
+  if (response.data.success) {
+    clearServiceCache();
+  }
+
+  return response.data;
+};

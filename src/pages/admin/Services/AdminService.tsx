@@ -20,6 +20,7 @@ import {
   deleteService,
   fetchFreshService,
   getCachedService,
+  getServiceById,
   isServiceCacheStale,
   type Services,
 } from "@/axios/services/service-api";
@@ -30,6 +31,7 @@ import {
   type Department,
 } from "@/axios/department/departement-api";
 import { IoNotificationsSharp } from "react-icons/io5";
+import EditModal from "./components/EditModal";
 
 export default function AdminService() {
   const animate = useInOutAnimation();
@@ -40,6 +42,8 @@ export default function AdminService() {
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedService, setSelectedService] = useState<Services>();
 
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteServiceId, setDeleteServiceId] = useState("");
@@ -153,6 +157,23 @@ export default function AdminService() {
       isMounted = false;
     };
   }, []);
+
+   // Fetched selected legislative
+    useEffect(() => {
+      if (!selectedServiceId) return;
+  
+      const fetchSelectedService = async () => {
+        try {
+          const response = await getServiceById(selectedServiceId);
+  
+          setSelectedService(response.data);
+        } catch (error) {
+          console.error("Failed to fetch selected service:", error);
+        }
+      };
+  
+      fetchSelectedService();
+    }, [selectedServiceId]);
 
   // Fetch of Deprtmentwith Cache
   useEffect(() => {
@@ -271,6 +292,16 @@ export default function AdminService() {
   // Action handlers
   const handleOpenModal = () => {
     setOpenAddModal(!openAddModal);
+  };
+   const handleCloseModal = () => {
+    setOpenAddModal(false);
+    setSelectedService(undefined);
+    setSelectedServiceId("");
+  };
+
+   const handleEditService = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSelectedServiceId(id);
   };
 
   const handleDeleteService = (
@@ -490,6 +521,9 @@ export default function AdminService() {
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
+                               onClick={(e) =>
+                                  handleEditService(e, service._id)
+                                }
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit Project"
                               >
@@ -572,6 +606,17 @@ export default function AdminService() {
           <AddModal
             onServiceCreated={fetchService}
             closeModal={handleOpenModal}
+          />
+        )}
+      </div>
+
+      {/* EDIT MODAL FOR EVENT DETAILS */}
+      <div>
+        {selectedService && (
+          <EditModal
+            service={selectedService}
+            onServiceUpdated={fetchService}
+            closeModal={handleCloseModal}
           />
         )}
       </div>
