@@ -382,16 +382,29 @@ export default function AddModal({
                           </button>
                         )}
                       </div>
-                      <input
-                        type="string"
-                        defaultValue={contact.number}
-                        placeholder="098-3932-2930"
+                     <input
+                        type="tel"
+                        placeholder="09XX-XXX-XXXX"
+                        value={contact.number}
+                        maxLength={13}
                         onChange={(e) => {
+                          // Remove all non-numeric characters
+                          let value = e.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, 11);
+
+                          // Format: 09XX-XXX-XXXX
+                          if (value.length > 4) {
+                            value = `${value.slice(0, 4)}-${value.slice(4)}`;
+                          }
+
+                          if (value.length > 8) {
+                            value = `${value.slice(0, 8)}-${value.slice(8)}`;
+                          }
+
                           setContacts((prev) =>
                             prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, number: e.target.value }
-                                : item,
+                              i === idx ? { ...item, number: value } : item,
                             ),
                           );
                         }}
