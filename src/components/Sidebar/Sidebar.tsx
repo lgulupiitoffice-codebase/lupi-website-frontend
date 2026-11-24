@@ -1,9 +1,14 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import {  FaChevronRight, FaNewspaper } from "react-icons/fa6";
+import { FaChevronRight, FaNewspaper } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom";
-import { MdOutlineDashboard, MdLogout, MdOndemandVideo, MdDesignServices } from "react-icons/md";
+import {
+  MdOutlineDashboard,
+  MdLogout,
+  MdOndemandVideo,
+  MdDesignServices,
+} from "react-icons/md";
 import {
   FaRegCalendarAlt,
   FaUserFriends,
@@ -34,19 +39,19 @@ const mainMenuItems: MenuItem[] = [
     icon: <FaRegCalendarAlt />,
     path: "/admin-event",
   },
-   {
+  {
     id: "3",
     label: "News",
     icon: <FaNewspaper />,
     path: "/admin-news",
   },
-    {
+  {
     id: "4",
     label: "Reels",
     icon: <MdOndemandVideo />,
     path: "/admin-reel",
   },
-   {
+  {
     id: "5",
     label: "Services",
     icon: <MdDesignServices />,
@@ -64,7 +69,7 @@ const mainMenuItems: MenuItem[] = [
     icon: <RiCommunityFill />,
     path: "/admin-barangay",
   },
- 
+
   {
     id: "8",
     label: "Sanggunian",
@@ -84,7 +89,7 @@ const mainMenuItems: MenuItem[] = [
     icon: <FaToolbox />,
     path: "/admin-jobs",
   },
-   {
+  {
     id: "11",
     label: "Departments",
     icon: <LuBuilding2 />,
@@ -92,13 +97,16 @@ const mainMenuItems: MenuItem[] = [
   },
 ];
 type SidebarProps = {
-  openLogoutModal : () => void;
-}
+  openLogoutModal: () => void;
+  openAccountModal: () => void;
+};
 
-export default function Sidebar({openLogoutModal} : SidebarProps) {
+export default function Sidebar({
+  openLogoutModal,
+  openAccountModal,
+}: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const location = useLocation();
-
 
   return (
     <motion.aside
@@ -213,8 +221,9 @@ export default function Sidebar({openLogoutModal} : SidebarProps) {
       {/* Footer / User Profile & Logout */}
       <div className="p-3 border-t border-slate-100/10 space-y-2">
         {/* Profile Card */}
-        <div
-          className={`flex items-center p-2 rounded-xl bg-white/5 border border-white/10 shadow-xs ${
+        <button
+          onClick={openAccountModal}
+          className={`flex items-center p-2 w-full cursor-pointer rounded-xl bg-white/5 border border-white/10 shadow-xs ${
             isExpanded ? "" : "justify-center"
           }`}
         >
@@ -241,7 +250,7 @@ export default function Sidebar({openLogoutModal} : SidebarProps) {
               </p>
             </motion.div>
           )}
-        </div>
+        </button>
 
         {/* Dedicated Logout Action */}
         <button

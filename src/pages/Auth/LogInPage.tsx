@@ -33,6 +33,7 @@ export default function LoginPage() {
         toast.success(response.message);
 
         navigate("/admin-dashboard");
+        localStorage.setItem("accountId", response.data.user.id);
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
