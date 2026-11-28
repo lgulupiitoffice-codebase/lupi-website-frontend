@@ -1,75 +1,111 @@
+import { fetchFreshContact, getCachedContact, isContactCacheStale, type Contact } from "@/axios/contact/contact-api";
 import { motion } from "framer-motion";
 import { Mail, Phone, MessageSquare, Building2, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-interface Department {
-  name: string;
-  contact: string;
-  email: string;
-}
 
-const departments: Department[] = [
-  {
-    name: "Office of the Municipal Mayor",
-    contact: "(054) 123-4567 / 0917-000-0001",
-    email: "lgulupimayorsoffice@gmail.com",
-  },
-  {
-    name: "Office of the Municipal Vice Mayor / SB",
-    contact: "(054) 123-4568 / 0917-000-0002",
-    email: "sb.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Civil Registrar (MCR)",
-    contact: "0917-000-0003",
-    email: "mcr.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Treasurer's Office (MTO)",
-    contact: "0917-000-0004",
-    email: "treasurer.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Assessor's Office",
-    contact: "0917-000-0005",
-    email: "assessor.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Social Welfare & Development (MSWDO)",
-    contact: "0917-000-0006",
-    email: "mswdo.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Health Office (MHO / RHU)",
-    contact: "0917-000-0007",
-    email: "mho.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Engineering Office (MEO)",
-    contact: "0917-000-0008",
-    email: "engineering.lupi@gmail.com",
-  },
-  {
-    name: "Municipal Disaster Risk Reduction (MDRRMO)",
-    contact: "0917-000-0009 (24/7 Hotline)",
-    email: "mdrrmo.lupi@gmail.com",
-  },
-  {
-    name: "Business Permits & Licensing Office (BPLO)",
-    contact: "0917-000-0010",
-    email: "bplo.lupi@gmail.com",
-  },
-];
+  
 
 export default function Contact() {
+
+  const [contact, setContact] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(false);
+  // Fetch of Contact
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadContact = async () => {
+      try {
+        /*
+         * =====================================================
+         * 1. READ CACHE FIRST
+         * =====================================================
+         */
+
+        const cachedContact = getCachedContact();
+
+        if (cachedContact && isMounted) {
+          // Show cached events immediately
+          setContact(cachedContact);
+
+          // No loading spinner when cache exists
+          setLoading(false);
+        } else if (isMounted) {
+          // No cache → show initial loading state
+          setLoading(true);
+        }
+
+        /*
+         * =====================================================
+         * 2. DETERMINE IF REVALIDATION IS NEEDED
+         * =====================================================
+         */
+
+        const shouldRevalidate = !cachedContact || isContactCacheStale();
+
+        if (!shouldRevalidate) {
+          setLoading(false);
+          return;
+        }
+
+        /*
+         * =====================================================
+         * 3. REVALIDATE FROM BACKEND
+         * =====================================================
+         */
+
+        const response = await fetchFreshContact();
+
+        if (!isMounted) return;
+
+        /*
+         * Only update UI if fresh data is different.
+         *
+         * This avoids unnecessary React re-renders.
+         */
+        setContact((currentContact) => {
+          const currentData = JSON.stringify(currentContact);
+          const freshData = JSON.stringify(response.data);
+
+          if (currentData === freshData) {
+            return currentContact;
+          }
+
+          return response.data;
+        });
+      } catch (error) {
+        console.error("Failed to load contact:", error);
+
+        /*
+         * If cache exists, keep showing it.
+         * Only show an error when there is no cached data.
+         */
+        if (!getCachedContact && isMounted) {
+          toast.error("Failed to load contact.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadContact();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredDepartments = departments.filter(
+  const filteredDepartments = contact.filter(
     (dept) =>
-      dept.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      dept.departmentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       dept.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      dept.contact.toLowerCase().includes(searchQuery.toLowerCase()),
+      dept.phone.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  console.log(loading);
 
   return (
     <>
@@ -190,15 +226,15 @@ export default function Contact() {
                         className="hover:bg-emerald-50/60 transition-colors odd:bg-white even:bg-slate-50/50"
                       >
                         <td className="py-4 px-5 font-semibold text-slate-900">
-                          {dept.name}
+                          {dept.departmentName}
                         </td>
                         <td className="py-4 px-5 text-slate-600 whitespace-nowrap">
                           <a
-                            href={`tel:${dept.contact.replace(/[^0-9+]/g, "")}`}
+                            href={`tel:${dept.phone.replace(/[^0-9+]/g, "")}`}
                             className="inline-flex items-center gap-2 hover:text-emerald-700 font-medium transition-colors"
                           >
                             <Phone className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                            <span>{dept.contact}</span>
+                            <span>{dept.phone}</span>
                           </a>
                         </td>
                         <td className="py-4 px-5 text-slate-600 whitespace-nowrap">

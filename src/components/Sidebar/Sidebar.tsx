@@ -1,7 +1,7 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaChevronRight, FaNewspaper } from "react-icons/fa6";
+import { FaChevronRight, FaNewspaper, FaPhone } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom";
 import {
   MdOutlineDashboard,
@@ -95,6 +95,12 @@ const mainMenuItems: MenuItem[] = [
     icon: <LuBuilding2 />,
     path: "/admin-departments",
   },
+    {
+    id: "11",
+    label: "Departments' Contacts",
+    icon: <FaPhone />,
+    path: "/admin-contacts",
+  },
 ];
 type SidebarProps = {
   openLogoutModal: () => void;
@@ -183,7 +189,7 @@ export default function Sidebar({
 
               {/* Menu Icon */}
               <div
-                className={`relative z-10 text-xl transition-transform duration-200 ${
+                className={`relative z-10 text-lg transition-transform duration-200 ${
                   isActive
                     ? "text-emerald-700 scale-110"
                     : "text-slate-400 group-hover:text-slate-100 group-hover:scale-105"

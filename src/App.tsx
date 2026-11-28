@@ -37,6 +37,7 @@ import AdminNews from "./pages/admin/News/AdminNews";
 import AdminService from "./pages/admin/Services/AdminService";
 import Welcoming from "./pages/Welcoming";
 import AdminDepartment from "./pages/admin/Department/AdminDepartment";
+import AdminContact from "./pages/admin/Contact/AdminContact";
 
 function App() {
   const router = createBrowserRouter([
@@ -136,6 +137,10 @@ function App() {
                  {
                   path: "/admin-departments",
                   Component: AdminDepartment,
+                },
+                {
+                  path: "/admin-contacts",
+                  Component: AdminContact,
                 },
               ],
             },
