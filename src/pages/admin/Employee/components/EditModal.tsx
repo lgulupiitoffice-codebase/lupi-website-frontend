@@ -28,7 +28,7 @@ export default function EditModal({
   const [employeeName, setEmployeeName] = useState(employee.employeeName || "");
   const [position, setPosition] = useState(employee.position || "");
   const [address, setAddress] = useState(employee.address || "");
-  const [department, setDepartment] = useState(employee.departmentId || "");
+  const [department, setDepartment] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -206,7 +206,7 @@ export default function EditModal({
                   Department
                 </label>
                 <select
-                  value={department}
+                  required
                   onChange={(e) => setDepartment(e.target.value)}
                   name=""
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-medium text-sm"
