@@ -20,10 +20,10 @@ export default function Footer() {
 
   const quickLinks = [
     { name: "Home", href: "/" },
-    { name: "About Lupi", href: "#about" },
-    { name: "Leadership & Officials", href: "#officials" },
-    { name: "Services", href: "#services" },
-    { name: "Contact Us", href: "#contact" },
+    { name: "About Lupi", href: "/about" },
+    { name: "Leadership & Officials", href: "/officials" },
+    { name: "Services", href: "/services" },
+    { name: "Contact Us", href: "/contact" },
   ];
 
 
@@ -125,10 +125,10 @@ export default function Footer() {
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
                 <a
-                  href="mailto:info@lupi.gov.ph"
+                  href="mailto:lgulupiitoffice@gmail.com"
                   className="hover:underline text-emerald-200"
                 >
-                  info@lupi.gov.ph
+                  lgulupiitoffice@gmail.com
                 </a>
               </div>
               <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-900/80 border border-emerald-700/50 px-3 py-1 text-[11px] font-semibold text-emerald-300 mt-2">
@@ -146,7 +146,7 @@ export default function Footer() {
               © {new Date().getFullYear()} LGU Municipality of Lupi. Built with
             </span>
             <Heart className="h-3.5 w-3.5 text-rose-400 fill-rose-400 inline mx-0.5" />
-            <span>for all Lupiniangs.</span>
+            <span>for all Lupinians.</span>
           </div>
 
           {/* Back to Top Button */}

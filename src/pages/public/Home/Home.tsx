@@ -1,7 +1,6 @@
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import {
   ArrowRight,
-  Sparkles,
   ChevronDown,
   Landmark,
   Users,
@@ -176,7 +175,6 @@ export default function Home() {
             variants={animate.itemVariants}
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/30 px-4 py-1.5 text-xs sm:text-sm font-medium text-emerald-300 backdrop-blur-md transition-colors hover:border-emerald-500/60 shadow-lg shadow-emerald-950/50"
           >
-            <Sparkles className="h-4 w-4 text-emerald-400 animate-pulse" />
             <span>Official Website · Municipality of Lupi</span>
           </motion.div>
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
-import Logo from "@/assets/logos-webp/lupi_logo.webp";
+import Logo from "@/assets/lgulogo.png";
 import BackHomeButton from "@/components/Buttons/BackHome";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -9,7 +9,7 @@ import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
-  const [ loading, setLoading ] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -70,18 +70,20 @@ export default function LoginPage() {
 
           {/* Value Proposition */}
           <div className="relative z-10 space-y-4 max-w-md">
-            <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
-              Manage your workflow with ease & confidence.
+            <h2 className="text-3xl  font-extrabold leading-tight">
+              Manage municipal operations with efficiency, simplicity, and
+              confidence.
             </h2>
             <p className="text-sm text-emerald-100/80 leading-relaxed">
-              Access your personalized dashboard, analyze performance metrics,
-              and collaborate effortlessly with your team.
+              Manage municipal content, monitor website activities, and deliver
+              accessible digital services guide to the people of Lupi.
             </p>
           </div>
 
           {/* Footer Note */}
           <div className="relative z-10 text-xs text-emerald-200/60 font-medium">
-            © {new Date().getFullYear()} Acme Corp Inc. All rights reserved.
+            © {new Date().getFullYear()} LGU Municipality of Lupi. All rights
+            reserved.
           </div>
         </div>
 
@@ -186,14 +188,14 @@ export default function LoginPage() {
 
             {/* Submit Button */}
             <button
-            disabled={loading}
+              disabled={loading}
               type="submit"
               className="w-full mt-2 py-3 px-4 rounded-xl disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer group"
             >
               {loading ? (
                 <>
-                <span>Signing in...</span>
-                <div className="w-5 h-5 rounded-full border-white border-2 border-t-transparent animate-spin"></div>
+                  <span>Signing in...</span>
+                  <div className="w-5 h-5 rounded-full border-white border-2 border-t-transparent animate-spin"></div>
                 </>
               ) : (
                 <>
@@ -201,7 +203,6 @@ export default function LoginPage() {
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </>
               )}
-            
             </button>
           </form>
         </div>

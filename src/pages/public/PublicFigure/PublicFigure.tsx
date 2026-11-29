@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Users, Award, ChevronRight, Sparkles } from "lucide-react";
+import { Users, Award, ChevronRight } from "lucide-react";
 import EyeTicker from "@/components/Gallery/EyeTicker";
 import { Link } from "react-router-dom";
 
@@ -32,7 +32,6 @@ export default function PublicFigure() {
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold tracking-wider uppercase backdrop-blur-md shadow-lg pointer-events-auto"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
           <span>Leadership & Community</span>
         </motion.div>
 

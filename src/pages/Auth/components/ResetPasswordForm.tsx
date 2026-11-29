@@ -5,7 +5,6 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  ShieldCheck,
   ArrowRight,
   RefreshCw,
   Sparkles,
@@ -13,6 +12,7 @@ import {
   KeyRound,
   ArrowLeft,
 } from "lucide-react";
+import Logo from "../../../assets/lgulogo.png";
 import toast from "react-hot-toast";
 import type { AxiosError } from "axios";
 import { resetPassword } from "@/axios/auth/reset-password";
@@ -131,11 +131,11 @@ export default function ResetPasswordForm() {
         {/* Top Header Branding */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-600 text-white rounded-xl shadow-md shadow-emerald-600/20">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="p-2 bg-emerald-500/20 text-white rounded-xl shadow-md shadow-emerald-600/20">
+            <img src={Logo} className="h-10" alt="" />
             </div>
             <span className="text-base font-bold text-slate-900 tracking-tight">
-              Acme<span className="text-emerald-600">Corp</span>
+              Municipality of <span className="text-emerald-600">Lupi</span>
             </span>
           </div>
 
