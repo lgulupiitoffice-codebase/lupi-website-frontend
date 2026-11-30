@@ -4,11 +4,11 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,
   Trash2,
+  Phone,
 } from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 
@@ -17,8 +17,16 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 
-import { deleteDepartment, fetchFreshDepartment, getCachedDepartment, getDepartmentById, isDepartmentCacheStale, type Department } from "@/axios/department/departement-api";
-
+import {
+  deleteDepartment,
+  fetchFreshDepartment,
+  getCachedDepartment,
+  getDepartmentById,
+  isDepartmentCacheStale,
+  type Department,
+} from "@/axios/department/departement-api";
+import { Link } from "react-router-dom";
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export default function AdminDepartment() {
   const animate = useInOutAnimation();
@@ -28,7 +36,8 @@ export default function AdminDepartment() {
 
   // State
   const [department, setDepartment] = useState<Department[]>([]);
-  const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
+  const [selectedDepartment, setSelectedDepartment] =
+    useState<Department | null>(null);
 
   // State of modal
   const [openAddModal, setOpenAddModal] = useState(false);
@@ -173,8 +182,9 @@ export default function AdminDepartment() {
   // Filter & Search Logic
   const filteredDepartment = useMemo(() => {
     return department.filter((item) => {
-      const matchesSearch =
-        item.department.toLowerCase().includes(searchTerm.toLowerCase()) 
+      const matchesSearch = item.department
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
       return matchesSearch;
     });
@@ -186,10 +196,6 @@ export default function AdminDepartment() {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredDepartment.slice(start, start + itemsPerPage);
   }, [filteredDepartment, currentPage]);
-
- 
-
- 
 
   // Action handlers
   const handleOpenModal = () => {
@@ -206,7 +212,11 @@ export default function AdminDepartment() {
     e.stopPropagation();
     setSelectedDepartmentId(id);
   };
-  const handleDeleteDepartment = (e: React.MouseEvent, id: string, title: string) => {
+  const handleDeleteDepartment = (
+    e: React.MouseEvent,
+    id: string,
+    title: string,
+  ) => {
     e.stopPropagation();
 
     setDeleteDepartmentId(id);
@@ -226,7 +236,9 @@ export default function AdminDepartment() {
       }
 
       // Remove immediately from UI
-      setDepartment((prev) => prev.filter((dept) => dept._id !== deleteDepartmentId));
+      setDepartment((prev) =>
+        prev.filter((dept) => dept._id !== deleteDepartmentId),
+      );
 
       setOpenDeleteModal(false);
       setDeleteDepartmentId("");
@@ -266,28 +278,35 @@ export default function AdminDepartment() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Public Governance & Financial Accountability</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Department Management
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and organize municipal departments, department heads,
+                    and organizational information to maintain an updated
+                    directory and streamline the administration of the
+                    Municipality of Lupi.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Municipal{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Department
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Real-time public reporting on capital expenditures, contractor
-              allocations, and ongoing infrastructure projects for the
-              municipality.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
 
           {/* ================= DEPARTMENT DATA TABLE ================= */}
@@ -331,6 +350,14 @@ export default function AdminDepartment() {
                   <Plus className="w-4 h-4" />
                   <span>Add Department</span>
                 </button>
+                <Link
+                  to="/admin-contacts"
+                  onClick={handleOpenModal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Add Departments' Contact</span>
+                </Link>
               </div>
             </div>
 
@@ -357,26 +384,19 @@ export default function AdminDepartment() {
                         >
                           <td className="py-4 px-5 max-w-xs">
                             <div className="flex flex-col gap-1">
-                             
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
                                 {dept.department}
                               </h4>
-                              
                             </div>
                           </td>
-
-                          
-
-                          
-
-
-                          
 
                           {/* Action Buttons */}
                           <td className="py-4 px-5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={(e) => handleEditDepartment(e, dept._id)}
+                                onClick={(e) =>
+                                  handleEditDepartment(e, dept._id)
+                                }
                                 className="p-2 rounded-xl text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all cursor-pointer"
                                 title="Edit Department"
                               >
@@ -384,7 +404,11 @@ export default function AdminDepartment() {
                               </button>
                               <button
                                 onClick={(e) =>
-                                  handleDeleteDepartment(e, dept._id, dept.department)
+                                  handleDeleteDepartment(
+                                    e,
+                                    dept._id,
+                                    dept.department,
+                                  )
                                 }
                                 className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
                                 title="Delete Department"
@@ -452,7 +476,10 @@ export default function AdminDepartment() {
       {/* ADD MODAL FOR EVENT DETAILS */}
       <div>
         {openAddModal && (
-          <AddModal onDepartmentCreated={fetchDepartment} closeModal={handleOpenModal} />
+          <AddModal
+            onDepartmentCreated={fetchDepartment}
+            closeModal={handleOpenModal}
+          />
         )}
       </div>
 

@@ -4,7 +4,6 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   FileSpreadsheet,
   Plus,
   Pencil,
@@ -24,7 +23,7 @@ import {
   isJobCacheStale,
   type Jobs,
 } from "@/axios/jobs/job-api";
-
+import { IoNotificationsSharp } from "react-icons/io5";
 
 export default function AdminJobs() {
   const animate = useInOutAnimation();
@@ -274,7 +273,7 @@ export default function AdminJobs() {
     <>
       <section
         id="transparency"
-        className="relative w-full min-h-screen py-12 px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-center items-center"
+        className="relative w-full min-h-screen  px-4 sm:px-8 bg-slate-50 text-slate-800 overflow-hidden flex flex-col justify-center items-center"
       >
         {/* Soft Light Background Accent */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-200 h-120 bg-linear-to-tr from-emerald-200/40 via-teal-100/30 to-sky-200/40 rounded-full blur-3xl pointer-events-none" />
@@ -287,28 +286,35 @@ export default function AdminJobs() {
           viewport={{ amount: 0.15 }}
           className="relative z-10 max-w-7xl mx-auto w-full flex flex-col gap-10 sm:gap-14"
         >
-          {/* Header Section */}
+          {/* Hero Banner  */}
           <motion.div
             variants={animate.itemVariants}
-            className="text-center max-w-3xl mx-auto space-y-3"
+            className="w-full relative rounded-3xl overflow-hidden background-emerald shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 mt-5 rounded-full bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Public Governance & Financial Accountability</span>
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/20 text-emerald-300 backdrop-blur-md">
+                  <IoNotificationsSharp className="text-2xl animate-pulse" />
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
+                    Job Vacancy Management
+                  </h2>
+                  <p className="text-xs text-emerald-100/80">
+                    Manage and publish municipal job openings, employment
+                    opportunities, qualifications, and application details to
+                    keep residents informed about available positions and career
+                    opportunities within the Municipality of Lupi.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/40 border border-emerald-400/30 text-xs font-semibold text-emerald-300 backdrop-blur-md w-fit">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                System Live
+              </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-              Municipal{" "}
-              <span className="bg-linear-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Job Vacancy
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Real-time public reporting on capital expenditures, contractor
-              allocations, and ongoing infrastructure projects for the
-              municipality.
-            </p>
+            {/* Decorative Overlay Pattern */}
           </motion.div>
 
           {/* ================= JOB DATA TABLE ================= */}

@@ -1,7 +1,8 @@
 import Logo from "@/assets/logos-webp/lupi_logo.webp";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaChevronRight, FaNewspaper, FaPhone } from "react-icons/fa6";
+import { FaChevronRight, FaNewspaper} from "react-icons/fa6";
+import { GiIsland } from "react-icons/gi";
 import { Link, useLocation } from "react-router-dom";
 import {
   MdOutlineDashboard,
@@ -95,11 +96,12 @@ const mainMenuItems: MenuItem[] = [
     icon: <LuBuilding2 />,
     path: "/admin-departments",
   },
-    {
-    id: "11",
-    label: "Departments' Contacts",
-    icon: <FaPhone />,
-    path: "/admin-contacts",
+
+   {
+    id: "12",
+    label: "Tourism",
+    icon: <GiIsland />,
+    path: "/admin-tourism",
   },
 ];
 type SidebarProps = {

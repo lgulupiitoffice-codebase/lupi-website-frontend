@@ -1,171 +1,197 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useMotionValue } from "framer-motion";
-import { Navigation, Compass, Clock, Car, X, Phone, ZoomIn } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Navigation,
+  Compass,
+  Clock,
+  Car,
+  X,
+  Phone,
+  ZoomIn,
+} from "lucide-react";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern from "@/assets/pattern/intersecting-waves-split-white.svg";
 import AccordionGallery from "@/components/Gallery/AccordionGallery";
-import NapolidanResort from "@/assets/tourist-spot/napolidan-resort.webp";
-import EcoPark from "@/assets/tourist-spot/Eco-central.png";
-import LittleFalls from "@/assets/tourist-spot/cabutagan-littlefalls.png"
-import LourdesMountainView from "@/assets/tourist-spot/lourdes.png"
-import LupiPark from "@/assets/tourist-spot/lupi_park.jpg"
+import { BsCash } from "react-icons/bs";
+import {
+  fetchFreshTourism,
+  getCachedTourism,
+  isTourismCacheStale,
+  type Tourism,
+} from "@/axios/tourism/tourism-api";
+import toast from "react-hot-toast";
 
-// Tourist Spot Data Model for Municipality of Lupi
-export interface TouristSpot {
-  id: string;
-  name: string;
-  category: string;
-  tagline: string;
-  description: string;
-  distance: string;
-  travelTime: string;
-  contactPerson: string;
-  phone: string;
-  coordinates: { lat: number; lng: number };
-  image: any;
-  routeInstructions: string[];
+// Helper para hindi mag-break kahit magkaiba ang property naming sa Tourism API type
+type TourismRecord = Tourism & {
+  id?: string | number;
+  _id?: string | number;
+  name?: string;
+  title?: string;
+  category?: string;
+  tagline?: string;
+  description?: string;
+  distance?: string;
+  travelTime?: string;
+  travel_time?: string;
+  contactPerson?: string;
+  contact_person?: string;
+  phone?: string;
+  contactNumber?: string;
+  cost?: string | number;
+  imageUrl?: string;
+  image_url?: string;
+  image?: string;
+  routeInstructions?: string[] | string;
+  route_instructions?: string[] | string;
+};
+
+function getSpotImage(spot: TourismRecord): string {
+  return spot.imageUrl || spot.image_url || spot.image || "";
 }
 
-const TOURIST_SPOTS: TouristSpot[] = [
-   {
-    id: "1",
-    name: "Lupi Heroes' Park",
-    category: "Picture-worthy",
-    tagline: "Panoramic mountain vistas and sunset views",
-    description:
-      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
-    distance: "6.8 km from Town Center",
-    travelTime: "5 mins drive",
-    contactPerson: "Justine Keith Llaneta",
-    phone: "09383928292",
-    coordinates: { lat: 13.7921, lng: 122.8984 },
-    image: LupiPark,
-    routeInstructions: [
-      "Pag nasa Andaya highway, tumuloy lang sa Progresibong Lupi Arc",
-      "Diritsohin ang daan at pag dating sa dalawang way, pumunta sa left way diritsong rail road",
-      "Pag dating sa rail road, makikita Lupi Heroes' Park sa Left side",
-    ],
-  },
-  {
-    id: "2",
-    name: "Lourdes Mountain View",
-    category: "Sightseeing",
-    tagline: "Panoramic mountain vistas and sunset views",
-    description:
-      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
-    distance: "6.8 km from Town Center",
-    travelTime: "15 min drive",
-    contactPerson: "Mark Dela Cruz",
-    phone: "09383928292",
-    coordinates: { lat: 13.7921, lng: 122.8984 },
-    image: LourdesMountainView,
-    routeInstructions: [
-      "Take the Southbound Provincial Road from Poblacion.",
-      "Turn left at Barangay Colacling Intersection.",
-      "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
-    ],
-  },
-  {
-    id: "3",
-    name: "Napolidan Eco Resort",
-    category: "Resort",
-    tagline: "Tranquil riverfront dining and bamboo raft cruises",
-    description:
-      "Immerse yourself in local culture with traditional river cruising, local seafood dining, and evening riverside illumination walks.",
-    distance: "3.2 km from Town Center",
-    travelTime: "8 min drive",
-    contactPerson: "Mark Dela Cruz",
-    phone: "09383928292",
-    coordinates: { lat: 13.7715, lng: 122.9251 },
-    image: NapolidanResort,
-    routeInstructions: [
-      "Head East towards the Municipal Plaza.",
-      "Take Riverbank Avenue directly following the Bicol River tributary.",
-      "Destination will be on the right past the old Heritage Bridge.",
-    ],
-  },
-  {
-    id: "4",
-    name: "Lupi Central Eco-Park & Ridge",
-    category: "Sightseeing",
-    tagline: "Panoramic mountain vistas and sunset views",
-    description:
-      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
-    distance: "6.8 km from Town Center",
-    travelTime: "15 min drive",
-    contactPerson: "Mark Dela Cruz",
-    phone: "09383928292",
-    coordinates: { lat: 13.7921, lng: 122.8984 },
-    image: EcoPark,
-    routeInstructions: [
-      "Take the Southbound Provincial Road from Poblacion.",
-      "Turn left at Barangay Colacling Intersection.",
-      "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
-    ],
-  },
-  {
-    id: "5",
-    name: "Little Falls of Cabutagan",
-    category: "Falls",
-    tagline: "Panoramic mountain vistas and sunset views",
-    description:
-      "A serene hilltop sanctuary featuring walking trails, picnic huts, and sweeping vistas overlooking the vast greenery of Camarines Sur.",
-    distance: "6.8 km from Town Center",
-    travelTime: "15 min drive",
-    contactPerson: "Mark Dela Cruz",
-    phone: "09383928292",
-    coordinates: { lat: 13.7921, lng: 122.8984 },
-    image: LittleFalls,
-    routeInstructions: [
-      "Take the Southbound Provincial Road from Poblacion.",
-      "Turn left at Barangay Colacling Intersection.",
-      "Ascend the paved Ridge Access Road for 2.2 km to the summit parking lot.",
-    ],
-  },
-];
+function getSpotName(spot: TourismRecord): string {
+  return spot.name || spot.title || "Tourist Spot";
+}
+
+function getSpotTravelTime(spot: TourismRecord): string {
+  return spot.travelTime || spot.travel_time || "N/A";
+}
+
+function getSpotContactPerson(spot: TourismRecord): string {
+  return spot.contactPerson || spot.contact_person || "N/A";
+}
+
+function getSpotPhone(spot: TourismRecord): string {
+  return spot.phone || spot.contactNumber || "N/A";
+}
+
+function getSpotCost(spot: TourismRecord): string {
+  if (spot.cost === "0") return "Free";
+  if (!spot.cost) return "Free";
+  return String(spot.cost);
+}
+
+function getSpotRoutes(spot: TourismRecord): string[] {
+  const raw = spot.routeInstructions ?? spot.route_instructions;
+  if (Array.isArray(raw)) return raw;
+  const rawString: unknown = raw;
+  if (typeof rawString === "string" && rawString.trim().length > 0) {
+    return rawString
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
 export default function TourismSection() {
-  const [spots, setSpots] = useState<TouristSpot[]>(TOURIST_SPOTS);
-  const [selectedMapSpot, setSelectedMapSpot] = useState<TouristSpot | null>(null);
+  const [spots, setSpots] = useState<TourismRecord[]>([]);
+  const [selectedMapSpot, setSelectedMapSpot] = useState<TourismRecord | null>(
+    null,
+  );
   const [isPaused, setIsPaused] = useState(false);
-  
-  // Fullscreen Lightbox state
+  const [loading, setLoading] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  // Framer Motion Drag Offsets for Front Card
-  const dragX = useMotionValue(0);
   const animate = useInOutAnimation();
 
-  // Handle Automatic Card Swap
   useEffect(() => {
-    if (isPaused || selectedMapSpot) return;
+    let isMounted = true;
+
+    const loadTourism = async () => {
+      const cachedTourism = getCachedTourism() as TourismRecord[] | null;
+
+      try {
+        // 1. Read cache first
+        if (cachedTourism && isMounted) {
+          setSpots(cachedTourism);
+          setLoading(false);
+        } else if (isMounted) {
+          setLoading(true);
+        }
+
+        // 2. Check if revalidation is needed
+        const shouldRevalidate = !cachedTourism || isTourismCacheStale();
+        if (!shouldRevalidate) {
+          if (isMounted) setLoading(false);
+          return;
+        }
+
+        // 3. Revalidate from backend
+        const response = await fetchFreshTourism();
+        if (!isMounted) return;
+
+        const freshList = Array.isArray(response?.data)
+          ? (response.data as TourismRecord[])
+          : Array.isArray(response)
+            ? (response as TourismRecord[])
+            : [];
+
+        setSpots((currentTourism) => {
+          const currentData = JSON.stringify(currentTourism);
+          const freshData = JSON.stringify(freshList);
+          return currentData === freshData ? currentTourism : freshList;
+        });
+      } catch (error) {
+        console.error("Failed to load tourism data:", error);
+        if (!cachedTourism && isMounted) {
+          toast.error("Failed to load tourist spots.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadTourism();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Optional auto-swap para sa gallery order
+  useEffect(() => {
+    if (isPaused || selectedMapSpot || loading || spots.length <= 1) return;
 
     const interval = setInterval(() => {
-      swapCard();
+      setSpots((prev) => {
+        if (prev.length <= 1) return prev;
+        const [front, ...rest] = prev;
+        return [...rest, front];
+      });
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [isPaused, selectedMapSpot]);
+  }, [isPaused, selectedMapSpot, loading, spots.length]);
 
-  const swapCard = () => {
-    setSpots((prev) => {
-      const newArr = [...prev];
-      const front = newArr.shift();
-      if (front) newArr.push(front);
-      return newArr;
-    });
-    dragX.set(0);
+  const activeBackgroundImage = useMemo(() => {
+    const firstWithImage = spots.find((spot) => Boolean(getSpotImage(spot)));
+    return firstWithImage ? getSpotImage(firstWithImage) : "";
+  }, [spots]);
+
+  const galleryItems = useMemo(
+    () =>
+      spots.map((spot) => ({
+        image: getSpotImage(spot),
+        label: getSpotName(spot),
+        link: "#",
+        onClick: () => {
+          setIsPaused(true);
+          setSelectedMapSpot(spot);
+        },
+      })),
+    [spots],
+  );
+
+  const closeModal = () => {
+    setSelectedMapSpot(null);
+    setIsPaused(false);
   };
 
-  const activeSpot = spots[0];
-
-  // Map Accordion gallery items to TOURIST_SPOTS and add click hooks
-  const items = TOURIST_SPOTS.map((spot) => ({
-    image: spot.image,
-    label: spot.name,
-    link: "#",
-    onClick: () => setSelectedMapSpot(spot),
-  }));
+  const selectedImage = selectedMapSpot ? getSpotImage(selectedMapSpot) : "";
+  const selectedRoutes = selectedMapSpot ? getSpotRoutes(selectedMapSpot) : [];
 
   return (
     <motion.section
@@ -176,17 +202,19 @@ export default function TourismSection() {
         <img src={Pattern} className="object-cover" alt="" />
       </div>
 
-      {/* ================= 1. CLEAR DYNAMIC BACKGROUND IMAGE ================= */}
+      {/* ================= 1. DYNAMIC BACKGROUND ================= */}
       <AnimatePresence mode="popLayout">
-        <motion.div
-          key={activeSpot.id}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 0.8, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none filter blur-[1px]"
-          style={{ backgroundImage: `url(${activeSpot.image})` }}
-        />
+        {activeBackgroundImage && (
+          <motion.div
+            key={activeBackgroundImage}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 0.8, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.8, ease: "easeInOut" }}
+            style={{ backgroundImage: `url("${activeBackgroundImage}")` }}
+            className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none filter blur-[1px]"
+          />
+        )}
       </AnimatePresence>
 
       <div className="absolute inset-0 z-0 bg-linear-to-b from-slate-950/90 via-slate-950/40 to-slate-950/90 pointer-events-none" />
@@ -205,7 +233,6 @@ export default function TourismSection() {
         viewport={{ amount: 0.25 }}
         className="relative z-10 mx-auto w-full max-w-7xl px-6"
       >
-        {/* Section Header */}
         <div className="flex flex-col items-center text-center mb-16">
           <motion.div
             variants={animate.itemVariants}
@@ -234,43 +261,53 @@ export default function TourismSection() {
           </motion.p>
         </div>
 
-        {/* Accordion Gallery with Click Handlers */}
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className="cursor-pointer"
-        >
-          <AccordionGallery
-            items={items}
-            defaultIndex={0}
-            expandRatio={0.52}
-            trigger="hover"
-            accentColor="#ffffff"
-            overlayColor="#060010"
-            textColor="#ffffff"
-            grayscale
-            showLabels
-            duration={0.6}
-            ease="power3.out"
-            parallax={0.5}
-            tilt={8}
-            stagger={0.06}
-            height={460}
-            gap={10}
-            radius={16}
-            orientation="horizontal"
-          />
-        </div>
+        {/* Gallery States */}
+        {loading && spots.length === 0 ? (
+          <div className="h-115 w-full rounded-2xl bg-slate-900/60 border border-slate-800 animate-pulse flex items-center justify-center text-slate-400 text-sm">
+            Loading tourist destinations...
+          </div>
+        ) : spots.length === 0 ? (
+          <div className="h-75 w-full rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400 text-sm">
+            No tourist spots available right now.
+          </div>
+        ) : (
+          <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            className="cursor-pointer"
+          >
+            <AccordionGallery
+              items={galleryItems}
+              defaultIndex={0}
+              expandRatio={0.52}
+              trigger="hover"
+              accentColor="#ffffff"
+              overlayColor="#060010"
+              textColor="#ffffff"
+              grayscale
+              showLabels
+              duration={0.6}
+              ease="power3.out"
+              parallax={0.5}
+              tilt={8}
+              stagger={0.06}
+              height={460}
+              gap={10}
+              radius={16}
+              orientation="horizontal"
+            />
+          </div>
+        )}
       </motion.div>
 
-      {/* ================= 3. SPOT DETAILS & MAP DIRECTIONS MODAL ================= */}
+      {/* ================= 3. SPOT DETAILS MODAL ================= */}
       <AnimatePresence>
         {selectedMapSpot && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedMapSpot(null)}
+            onClick={closeModal}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
           >
             <motion.div
@@ -280,81 +317,106 @@ export default function TourismSection() {
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-3xl rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row"
             >
-              {/* Close Button */}
               <button
-                onClick={() => setSelectedMapSpot(null)}
+                onClick={closeModal}
                 className="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-950/60 hover:bg-slate-950/90 text-slate-300 hover:text-white backdrop-blur-xs transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              {/* Spot Image Header Column (Clickable to open Image Preview Lightbox) */}
-              <div 
-                onClick={() => setLightboxImage(selectedMapSpot.image)}
+              {/* Spot Image Column */}
+              <div
+                onClick={() => selectedImage && setLightboxImage(selectedImage)}
                 className="relative w-full md:w-2/5 h-56 md:h-auto shrink-0 bg-slate-950 cursor-pointer group overflow-hidden"
               >
-                <img
-                  src={selectedMapSpot.image}
-                  alt={selectedMapSpot.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {selectedImage ? (
+                  <img
+                    src={selectedImage}
+                    alt={getSpotName(selectedMapSpot)}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">
+                    No image available
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors" />
-                
-                {/* Hover Zoom Icon Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
-                  <span className="flex items-center gap-1.5 bg-slate-900/90 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
-                    <ZoomIn className="w-4 h-4" /> Preview Image
-                  </span>
-                </div>
 
-                <div className="absolute top-4 left-4 z-10">
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/90 text-slate-950 backdrop-blur-md">
-                    {selectedMapSpot.category}
-                  </span>
-                </div>
+                {selectedImage && (
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
+                    <span className="flex items-center gap-1.5 bg-slate-900/90 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
+                      <ZoomIn className="w-4 h-4" /> Preview Image
+                    </span>
+                  </div>
+                )}
+
+                {selectedMapSpot.category && (
+                  <div className="absolute top-4 left-4 z-10">
+                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/90 text-slate-950 backdrop-blur-md">
+                      {selectedMapSpot.category}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Spot Info & Navigation Details Column */}
+              {/* Spot Info Column */}
               <div className="flex-1 p-6 sm:p-8 space-y-5 overflow-y-auto">
                 <div>
                   <h3 className="text-2xl font-bold text-white leading-snug pr-6">
-                    {selectedMapSpot.name}
+                    {getSpotName(selectedMapSpot)}
                   </h3>
-                  <p className="text-xs font-medium text-emerald-400 mt-1">
-                    {selectedMapSpot.tagline}
-                  </p>
+                  {selectedMapSpot.tagline && (
+                    <p className="text-xs font-medium text-emerald-400 mt-1">
+                      {selectedMapSpot.tagline}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
                   <div className="flex items-center gap-2 bg-slate-800/60 rounded-xl px-3 py-2 border border-slate-700/50">
                     <Navigation className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{selectedMapSpot.distance}</span>
+                    <span>{selectedMapSpot.distance || "N/A"}</span>
                   </div>
                   <div className="flex items-center gap-2 bg-slate-800/60 rounded-xl px-3 py-2 border border-slate-700/50">
                     <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{selectedMapSpot.travelTime}</span>
+                    <span>{getSpotTravelTime(selectedMapSpot)}</span>
                   </div>
                 </div>
 
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  {selectedMapSpot.description}
-                </p>
+                {selectedMapSpot.description && (
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    {selectedMapSpot.description}
+                  </p>
+                )}
 
-                {/* Route Instructions */}
+                {/* Cost */}
                 <div className="space-y-2 pt-2 border-t border-slate-800">
                   <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Car className="w-4 h-4 text-emerald-400" />
-                    Driving Directions
+                    <BsCash className="w-4 h-4 text-emerald-400" />
+                    Cost
                   </h4>
-                  <ol className="space-y-1.5 text-xs text-slate-400 list-decimal list-inside">
-                    {selectedMapSpot.routeInstructions.map((step, idx) => (
-                      <li key={idx} className="leading-snug">
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
+                  <p className="text-xs text-slate-400">
+                    {getSpotCost(selectedMapSpot)}
+                  </p>
                 </div>
+
+                {/* Route Instructions */}
+                {selectedRoutes.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-slate-800">
+                    <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                      <Car className="w-4 h-4 text-emerald-400" />
+                      Driving Directions
+                    </h4>
+                    <ol className="space-y-1.5 text-xs text-slate-400 list-decimal list-inside">
+                      {selectedRoutes.map((step, idx) => (
+                        <li key={idx} className="leading-snug">
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
 
                 {/* Contact Information */}
                 <div className="space-y-2 pt-2 border-t border-slate-800">
@@ -362,11 +424,11 @@ export default function TourismSection() {
                     <Phone className="w-4 h-4 text-emerald-400" />
                     Contact Information
                   </h4>
-                  <p className="space-y-1.5 text-xs text-slate-400">
-                    Contact Person: {" " + selectedMapSpot.contactPerson}
+                  <p className="text-xs text-slate-400">
+                    Contact Person: {getSpotContactPerson(selectedMapSpot)}
                   </p>
-                  <p className="space-y-1.5 text-xs text-slate-400">
-                    Phone: {" " + selectedMapSpot.phone}
+                  <p className="text-xs text-slate-400">
+                    Phone: {getSpotPhone(selectedMapSpot)}
                   </p>
                 </div>
               </div>
@@ -375,7 +437,7 @@ export default function TourismSection() {
         )}
       </AnimatePresence>
 
-      {/* ================= 4. LIGHTBOX MODAL FOR FULL-SIZE IMAGE PREVIEW ================= */}
+      {/* ================= 4. LIGHTBOX MODAL ================= */}
       <AnimatePresence>
         {lightboxImage && (
           <motion.div
