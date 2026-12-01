@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import Municipal from "@/assets/logos-webp/LGU-NEW.webp";
+import Park from "@/assets/lupi-park.jpg";
 import {
   Search,
   Calendar,
@@ -238,7 +238,7 @@ export default function NewsSection() {
 
             <div className="lg:col-span-5 relative min-h-60 lg:min-h-full cursor-pointer group overflow-hidden">
               <img
-                src={Municipal}
+                src={Park}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-linear-to-t lg:bg-linear-to-r from-emerald-950 via-emerald-900/40 to-transparent" />

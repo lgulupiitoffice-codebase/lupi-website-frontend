@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import Logo from "@/assets/logos-webp/lupi_logo.webp";
+import Logo from "../../assets/lgulogo.png";
 import {
   Mail,
   Phone,
@@ -57,7 +57,7 @@ export default function Footer() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xl font-black tracking-tight text-white leading-none">
-                  LUPI
+                  LGU LUPI
                 </span>
                 <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-widest mt-0.5">
                   Camarines Sur
@@ -120,7 +120,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>+63 (054) 123-4567</span>
+                <span>N/A</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
