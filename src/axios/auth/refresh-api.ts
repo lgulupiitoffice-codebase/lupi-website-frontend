@@ -23,4 +23,5 @@ export const refreshAccessToken = async (): Promise<string> => {
   );
 
   return response.data.data.accessToken;
+  
 };
