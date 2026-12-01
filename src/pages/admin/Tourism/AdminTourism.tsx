@@ -388,7 +388,7 @@ export default function AdminTourism() {
                           transition={{ duration: 0.2 }}
                           className="hover:bg-slate-50 transition-colors group"
                         >
-                          <td className="py-4 px-3 max-w-xs">
+                          <td className="py-4 px-3 max-w-xs w-20">
                             <div className="">
                               <img
                                 src={t.imageUrl || undefined}
@@ -398,9 +398,9 @@ export default function AdminTourism() {
                               />
                             </div>
                           </td>
-                          <td className="py-4 px-5 max-w-xs">
+                          <td className="py-4 px-5 max-w-xs w-20">
                             <div className="flex flex-col gap-1">
-                              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-60">
                                 {t.category}
                               </span>
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
@@ -412,13 +412,13 @@ export default function AdminTourism() {
                             </div>
                           </td>
 
-                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                          <td className="py-4 font-semibold text-slate-700 w-20 wrap">
                             {t.routeInstructions.map((r, idx) => (
-                              <p key={idx}>{idx + 1 + ". " + r}</p>
+                              <p  key={idx}>{idx + 1 + ". " + r}</p>
                             ))}
                           </td>
 
-                          <td className="py-4 px-5 max-w-xs">
+                          <td className="py-4 px-5 max-w-xs ">
                             <div className="flex flex-col gap-1">
                               <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
                                 {t.tagline}
@@ -432,7 +432,7 @@ export default function AdminTourism() {
                             </div>
                           </td>
 
-                          <td className="py-4 px-5 max-w-xs">
+                          <td className="py-4 px-5 max-w-xs w-30">
                             <div className="flex flex-col gap-1">
                               <h4 className="font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors leading-snug">
                                 {t.distance}
@@ -477,7 +477,7 @@ export default function AdminTourism() {
                           className="py-12 text-center text-slate-400"
                         >
                           <p className="text-sm font-semibold">
-                            No barangay match your search.
+                            No tourist spot match your search.
                           </p>
                         </td>
                       </tr>

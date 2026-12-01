@@ -574,8 +574,7 @@ export default function AdminNews() {
                   Showing page{" "}
                   <strong className="text-slate-800">{currentPage}</strong> of{" "}
                   <strong className="text-slate-800">{totalPages}</strong> ·{" "}
-                  <strong className="text-slate-800">{totalNews}</strong> news
-                  article in total
+                  <strong className="text-slate-800">{totalNews}</strong> employees in total
                 </span>
 
                 <div className="flex items-center gap-2">

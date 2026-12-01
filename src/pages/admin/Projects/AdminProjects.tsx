@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Briefcase,
-  DollarSign,
   Search,
   Filter,
   ChevronLeft,
@@ -30,6 +29,7 @@ import AddModal from "./components/AddModal";
 import EditModal from "./components/EditModal";
 import DeleteModal from "./components/DeleteModal";
 import { IoNotificationsSharp } from "react-icons/io5";
+import Peso from "../../../assets/peso icon.png";
 
 export interface ProjectItem {
   id: number;
@@ -402,7 +402,7 @@ export default function AdminProjects() {
                 <div className="absolute top-0 right-0 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-500" />
                 <div className="flex items-center gap-4">
                   <div className="p-4 rounded-2xl bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25">
-                    <DollarSign className="w-6 h-6" />
+                   <img src={Peso} className="w-6 h-6" alt="" />
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500">

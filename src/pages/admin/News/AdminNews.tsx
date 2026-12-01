@@ -382,7 +382,6 @@ export default function AdminNews() {
                   <tr className="border-b border-slate-200/80 bg-slate-100/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-4 px-5">Cover Image</th>
                     <th className="py-4 px-5">News Details</th>
-                    <th className="py-4 px-5">Author</th>
                     <th className="py-4 px-5">Content</th>
                     <th className="py-4 px-5">Date</th>
 
@@ -401,15 +400,15 @@ export default function AdminNews() {
                           transition={{ duration: 0.2 }}
                           className="hover:bg-slate-50 transition-colors group"
                         >
-                          <td className="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">
+                          <td className="py-4 w-10 text-slate-600 font-medium whitespace-nowrap px-5">
                             <img
                               onClick={() => setLightboxImage(news.imageUrl)}
-                              className=" w-40    cursor-pointer"
+                              className=" w-15 rounded-md    cursor-pointer"
                               src={news.imageUrl || undefined}
                               alt={news.title}
                             />
                           </td>
-                          <td className="py-4 px-5 max-w-xs">
+                          <td className="py-4 px-5 max-w-xs wrap w-60">
                             <div className="flex flex-col gap-1">
                               <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
                                 {news.category}
@@ -418,24 +417,22 @@ export default function AdminNews() {
                                 {news.title}
                               </h4>
                               <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                                {news.desc}
+                                {news.author}
                               </p>
                             </div>
                           </td>
 
-                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
-                            {news.author}
-                          </td>
+                          
 
-                          <td className="py-4 px-5 font-semibold text-slate-700 wrap">
+                          <td className="py-4  font-semibold text-slate-700 wrap">
                             {news.content}
                           </td>
-                          <td className="py-4 px-5 font-semibold text-slate-700 whitespace-nowrap">
+                          <td className="py-4 w-10 px-5  font-semibold text-slate-700 whitespace-nowrap">
                             {formatDate(news.date)}
                           </td>
 
                           {/* Action Buttons */}
-                          <td className="py-4 px-5 text-right whitespace-nowrap">
+                          <td className="py-4 px-5 w-10 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={(e) => handleEditNews(e, news._id)}
