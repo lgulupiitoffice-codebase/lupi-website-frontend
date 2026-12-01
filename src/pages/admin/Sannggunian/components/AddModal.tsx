@@ -1,10 +1,7 @@
 import { createLegislative } from "@/axios/legislative/legislative-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BuildingIcon,
   CircleCheckBig,
-  CircleDollarSign,
-  Clock,
   FileText,
   FolderBookmark,
   Info,
@@ -18,7 +15,6 @@ import {
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
-import { GiCalendarHalfYear } from "react-icons/gi";
 import { MdNumbers } from "react-icons/md";
 
 type AddModalProps = {

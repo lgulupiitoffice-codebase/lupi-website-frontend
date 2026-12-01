@@ -7,12 +7,10 @@ import {
 import { createEmployee } from "@/axios/employee/employee-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Building, Clock, FolderBookmark, Road, TagPlus, UploadCloud, User, X } from "lucide-react";
+import { Building,  Road, TagPlus, UploadCloud, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
-import { GiPositionMarker } from "react-icons/gi";
-import { MdTitle } from "react-icons/md";
 type EditModalProps = {
   closeModal: () => void;
   onEmployeeAdded: () => void;

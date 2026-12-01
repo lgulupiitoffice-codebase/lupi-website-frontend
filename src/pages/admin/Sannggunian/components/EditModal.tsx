@@ -4,10 +4,7 @@ import {
 } from "@/axios/legislative/legislative-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  BuildingIcon,
   CircleCheckBig,
-  CircleDollarSign,
-  Clock,
   FileText,
   FolderBookmark,
   Info,
