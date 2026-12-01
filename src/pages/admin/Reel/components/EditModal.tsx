@@ -2,8 +2,6 @@ import { updateReel, type Reel } from "@/axios/reel/reel-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Calendar,
-  Clock,
-  FileText,
   FolderBookmark,
   Info,
   LocationEdit,

@@ -2,10 +2,7 @@ import { createBarangay } from "@/axios/barangay/barangay-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
-  CircleDollarSign,
   Clock,
-  FileText,
-  FolderBookmark,
   Globe,
   House,
   Info,
@@ -16,7 +13,6 @@ import {
   Trash2,
   UploadCloud,
   User,
-  UserLock,
   Users,
   X,
 } from "lucide-react";
