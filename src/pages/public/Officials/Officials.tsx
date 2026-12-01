@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import Mayor from "@/assets/Official-Mayor.jpg";
+import Mayor from "@/assets/mayor-topi.jpg";
 import useInOutAnimation from "@/hooks/useInOutAnimation";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
 import ViceMayorCard from "./component/ViceMayorCard";

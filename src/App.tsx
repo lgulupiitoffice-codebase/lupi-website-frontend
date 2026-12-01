@@ -39,6 +39,10 @@ import Welcoming from "./pages/Welcoming";
 import AdminDepartment from "./pages/admin/Department/AdminDepartment";
 import AdminContact from "./pages/admin/Contact/AdminContact";
 import AdminTourism from "./pages/admin/Tourism/AdminTourism";
+import InfrastructureGallery from "./pages/public/MayorGallery/InfrastructureGallery";
+import HealthGallery from "./pages/public/MayorGallery/HealthGallery";
+import YouthGallery from "./pages/public/MayorGallery/YouthGallery";
+import EnvironmentGallery from "./pages/public/MayorGallery/EnvironmentGallery";
 
 function App() {
   const router = createBrowserRouter([
@@ -71,6 +75,11 @@ function App() {
                 { path: "/about", Component: About },
                 { path: "/hotlines", Component: Hotlines },
                 { path: "/contact", Component: Contact },
+                { path: "/infrastructure", Component: InfrastructureGallery },
+                { path: "/health", Component: HealthGallery },
+                { path: "/youth", Component: YouthGallery },
+                { path: "/environment", Component: EnvironmentGallery },
+
               ],
             },
           ],
@@ -135,7 +144,7 @@ function App() {
                   Component: AdminJobs,
                 },
 
-                 {
+                {
                   path: "/admin-departments",
                   Component: AdminDepartment,
                 },

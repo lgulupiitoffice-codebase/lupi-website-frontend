@@ -1,10 +1,11 @@
 import { type Variants, motion } from "framer-motion";
-import {  ArrowUpRight, Award, FolderKanban, Layers } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Pattern1 from "@/assets/pattern/pattern1-emerald.svg";
 import Image1 from "@/assets/mayor-webp/mayor-1.webp";
-import Image2 from "@/assets/mayor-webp/mayor-2.webp";
-import Image3 from "@/assets/mayor-webp/mayor-3.webp";
-import Image4 from "@/assets/mayor-webp/mayor-4.webp";
+import Image2 from "@/assets/rhu.jpg";
+import Image3 from "@/assets/gallery/webp/image_lupi7.webp";
+import Image4 from "@/assets/news/mayor-2.jpg";
+import { Link } from "react-router-dom";
 
 type AchievementItem = {
   id?: string | number;
@@ -32,28 +33,28 @@ export default function AchievementCard({
       image: Image1,
       title: "Infrastructure Development",
       category: "Public Works",
-      link: "#",
+      link: "/infrastructure",
     },
     {
       id: 2,
       image: Image2,
       title: "Community Healthcare Expansion",
       category: "Health Services",
-      link: "#",
+      link: "/health",
     },
     {
       id: 3,
       image: Image3,
       title: "Educational Scholarship Grant",
       category: "Youth & Education",
-      link: "#",
+      link: "/youth",
     },
     {
       id: 4,
       image: Image4,
       title: "Sustainable Green Initiatives",
       category: "Environment",
-      link: "#",
+      link: "/environment",
     },
   ];
 
@@ -78,7 +79,6 @@ export default function AchievementCard({
       {/* Card Header & Content */}
       <div className="relative z-10">
         <div className="flex items-center gap-2 mb-3">
-         
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full">
             Executive Report
           </span>
@@ -89,42 +89,10 @@ export default function AchievementCard({
         </h4>
 
         <p className="text-slate-600 text-sm sm:text-base mt-2 mb-6 leading-relaxed max-w-2xl">
-          Highlighting the priority initiatives, infrastructure, and social programs led under the administration of Mayor{" "}
+          Highlighting the priority initiatives, infrastructure, and social
+          programs led under the administration of Mayor{" "}
           <span className="font-semibold text-slate-900">{mayorName}</span>.
         </p>
-
-        {/* Executive Stats Summary */}
-        <div className="grid grid-cols-3 gap-3 mb-8 p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl">
-          <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider">
-              <Award className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Projects</span>
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-              50+
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center sm:items-start text-center sm:text-left border-x border-slate-200/80 px-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider">
-              <FolderKanban className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Sector</span>
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-              100%
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center sm:items-start text-center sm:text-left pl-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider">
-              <Layers className="w-3.5 h-3.5 text-amber-600" />
-              <span>Status</span>
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-emerald-800 mt-0.5">
-              Active
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* Project Gallery Container */}
@@ -144,9 +112,9 @@ export default function AchievementCard({
         {/* Responsive Grid Gallery */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {items.map((item, index) => (
-            <a
+            <Link
+              to={item.link || "#"}
               key={item.id || index}
-              href={item.link || "#"}
               className="group relative rounded-xl overflow-hidden aspect-4/3 sm:aspect-square bg-slate-900 border border-slate-800 hover:border-emerald-500/50 transition-all duration-300 block focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             >
               {/* Image */}
@@ -181,7 +149,7 @@ export default function AchievementCard({
                   )}
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

@@ -35,7 +35,7 @@ export default function MayorProfile({
         {/* Layered Accent Glow/Frame */}
         <div className="absolute -inset-1.5 rounded-3xl bg-linear-to-tr from-emerald-900 via-emerald-600 to-amber-400 opacity-80 blur-xs group-hover:opacity-100 transition duration-500" />
 
-        <div className="relative w-56 h-72 sm:w-64 sm:h-80 rounded-2xl overflow-hidden bg-emerald-950 ring-4 ring-white shadow-2xl">
+        <div className="relative lg:w-72 lg:h-72 w-60 h-60  rounded-2xl overflow-hidden bg-emerald-950 ring-4 ring-white shadow-2xl">
           <img
             onClick={image}
             src={mayorData.imageMayor}

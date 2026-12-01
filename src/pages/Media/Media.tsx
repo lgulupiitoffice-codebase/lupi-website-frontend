@@ -6,7 +6,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  Sparkles,
   Calendar,
   Search,
   MapPin,
@@ -361,7 +360,6 @@ export default function Media() {
                   {/* TOP OVERLAY INFO */}
                   <div className="relative z-20 p-3 sm:p-4 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900/70 text-emerald-300 border border-white/10 backdrop-blur-md">
-                      <Sparkles className="w-3 h-3 text-emerald-400" />
                       {reel.category}
                     </span>
 
