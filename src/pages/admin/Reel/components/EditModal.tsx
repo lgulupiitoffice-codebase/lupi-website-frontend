@@ -1,16 +1,19 @@
 import { updateReel, type Reel } from "@/axios/reel/reel-api";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Calendar,
   Clock,
   FileText,
   FolderBookmark,
   Info,
+  LocationEdit,
   UploadCloud,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { RiPriceTagLine } from "react-icons/ri";
 type EditModalProps = {
   reel: Reel;
   closeModal: () => void;
@@ -134,7 +137,7 @@ export default function EditModal({
               {/* Title Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <RiPriceTagLine className="w-4 h-4 text-emerald-600" />
                   Category
                 </label>
                 <select
@@ -150,10 +153,10 @@ export default function EditModal({
                   <option value="Announcements">Announcements</option>
                 </select>
               </div>
-              {/* Time Input */}
+              {/* Date Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-emerald-600" />
                   Date
                 </label>
                 <input
@@ -189,7 +192,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <LocationEdit className="w-4 h-4 text-emerald-600" />
                   Location
                 </label>
                 <input

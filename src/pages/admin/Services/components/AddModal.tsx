@@ -6,10 +6,12 @@ import {
 } from "@/axios/department/departement-api";
 import { createService } from "@/axios/services/service-api";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FileText, Globe, MapPin, Plus, Trash2, X } from "lucide-react";
+import { Building,  Globe,  Plus, TagIcon, TagPlusIcon, ToolCaseIcon, Trash2, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { GiChecklist } from "react-icons/gi";
+import { RiGuideFill } from "react-icons/ri";
 type AddModalProps = {
   closeModal: () => void;
   onServiceCreated: () => void;
@@ -279,7 +281,7 @@ export default function AddModal({
               {/* Service Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <ToolCaseIcon className="w-4 h-4 text-emerald-600" />
                   Service Name
                 </label>
                 <input
@@ -293,7 +295,7 @@ export default function AddModal({
               {/* Office Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Building className="w-4 h-4 text-emerald-600" />
                   Department
                 </label>
                 <select
@@ -315,7 +317,7 @@ export default function AddModal({
               {/* Classification Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <TagIcon className="w-4 h-4 text-emerald-600" />
                   Classification
                 </label>
                 <input
@@ -329,7 +331,7 @@ export default function AddModal({
               {/* Transaction Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <TagPlusIcon className="w-4 h-4 text-emerald-600" />
                   Type of Transaction
                 </label>
                 <input
@@ -345,7 +347,7 @@ export default function AddModal({
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-emerald-600" />
+                  <User className="w-4 h-4 text-emerald-600" />
                   Who May Avail
                 </label>
                 <input
@@ -361,7 +363,7 @@ export default function AddModal({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-emerald-600" />
+                    <GiChecklist className="w-4 h-4 text-emerald-600" />
                     Checklist of Requirement
                   </label>
                   <button
@@ -429,7 +431,7 @@ export default function AddModal({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-emerald-600" />
+                    <RiGuideFill className="w-4 h-4 text-emerald-600" />
                     Client Steps
                   </label>
                   <button

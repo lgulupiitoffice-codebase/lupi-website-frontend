@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BuildingIcon,
   CircleCheckBig,
-  CircleDollarSign,
   Clock,
   FileText,
   FolderBookmark,
@@ -13,6 +12,7 @@ import {
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { FaMoneyBill } from "react-icons/fa6";
 type EditModalProps = {
   project: Projects;
   closeModal: () => void;
@@ -140,7 +140,7 @@ export default function EditModal({
               {/* Title Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  <FaMoneyBill className="w-4 h-4 text-emerald-600" />
                   Project Cost
                 </label>
                 <input

@@ -1,10 +1,11 @@
 import { updateNews, type News } from "@/axios/news/news-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FolderBookmark, Info, UploadCloud, X } from "lucide-react";
+import { Building, Calendar, Clock, FolderBookmark, Info, UploadCloud, User, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { RiPriceTagLine } from "react-icons/ri";
 type EditModalProps = {
   news: News;
   closeModal: () => void;
@@ -112,7 +113,7 @@ export default function EditModal({
               {/* Category Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <RiPriceTagLine className="w-4 h-4 text-emerald-600" />
                   Category
                 </label>
                 <input
@@ -125,10 +126,10 @@ export default function EditModal({
                 />
               </div>
 
-              {/* Time Input */}
+              {/* Date Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-emerald-600" />
                   Date
                 </label>
                 <input
@@ -146,10 +147,10 @@ export default function EditModal({
               </div>
             </div>
             <div className="flex gap-2 w-full">
-              {/* Category Input */}
+              {/* Department Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Building className="w-4 h-4 text-emerald-600" />
                   Department
                 </label>
                 <input
@@ -196,7 +197,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <User className="w-4 h-4 text-emerald-600" />
                   Author
                 </label>
                 <input

@@ -7,7 +7,7 @@ import {
 import { updateEmployee, type Employee } from "@/axios/employee/employee-api";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, FolderBookmark, UploadCloud, X } from "lucide-react";
+import { Building, Clock, FolderBookmark, Road, TagPlus, UploadCloud, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
@@ -202,7 +202,7 @@ export default function EditModal({
               {/* Category Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Building className="w-4 h-4 text-emerald-600" />
                   Department
                 </label>
                 <select
@@ -225,7 +225,7 @@ export default function EditModal({
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <TagPlus className="w-4 h-4 text-emerald-600" />
                   Position
                 </label>
                 <input
@@ -239,7 +239,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <User className="w-4 h-4 text-emerald-600" />
                   Employee Name
                 </label>
                 <input
@@ -253,7 +253,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <Road className="w-4 h-4 text-emerald-600" />
                   Address
                 </label>
                 <input

@@ -11,10 +11,15 @@ import {
   UploadCloud,
   X,
   Trash2,
+  TagIcon,
+  Calendar,
+  User,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { GiCalendarHalfYear } from "react-icons/gi";
+import { MdNumbers } from "react-icons/md";
 
 type AddModalProps = {
   closeModal: () => void;
@@ -124,7 +129,7 @@ export default function AddModal({
               {/* Title Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <TagIcon className="w-4 h-4 text-emerald-600" />
                   Category
                 </label>
                 <input
@@ -138,7 +143,7 @@ export default function AddModal({
               {/* Time Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-emerald-600" />
                   Enacted Date
                 </label>
                 <input
@@ -154,7 +159,7 @@ export default function AddModal({
               {/* Title Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  <MdNumbers className="w-4 h-4 text-emerald-600" />
                   Legislative Number
                 </label>
                 <input
@@ -198,7 +203,7 @@ export default function AddModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <User className="w-4 h-4 text-emerald-600" />
                   Author
                 </label>
                 <input
@@ -211,7 +216,7 @@ export default function AddModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <BuildingIcon className="w-4 h-4 text-emerald-600" />
+                  <Calendar className="w-4 h-4 text-emerald-600" />
                   Year
                 </label>
                 <input

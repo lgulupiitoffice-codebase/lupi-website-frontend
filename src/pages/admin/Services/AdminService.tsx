@@ -508,7 +508,7 @@ export default function AdminService() {
                           <td className="py-4 px-5 poppins-regular text-xs text-slate-900 whitespace-nowrap flex flex-col gap-1">
                             {service.downloadableForms.map((f) => (
                               <a
-                                className="bg-sky-300  py-2 px-2 text-center rounded-2xl"
+                                className="bg-emerald-600 text-slate-50  py-2 px-2 text-center rounded-2xl"
                                 href={f.documentUrl || undefined}
                                 target="_blank"
                               >

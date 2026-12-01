@@ -7,16 +7,22 @@ import {
   FileText,
   FolderBookmark,
   Globe,
+  House,
   Info,
+  Mail,
+  Phone,
   Plus,
+  Road,
   Trash2,
   UploadCloud,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FaRegCalendarAlt } from "react-icons/fa";
+import { FaUserTie } from "react-icons/fa6";
 type EditModalProps = {
   barangay: Barangay;
   closeModal: () => void;
@@ -174,7 +180,7 @@ export default function EditModal({
               {/* Office Hours */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <Clock className="w-4 h-4 text-emerald-600" />
                   Office Hours
                 </label>
                 <input
@@ -189,7 +195,7 @@ export default function EditModal({
               {/* Area Km*/}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Road className="w-4 h-4 text-emerald-600" />
                   Area Km2
                 </label>
                 <input
@@ -203,10 +209,10 @@ export default function EditModal({
               </div>
             </div>
             <div className="flex gap-2 w-full">
-              {/* Office Hours */}
+              
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                  <Mail className="w-4 h-4 text-emerald-600" />
                   Email
                 </label>
                 <input
@@ -221,7 +227,7 @@ export default function EditModal({
               {/* Area Km*/}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
+                  <Phone className="w-4 h-4 text-emerald-600" />
                   Phone
                 </label>
                 <input
@@ -238,7 +244,7 @@ export default function EditModal({
               {/* Population Input */}
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  <Users className="w-4 h-4 text-emerald-600" />
                   Population
                 </label>
                 <input
@@ -252,7 +258,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2 w-full">
                 <label className="text-xs poppins-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <CircleDollarSign className="w-4 h-4 text-emerald-600" />
+                  <House className="w-4 h-4 text-emerald-600" />
                   Household
                 </label>
                 <input
@@ -269,7 +275,7 @@ export default function EditModal({
             <div className="space-y-2 md:col-span-2">
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <FolderBookmark className="w-4 h-4 text-emerald-600" />
+                  <BuildingIcon className="w-4 h-4 text-emerald-600" />
                   Barangay Name
                 </label>
                 <input
@@ -283,7 +289,7 @@ export default function EditModal({
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                  <BuildingIcon className="w-4 h-4 text-emerald-600" />
+                  <FaUserTie className="w-4 h-4 text-emerald-600" />
                   Barangay Captain
                 </label>
                 <input
